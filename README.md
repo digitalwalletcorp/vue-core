@@ -5,7 +5,6 @@ Basic UI components for Vue 3.
 #### ✨ Features
 
 * **Tree-shaking**: Only import what you use. Importing a single component won't bundle the rest of the library.
-* **Fully typed**: Type definitions are included, allowing your editor to auto-complete props and default values automatically.
 * **Easy overrides**: Default styles use zero specificity (`:where()`), so your own CSS always wins.
 
 #### 📦 Installation
