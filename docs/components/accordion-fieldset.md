@@ -47,8 +47,8 @@ The height is measured again whenever the size of the contents changes (e.g., wh
 
 The `<legend>` has the `dwui-accordion-legend` class.
 
-| CSS variable                      | Description                                       |
-| --------------------------------- | ------------------------------------------------- |
-| `--dwui-width-focus-ring`         | Width of the focus ring. Defaults to `2px`.       |
-| `--dwui-outline-color-focus-ring` | Color of the focus ring. Defaults to `Highlight`. |
-| `--dwui-offset-focus-ring`        | Offset of the focus ring. Defaults to `2px`.      |
+| CSS variable        | Description               | Default     |
+| ------------------- | ------------------------- | ----------- |
+| `--dwui-width-focus-ring`         | Width of the focus ring.  | `2px`       |
+| `--dwui-outline-color-focus-ring` | Color of the focus ring.  | `Highlight` |
+| `--dwui-offset-focus-ring`        | Offset of the focus ring. | `2px`       |

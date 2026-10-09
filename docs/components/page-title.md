@@ -36,10 +36,10 @@ The title bar of a page. The contents of the default slot are shown on its right
 
 ##### 🎨 Styling
 
-| CSS variable                    | Description                                                                                                    |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `--dwui-background-page-title`  | Background. Defaults to a gradient with #323232 and rgb(32, 32, 31) in light, and #3c3f45 and #2b2d31 in dark. |
-| `--dwui-color-text-page-title`  | Text color.                                                                                                    |
-| `--dwui-width-page-title`       | Width. Defaults to `auto`.                                                                                     |
-| `--dwui-font-size-page-title`   | Font size. Defaults to `14px`.                                                                                 |
-| `--dwui-font-weight-page-title` | Font weight. Defaults to `normal`.                                                                             |
+| CSS variable        | Description               | Default     |
+| ------------------- | ------------------------- | ----------- |
+| `--dwui-background-page-title`  | Background.  | `linear-gradient(#323232 0%, rgb(32, 32, 31) 25%, rgb(32, 32, 31) 75%, #323232 100%)` (light)<br>`linear-gradient(#3c3f45 0%, #2b2d31 25%, #2b2d31 75%, #3c3f45 100%)` (dark) |
+| `--dwui-color-text-page-title`  | Text color.  | `rgb(220, 220, 220)`                                                                                                                                                          |
+| `--dwui-width-page-title`       | Width.       | `auto`                                                                                                                                                                        |
+| `--dwui-font-size-page-title`   | Font size.   | `14px`                                                                                                                                                                        |
+| `--dwui-font-weight-page-title` | Font weight. | `normal`                                                                                                                                                                      |

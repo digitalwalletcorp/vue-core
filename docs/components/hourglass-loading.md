@@ -1,15 +1,20 @@
 #### HourglassLoading
 
 Shows a rotating hourglass ([`SvgHourglass`](https://www.npmjs.com/package/@digitalwalletcorp/vue-svg-icons)) while `loading` is `true`, and the slot contents once it becomes `false`.
-It does not rely on the CSS `:empty` selector, so the loading indicator does not remain even when the loaded value is an empty string.
 
 ```vue
 <template>
   <!-- Show the value once it has been loaded -->
-  <td><HourglassLoading :loading="isLoading">{{ value }}</HourglassLoading></td>
+  <HourglassLoading :loading="isLoading">{{ value }}</HourglassLoading>
 
   <!-- Change the speed of the falling sand and the size -->
-  <HourglassLoading :loading="isLoading" :duration="3" size="16px">{{ value }}</HourglassLoading>
+  <HourglassLoading
+    :loading="isLoading"
+    :duration="3"
+    size="16px"
+  >
+    {{ value }}
+  </HourglassLoading>
 </template>
 ```
 

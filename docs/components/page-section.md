@@ -44,7 +44,7 @@ A section of a page with a heading.
 
 ##### 🎨 Styling
 
-| CSS variable                          | Description                                   |
-| ------------------------------------- | --------------------------------------------- |
-| `--dwui-font-size-page-section`       | Font size of the section. Defaults to `12px`. |
-| `--dwui-font-size-page-section-title` | Font size of the heading. Defaults to `14px`. |
+| CSS variable        | Description               | Default     |
+| ------------------- | ------------------------- | ----------- |
+| `--dwui-font-size-page-section`       | Font size of the section. | `12px`  |
+| `--dwui-font-size-page-section-title` | Font size of the heading. | `14px`  |
