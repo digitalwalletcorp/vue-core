@@ -2,6 +2,7 @@
 export { default as AccordionFieldset } from '@/accordion-fieldset.vue';
 export { default as AccordionSection } from '@/accordion-section.vue';
 export { default as CopyButton } from '@/copy-button.vue';
+export { default as DarkModeSelector } from '@/dark-mode-selector.vue';
 export { default as HourglassLoading } from '@/hourglass-loading.vue';
 export { default as LabelButton } from '@/label-button.vue';
 export { default as LabelIcon } from '@/label-icon.vue';

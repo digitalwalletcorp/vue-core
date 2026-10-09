@@ -1,0 +1,79 @@
+#### DarkModeSelector
+
+A switch that toggles between light and dark mode. It sets the `light` or `dark` class on the `<html>` element and saves the choice in `localStorage`.
+
+```vue
+<template>
+  <header>
+    <DarkModeSelector />
+  </header>
+</template>
+```
+
+How the mode is decided:
+
+1. The value saved in `localStorage` (`light` or `dark`), if any.
+2. Otherwise, the OS setting (`prefers-color-scheme`).
+
+Switching the OS setting applies the new mode and saves it. Changing the mode automatically syncs across all open tabs and windows of the same site in real time.
+
+To make the rest of your page follow the switch, map the class to the CSS `color-scheme` property in your global CSS. Components in this library use `light-dark()`, so they switch with it.
+
+```css
+html.light { color-scheme: light; }
+html.dark { color-scheme: dark; }
+```
+
+> 💡 **Usage Notes**
+> * Attributes such as `class`, `style`, `title`, and `disabled` are passed directly through to the `<button>` element.
+
+##### ⚡️ Avoiding a flash of the wrong theme
+
+The page is in the light state until the component is mounted. With server-side rendering, this can appear as a brief flash of the light theme before the saved mode is applied.
+
+To prevent this, add the following inline script to the `<head>` of your HTML. It applies the saved mode to the `<html>` element before the page is rendered.
+
+```html
+<script>
+(function () {
+  try {
+    // Use the same key as the `storageKey` prop.
+    var saved = localStorage.getItem('dwui-color-scheme');
+    var dark = saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.classList.add(dark ? 'dark' : 'light');
+  } catch (e) {}
+})();
+</script>
+```
+
+##### 🔧 Props
+
+| Prop         | Type     | Description |
+| ------------ | -------- | ----------- |
+| `storageKey` | `string` | The `localStorage` key that holds the chosen mode. Defaults to `dwui-color-scheme`. |
+
+##### 📤 Events
+
+| Event    | Payload             | Description |
+| -------- | ------------------- | ----------- |
+| `change` | `'light' \| 'dark'` | Emitted with the mode decided on mount, and again whenever the mode changes. |
+
+##### 🧩 Slots
+
+| Slot         | Description |
+| ------------ | ----------- |
+| `icon-light` | Replaces the icon shown in light mode. Defaults to `SvgHighBrightness` from `@digitalwalletcorp/vue-svg-icons`. |
+| `icon-dark`  | Replaces the icon shown in dark mode. Defaults to `SvgMoonPhases` from `@digitalwalletcorp/vue-svg-icons`. |
+
+##### 🎨 Styling
+
+The root `<button>` has the `dwui-dark-mode-selector` class and `role="switch"`. Its `aria-checked` attribute is `true` in dark mode.
+
+| CSS variable        | Description               | Default     |
+| ------------------- | ------------------------- | ----------- |
+| `--dwui-background-dark-mode-selector`         | Background of the track in light mode. | `azure`                                                               |
+| `--dwui-background-dark-mode-selector-checked` | Background of the track in dark mode.  | `darkslategray`                                                       |
+| `--dwui-background-dark-mode-selector-handle`  | Background of the handle.              | `linear-gradient(0.25turn, #888484 0%, #b4abab 50%, #888484 100%)`   |
+| `--dwui-width-focus-ring`                      | Width of the focus ring.               | `2px`                                                                 |
+| `--dwui-outline-color-focus-ring`              | Color of the focus ring.               | `Highlight`                                                           |
+| `--dwui-offset-focus-ring`                     | Offset of the focus ring.              | `2px`                                                                 |
