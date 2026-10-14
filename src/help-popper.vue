@@ -1,0 +1,66 @@
+<!--
+ヘルプポップアップ
+アイコンにマウスを載せている、またはフォーカスしている間だけ補足説明を表示する。
+-->
+<template>
+  <IconPopper
+    class="dwui-help-popper"
+    popover-class="dwui-help-popper-popover"
+    :placement="props.placement"
+    :arrow="props.arrow"
+    @open="emit('open')"
+    @close="emit('close')"
+  >
+    <template #icon>
+      <slot name="icon">
+        <SvgQuestion />
+      </slot>
+    </template>
+    <slot />
+  </IconPopper>
+</template>
+
+<script setup lang="ts">
+import { SvgQuestion } from '@digitalwalletcorp/vue-svg-icons';
+import IconPopper from '@/internal/icon-popper.vue';
+import type { Placement } from '@/internal/anchored-position';
+
+interface Props {
+  /** アイコンに対するパネルの表示位置。収まらないときは反対側に出す */
+  placement?: Placement;
+  /** アイコンを指す矢印をパネルに付ける */
+  arrow?: boolean;
+}
+const props = withDefaults(defineProps<Props>(), {
+  placement: 'right',
+  arrow: true
+});
+
+interface Emits {
+  (e: 'open'): void;
+  (e: 'close'): void;
+}
+const emit = defineEmits<Emits>();
+
+interface Slots {
+  /** アイコン */
+  icon?(): unknown;
+  /** パネルに表示する中身 */
+  default?(): unknown;
+}
+defineSlots<Slots>();
+</script>
+
+<style>
+:where(.dwui-help-popper-popover) {
+  --dwui-max-width-anchored-popover: var(--dwui-max-width-help-popper, calc(100vw - 16px));
+  --dwui-max-height-anchored-popover: var(--dwui-max-height-help-popper, calc(100vh - 16px));
+  --dwui-padding-anchored-popover: var(--dwui-padding-help-popper, 8px 12px);
+  --dwui-border-color-anchored-popover: var(--dwui-border-color-help-popper, light-dark(#8f8f8f, #6b6f76));
+  --dwui-radius-anchored-popover: var(--dwui-radius-help-popper, 4px);
+  --dwui-background-anchored-popover: var(--dwui-background-help-popper, Canvas);
+  --dwui-background-anchored-popover-arrow: var(--dwui-background-help-popper-arrow, var(--dwui-background-help-popper, Canvas));
+  --dwui-color-text-anchored-popover: var(--dwui-color-text-help-popper, CanvasText);
+  --dwui-box-shadow-anchored-popover: var(--dwui-box-shadow-help-popper, 0 2px 8px rgba(0, 0, 0, 0.25));
+}
+</style>
