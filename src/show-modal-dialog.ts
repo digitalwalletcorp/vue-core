@@ -1,0 +1,112 @@
+import { h, render } from 'vue';
+import type { ClassValue, Component, StyleValue } from 'vue';
+import ModalDialog from '@/modal-dialog.vue';
+import type { ModalDialogButton, ModalDialogImage, ModalDialogResult, ModalDialogType } from '@/types/modal-dialog';
+
+export interface ShowModalDialogOptions {
+  /** ダイアログの種類 */
+  type?: ModalDialogType;
+  /** 見出し */
+  title?: string;
+  /** true の場合、見出しとメッセージを HTML として表示する */
+  html?: boolean;
+  /** メッセージの下に並べる画像 */
+  image?: ModalDialogImage | ModalDialogImage[];
+  /** 種類ごとのアイコンに代えて表示するコンポーネント */
+  icon?: Component;
+  /** 左から順に並べるボタン。未指定なら confirm は Yes と No、それ以外は OK */
+  buttons?: ModalDialogButton[];
+  /** OK ボタンの文字 */
+  okLabel?: string;
+  /** Yes ボタンの文字 */
+  yesLabel?: string;
+  /** No ボタンの文字 */
+  noLabel?: string;
+  /** Cancel ボタンの文字 */
+  cancelLabel?: string;
+  /** ダイアログに付けるクラス */
+  class?: ClassValue;
+  /** ダイアログに付けるスタイル */
+  style?: StyleValue;
+}
+
+/**
+ * ModalDialog を body の末尾に描画して開き、閉じたら取り外す。ブラウザでのみ動作する
+ *
+ * @param {string | string[]} message 表示する文字列。配列なら1要素を1段落として表示する
+ * @param {ShowModalDialogOptions} [options]
+ * @returns {Promise<ModalDialogResult>} 閉じたボタン
+ */
+export function showModalDialog(message: string | string[], options?: ShowModalDialogOptions): Promise<ModalDialogResult> {
+  const { icon, ...dialogProps } = options ?? {};
+  return new Promise((resolve) => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    render(h(ModalDialog, {
+      ...dialogProps,
+      message,
+      open: true,
+      onClose: (result: ModalDialogResult) => {
+        render(null, container);
+        container.remove();
+        resolve(result);
+      }
+    }, icon ? { icon: () => h(icon) } : undefined), container);
+  });
+}
+
+/**
+ * 情報を伝えるダイアログを開く
+ *
+ * @param {string | string[]} message 表示する文字列
+ * @param {Omit<ShowModalDialogOptions, 'type'>} [options]
+ * @returns {Promise<ModalDialogResult>} 閉じたボタン
+ */
+export function showInformationDialog(message: string | string[], options?: Omit<ShowModalDialogOptions, 'type'>): Promise<ModalDialogResult> {
+  return showModalDialog(message, {
+    ...options,
+    type: 'info'
+  });
+}
+
+/**
+ * Yes / No を尋ねるダイアログを開く
+ *
+ * @param {string | string[]} message 表示する文字列
+ * @param {Omit<ShowModalDialogOptions, 'type'>} [options]
+ * @returns {Promise<ModalDialogResult>} 閉じたボタン
+ */
+export function showConfirmationDialog(message: string | string[], options?: Omit<ShowModalDialogOptions, 'type'>): Promise<ModalDialogResult> {
+  return showModalDialog(message, {
+    ...options,
+    type: 'confirm'
+  });
+}
+
+/**
+ * 警告のダイアログを開く
+ *
+ * @param {string | string[]} message 表示する文字列
+ * @param {Omit<ShowModalDialogOptions, 'type'>} [options]
+ * @returns {Promise<ModalDialogResult>} 閉じたボタン
+ */
+export function showWarningDialog(message: string | string[], options?: Omit<ShowModalDialogOptions, 'type'>): Promise<ModalDialogResult> {
+  return showModalDialog(message, {
+    ...options,
+    type: 'warn'
+  });
+}
+
+/**
+ * エラーのダイアログを開く
+ *
+ * @param {string | string[]} message 表示する文字列
+ * @param {Omit<ShowModalDialogOptions, 'type'>} [options]
+ * @returns {Promise<ModalDialogResult>} 閉じたボタン
+ */
+export function showErrorDialog(message: string | string[], options?: Omit<ShowModalDialogOptions, 'type'>): Promise<ModalDialogResult> {
+  return showModalDialog(message, {
+    ...options,
+    type: 'error'
+  });
+}

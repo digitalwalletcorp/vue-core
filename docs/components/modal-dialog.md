@@ -1,0 +1,168 @@
+#### ModalDialog
+
+A dialog that shows a message and asks the user to answer with its buttons.
+The page behind it cannot be used until it is closed.
+
+Show it from code and wait for the answer.
+
+```ts
+import { showConfirmationDialog } from '@digitalwalletcorp/vue-core';
+
+const onClickDelete = async () => {
+  const result = await showConfirmationDialog('Do you want to delete this item?', {
+    title: 'Delete item'
+  });
+  if (result === 'yes') {
+    await deleteItem();
+  }
+};
+```
+
+The result is the button that closed the dialog: `'ok'`, `'yes'`, `'no'` or `'cancel'`.
+Pressing `Esc` closes the dialog with `'cancel'`.
+
+| Function                   | Icon     | Buttons    |
+| -------------------------- | -------- | ---------- |
+| `showInformationDialog()`  | Info     | OK         |
+| `showConfirmationDialog()` | Question | Yes and No |
+| `showWarningDialog()`      | Warning  | OK         |
+| `showErrorDialog()`        | Error    | OK         |
+
+Use `buttons` to show other buttons, and the label options to change their text.
+
+```ts
+const result = await showConfirmationDialog('Do you want to save the changes before closing?', {
+  title: 'Unsaved changes',
+  buttons: ['yes', 'no', 'cancel'],
+  yesLabel: 'Save',
+  noLabel: 'Don\'t save'
+});
+```
+
+When the dialog opens, focus is automatically set on a button.
+The priority for focusing is `Cancel`, `No`, `Yes`, and `OK`, in that order.
+The left and right arrow keys move the focus between the buttons.
+When the dialog closes, focus returns to the element that had it before.
+
+> 💡 **Usage Notes**
+> * Plain text formatting, such as line breaks and tabs, are preserved automatically (`white-space: pre-wrap`).
+> * With `html: true`, the title and the message are shown as raw HTML instead of escaped text.
+> * `image` takes URLs that the browser can load. To show an image in your project's assets, import it to get its URL.
+> * Call these functions only in the browser, not during server-side rendering.
+
+##### 🛠️ showModalDialog()
+
+Shows a dialog of the given `type`.
+The functions above call it with their own `type`, and take the same options except `type`.
+
+```ts
+import { showModalDialog } from '@digitalwalletcorp/vue-core';
+import newImageUrl from '@/assets/new-image.png';
+
+const result = await showModalDialog(['Do you want to replace the image?', 'This cannot be undone.'], {
+  type: 'confirm',
+  image: [
+    { src: oldImageUrl, alt: 'Current image' },
+    { src: newImageUrl, alt: 'New image' }
+  ]
+});
+```
+
+When the message is an array, each item is shown as a paragraph.
+
+| Option        | Type                                     | Default    | Description |
+| ------------- | ---------------------------------------- | ---------- | ----------- |
+| `type`        | `'info' \| 'confirm' \| 'warn' \| 'error'` | `'info'`   | The kind of the dialog, which decides its icon and its default buttons. |
+| `title`       | `string`                                 |            | The title shown next to the icon. |
+| `html`        | `boolean`                                | `false`    | Shows the title and the message as HTML. |
+| `image`       | `ModalDialogImage \| ModalDialogImage[]` |            | Images shown below the message. Each is a URL, or an object with `src` and `alt`. |
+| `icon`        | `Component`                              |            | A component shown in place of the icon of the `type`. |
+| `buttons`     | `('ok' \| 'yes' \| 'no' \| 'cancel')[]`  | `['yes', 'no']` (confirm)<br>`['ok']` (others) | The buttons, from left to right. |
+| `okLabel`     | `string`                                 | `'OK'`     | The text of the OK button. |
+| `yesLabel`    | `string`                                 | `'Yes'`    | The text of the Yes button. |
+| `noLabel`     | `string`                                 | `'No'`     | The text of the No button. |
+| `cancelLabel` | `string`                                 | `'Cancel'` | The text of the Cancel button. |
+| `class`       | `ClassValue`                             |            | Classes added to the dialog. |
+| `style`       | `StyleValue`                             |            | Styles added to the dialog. |
+
+##### 🧩 Component
+
+You can also place `ModalDialog` in a template.
+It takes the options above as props, except `icon`, `class` and `style`, and the message as the `message` prop.
+
+```vue
+<template>
+  <button type="button" @click="isOpen = true">Delete</button>
+  <ModalDialog
+    v-model:open="isOpen"
+    type="confirm"
+    title="Delete item"
+    message="Do you want to delete this item?"
+    @close="onCloseDialog"
+  >
+    <template #icon>
+      <SvgWastebasket />
+    </template>
+  </ModalDialog>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue';
+import { SvgWastebasket } from '@digitalwalletcorp/vue-svg-icons';
+import { ModalDialog } from '@digitalwalletcorp/vue-core';
+import type { ModalDialogResult } from '@digitalwalletcorp/vue-core';
+
+const isOpen = ref(false);
+
+const onCloseDialog = async (result: ModalDialogResult) => {
+  if (result === 'yes') {
+    await deleteItem();
+  }
+};
+</script>
+```
+
+| Prop      | Type                 | Default | Description |
+| --------- | -------------------- | ------- | ----------- |
+| `open`    | `boolean`            | `false` | Shows the dialog while `true`. Use `v-model:open` so that closing the dialog sets it to `false`. |
+| `message` | `string \| string[]` |         | The message. When it is an array, each item is shown as a paragraph. |
+
+| Event         | Payload             | Description |
+| ------------- | ------------------- | ----------- |
+| `update:open` | `boolean`           | Emitted with `false` when a button or `Esc` closes the dialog. |
+| `close`       | `ModalDialogResult` | Emitted with the button that closed the dialog, or `'cancel'` for `Esc`. |
+
+| Slot      | Description |
+| --------- | ----------- |
+| `icon`    | Replaces the icon of the `type`. |
+| `default` | Replaces the message and the images. |
+
+##### 🎨 Styling
+
+The dialog has the `dwui-modal-dialog` class, and a class of its type: `dwui-modal-dialog-info`, `dwui-modal-dialog-confirm`, `dwui-modal-dialog-warn` or `dwui-modal-dialog-error`.
+Inside it, the icon has `dwui-modal-dialog-icon`, the title `dwui-modal-dialog-title`, the message `dwui-modal-dialog-body`, and the images `dwui-modal-dialog-images`.
+Each button has `dwui-modal-dialog-button`, and a class of its kind such as `dwui-modal-dialog-button-yes`.
+The colors automatically adapt to the page's `color-scheme`, supporting light and dark modes.
+
+| CSS variable        | Default     | Description |
+| ------------------- | ----------- | ----------- |
+| `--dwui-width-modal-dialog`               | `50vw`                                | Width of the dialog. |
+| `--dwui-padding-modal-dialog`             | `20px 30px`                           | Padding of the dialog. |
+| `--dwui-background-modal-dialog`          | `Canvas`                              | Background of the dialog. |
+| `--dwui-color-text-modal-dialog`          | `CanvasText`                          | Text color of the dialog. |
+| `--dwui-border-color-modal-dialog`        | `#8f8f8f` (light)<br>`#6b6f76` (dark) | Border color of the dialog. |
+| `--dwui-radius-modal-dialog`              | `4px`                                 | Corner radius of the dialog. |
+| `--dwui-box-shadow-modal-dialog`          | `0 2px 8px rgba(0, 0, 0, 0.33)`       | Shadow of the dialog. |
+| `--dwui-background-modal-dialog-backdrop` | `rgba(0, 0, 0, 0.5)`                  | Background of the backdrop. |
+| `--dwui-font-size-modal-dialog-icon`      | `22px`                                | Font size that sets the size of the icon. |
+| `--dwui-width-modal-dialog-image`         | `200px`                               | Width of each image. |
+| `--dwui-min-width-modal-dialog-button`    | `80px`                                | Minimum width of each button. |
+
+Set the variables on the class of a type to change the colors of that type.
+
+```css
+.dwui-modal-dialog-error {
+  --dwui-background-modal-dialog: #fdecea;
+  --dwui-color-text-modal-dialog: #611a15;
+}
+```

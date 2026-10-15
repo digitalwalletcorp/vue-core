@@ -24,14 +24,14 @@ A section of a page with a heading.
 
 ##### 🔧 Props
 
-| Prop          | Type                                                              | Description |
-| ------------- | ----------------------------------------------------------------- | ----------- |
-| `title`       | `string`                                                          | The heading text. The heading is not rendered when omitted. |
-| `icon`        | `'diamond' \| 'circle' \| 'square' \| 'pushpin' \| 'round-pushpin'` | The icon before the heading. Defaults to `'diamond'`. Use the `#icon` slot for any other icon. |
-| `iconVariant` | `'large' \| 'medium' \| 'small'`                                  | The size of `diamond`, `circle` and `square`. The icon's default (`large`) applies when omitted. |
-| `iconColor`   | `string`                                                          | The color of `diamond`, `circle` and `square`. Defaults to `#1a44b6` for `diamond`, `#e78b2f` for `circle` and `#d13a2b` for `square`. |
-| `titleClass`  | `ClassValue`                                                      | Class for the heading. |
-| `titleStyle`  | `StyleValue`                                                      | Style for the heading. |
+| Prop          | Type                             | Default     | Description |
+| ------------- | -------------------------------- | ----------- | ----------- |
+| `title`       | `string`                         |             | The heading text. The heading is not rendered when omitted. |
+| `icon`        | `'diamond' \| 'circle' \| 'square' \| 'pushpin' \| 'round-pushpin'` | `'diamond'` | The icon before the heading. Use the `#icon` slot for any other icon. |
+| `iconVariant` | `'large' \| 'medium' \| 'small'` |             | The size of `diamond`, `circle` and `square`. The icon's default (`large`) applies when omitted. |
+| `iconColor`   | `string`                         | `#1a44b6` (diamond)<br>`#e78b2f` (circle)<br>`#d13a2b` (square) | The color of `diamond`, `circle` and `square`. |
+| `titleClass`  | `ClassValue`                     |             | Class for the heading. |
+| `titleStyle`  | `StyleValue`                     |             | Style for the heading. |
 
 > 💡 Non-prop attributes (`class`, `style`, `aria-*`, etc.) are applied directly to the root `<section>` element.
 
@@ -44,7 +44,7 @@ A section of a page with a heading.
 
 ##### 🎨 Styling
 
-| CSS variable        | Description               | Default     |
-| ------------------- | ------------------------- | ----------- |
-| `--dwui-font-size-page-section`       | Font size of the section. | `12px`  |
-| `--dwui-font-size-page-section-title` | Font size of the heading. | `14px`  |
+| CSS variable        | Default     | Description |
+| ------------------- | ----------- | ----------- |
+| `--dwui-font-size-page-section`       | `12px` | Font size of the section. |
+| `--dwui-font-size-page-section-title` | `14px` | Font size of the heading. |

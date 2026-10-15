@@ -21,14 +21,14 @@ Since the root element is a `<span>`, it can be safely used inside inline contex
 
 ##### 🔧 Props
 
-| Prop         | Type          | Description |
-| ------------ | ------------- | ----------- |
-| `preset`     | `LabelPreset` | The icon and label to display. Optional when both are given by slots. |
-| `gap`        | `string`      | Space between the icon and the label. When omitted, the stylesheet default (`0.25em`) applies and can be overridden by your CSS. |
-| `iconClass`  | `ClassValue`  | Class for the preset icon. For an icon given by the `#icon` slot, write the class on the slot content directly. |
-| `iconStyle`  | `StyleValue`  | Style for the preset icon. Same as above for the `#icon` slot. |
-| `labelClass` | `ClassValue`  | Class for the element wrapping the label. |
-| `labelStyle` | `StyleValue`  | Style for the element wrapping the label. |
+| Prop         | Type          | Default | Description |
+| ------------ | ------------- | ------- | ----------- |
+| `preset`     | `LabelPreset` |         | The icon and label to display. Optional when both are given by slots. |
+| `gap`        | `string`      |         | Space between the icon and the label. When omitted, the stylesheet default (`0.25em`) applies and can be overridden by your CSS. |
+| `iconClass`  | `ClassValue`  |         | Class for the preset icon. For an icon given by the `#icon` slot, write the class on the slot content directly. |
+| `iconStyle`  | `StyleValue`  |         | Style for the preset icon. Same as above for the `#icon` slot. |
+| `labelClass` | `ClassValue`  |         | Class for the element wrapping the label. |
+| `labelStyle` | `StyleValue`  |         | Style for the element wrapping the label. |
 
 > 💡 Non-prop attributes (`class`, `style`, `aria-*`, etc.) are applied directly to the root `<span>` element.
 
@@ -67,8 +67,8 @@ export const labelPresets = {
 } satisfies Record<string, LabelPreset>;
 ```
 
-| Property | Type | Description |
-| -------- | ---- | ----------- |
-| `icon`      | `Component`                 | The icon component. |
-| `iconProps` | `Record<string, unknown>`   | Props passed to the icon component. |
-| `label`     | `string \| (() => string)`  | `label` accepts either a static `string` or a getter function `() => string`. Use a getter function to support dynamic runtime changes, such as i18n locale updates. |
+| Property    | Type                       | Default | Description |
+| ----------- | -------------------------- | ------- | ----------- |
+| `icon`      | `Component`                |         | The icon component. |
+| `iconProps` | `Record<string, unknown>`  |         | Props passed to the icon component. |
+| `label`     | `string \| (() => string)` |         | `label` accepts either a static `string` or a getter function `() => string`. Use a getter function to support dynamic runtime changes, such as i18n locale updates. |

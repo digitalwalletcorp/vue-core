@@ -42,9 +42,9 @@ The component only handles copying the value. You can use the `copied` handler t
 
 ##### 🔧 Props
 
-| Prop    | Type                                          | Description |
-| ------- | --------------------------------------------- | ----------- |
-| `value` | `string \| number \| (() => string \| number)` | Required. The value to copy. Passing a function defers evaluation until clicked (lazy evaluation), ensuring dynamic data is generated at the exact moment of click without rendering overhead. |
+| Prop    | Type                                           | Default | Description |
+| ------- | ---------------------------------------------- | ------- | ----------- |
+| `value` | `string \| number \| (() => string \| number)` |         | Required. The value to copy. Passing a function defers evaluation until clicked (lazy evaluation), ensuring dynamic data is generated at the exact moment of click without rendering overhead. |
 
 ```vue
 <!-- Static Value: Evaluated on component render -->
@@ -80,9 +80,9 @@ const getCurrentTimestamp = () => {
 
 The root `<button>` has the `dwui-copy-button` class. It has no border and no background, so it blends into the text next to it.
 
-| CSS variable        | Description               | Default     |
-| ------------------- | ------------------------- | ----------- |
-| `--dwui-background-copy-button-hover` | Background of the button when hovered. | `rgba(0, 0, 0, 0.08)` (light)<br>`rgba(255, 255, 255, 0.12)` (dark) |
-| `--dwui-width-focus-ring`             | Width of the focus ring.               | `2px`                                                               |
-| `--dwui-outline-color-focus-ring`     | Color of the focus ring.               | `Highlight`                                                         |
-| `--dwui-offset-focus-ring`            | Offset of the focus ring.              | `2px`                                                               |
+| CSS variable        | Default     | Description |
+| ------------------- | ----------- | ----------- |
+| `--dwui-background-copy-button-hover` | `rgba(0, 0, 0, 0.08)` (light)<br>`rgba(255, 255, 255, 0.12)` (dark) | Background of the button when hovered. |
+| `--dwui-width-focus-ring`             | `2px`                                                               | Width of the focus ring. |
+| `--dwui-outline-color-focus-ring`     | `Highlight`                                                         | Color of the focus ring. |
+| `--dwui-offset-focus-ring`            | `2px`                                                               | Offset of the focus ring. |

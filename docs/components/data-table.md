@@ -1,0 +1,224 @@
+#### DataTable
+
+A table component for displaying record lists. Renders headers and page controls while delegating row rendering to the default slot for maximum cell customization.
+
+```vue
+<template>
+  <DataTable
+    v-slot="{ clickRow, rowNumber }"
+    :data-list="rows"
+    :headers="headers"
+    :loading="loading"
+    :total-count="totalCount"
+    :current="page"
+    :limit="limit"
+    :labels="{ totalCount: 'Total', totalUnit: 'records' }"
+    @emit:pagination="onPagination"
+    @emit:change-limit="onChangeLimit"
+    @emit:sort-data="rows = $event"
+    @emit:select-row="selected = $event"
+    @emit:download-page="downloadCsv(rows)"
+  >
+    <tr
+      v-for="(row, index) in rows"
+      :key="row.id"
+      @click="clickRow(row, index)"
+    >
+      <td>{{ rowNumber(index) }}</td>
+      <td>{{ row.name }}</td>
+      <td>{{ row.amount }}</td>
+    </tr>
+  </DataTable>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue';
+import type { DataTableHeader } from '@digitalwalletcorp/vue-core';
+
+interface Member { id: number; name: string; amount: string; }
+
+const headers: DataTableHeader<Member>[] = [
+  { id: 'no', label: 'No.', csv: [{ key: '$index' }] },
+  { id: 'name', label: 'Name', csv: true },
+  { id: 'amount', label: 'Amount', type: 'number', width: 120, csv: [{ format: (row) => row.amount.replace(/,/g, '') }] }
+];
+const rows = ref<Member[]>([]);
+const selected = ref<Member>();
+const loading = ref(false);
+const totalCount = ref(0);
+const page = ref(1);
+const limit = ref(100);
+
+// Handlers update state and trigger data re-fetching
+const onPagination = async (newPage: number) => {
+  page.value = newPage;
+  await search();
+};
+const onChangeLimit = async (newLimit: number) => {
+  limit.value = newLimit;
+  page.value = 1;
+  await search();
+};
+</script>
+```
+
+> 💡 **Usage Notes**
+> `DataTable` is a controlled component. It does not mutate your data directly, handle emitted events (`@emit:sort-data`, `@emit:pagination`, etc.) to update your application state.
+
+> * **Row Selection:** Call `clickRow(row, index)` in your row's `@click` handler. Selection persists across re-fetches if row content is identical, and can be navigated using `↑` / `↓` keys. Selection and sorting are automatically reset when `loading` changes from `true` to `false`.
+> * **Column Dragging:** Headers can be dragged to reorder columns. This requires row cell counts to match header counts (headers with `colspan` are not supported).
+> * **Localization:** Pass strings or reactive getter functions to `labels` and header `label` properties to handle runtime language switches.
+> * **Attributes:** Non-prop attributes (`class`, `style`, etc.) fall through to the root `<section>` element.
+
+##### 🔧 Props
+
+| Prop            | Type                                    | Default              | Description |
+| --------------- | --------------------------------------- | -------------------- | ----------- |
+| `dataList`      | `T[]`                                   |                      | The rows shown on the current page. Required. |
+| `headers`       | `DataTableHeader<T>[]`                  |                      | The column headers. Required. See below. |
+| `loading`       | `boolean`                               | `false`              | Shows the loading indicator instead of the rows. |
+| `totalCount`    | `number`                                | length of `dataList` | The total number of records over all pages. |
+| `current`       | `number`                                | `1`                  | The current page, starting at 1. |
+| `limit`         | `number`                                | `100`                | The number of rows per page. |
+| `maxLimit`      | `number`                                | `9999`               | The largest value the user can enter for rows per page. |
+| `maxPagination` | `number`                                | `7`                  | The number of page links shown. |
+| `selectable`    | `boolean`                               | `true`               | Lets the user select a row by clicking it. |
+| `controls`      | `'both' \| 'top' \| 'bottom' \| 'none'` | `'both'`             | Where to show the controls (pagination, total count, rows per page, download buttons). |
+| `pagination`    | `'both' \| 'top' \| 'bottom' \| 'none'` | `'both'`             | Where to show the pagination. It is only shown where the controls are. |
+| `download`      | `'both' \| 'page' \| 'all' \| 'none'`   | `'both'`             | Which download buttons to show. |
+| `showTotal`     | `boolean`                               | `true`               | Shows the total count. |
+| `showLimit`     | `boolean`                               | `true`               | Shows the rows-per-page input. |
+| `showNoData`    | `boolean`                               | `true`               | Shows a row with `labels.noData` when `dataList` is empty. |
+| `reorderable`   | `boolean`                               | `true`               | Lets the user reorder the columns by dragging the headers. |
+| `resizable`     | `boolean`                               | `true`               | Lets the user resize the columns by dragging the border between headers. |
+| `sortable`      | `boolean`                               | `true`               | Lets the user sort by clicking a header. |
+| `contentClass`  | `ClassValue`                            |                      | Class for the scrolling area around the table. |
+| `contentStyle`  | `StyleValue`                            |                      | Style for the scrolling area around the table, e.g. `{ maxHeight: '600px' }`. |
+| `tableClass`    | `ClassValue`                            |                      | Class for the `<table>`. |
+| `tableStyle`    | `StyleValue`                            |                      | Style for the `<table>`. |
+| `labels`        | `DataTableLabels`                       |                      | The texts shown by the component. See below. |
+
+`T` represents the row type inferred from `dataList`.
+
+**`DataTableHeader<T>`**
+
+| Property   | Type                                 | Default    | Description |
+| ---------- | ------------------------------------ | ---------- | ----------- |
+| `id`       | `string`                             |            | Unique column identifier and default sort key. Required. |
+| `label`    | `string \| (() => string)`           |            | Header display text. Required. |
+| `html`     | `boolean`                            | `false`    | Renders `label` as HTML. |
+| `sortKey`  | `string`                             |            | Sort property key when different from `id`. Dot notation supported (e.g. `'address.city'`). |
+| `type`     | `'string' \| 'number' \| 'boolean' \| 'object'` | `'string'` | Value comparison type for sorting. `number` parses formatted strings (e.g. `'1,234'`). |
+| `compare`  | `(a: T, b: T) => number`             |            | Custom sort comparator. Overrides `sortKey` and `type`. |
+| `width`    | `string \| number`                   |            | The width of the column. A number is in pixels. |
+| `minWidth` | `string \| number`                   |            | The minimum width of the column. |
+| `maxWidth` | `string \| number`                   |            | The maximum width of the column. |
+| `rowspan`  | `string \| number`                   |            | The `rowspan` of the header cell. |
+| `colspan`  | `string \| number`                   |            | The `colspan` of the header cell. |
+| `title`    | `string`                             |            | The `title` attribute of the header cell. |
+| `csv`      | `boolean \| DataTableCsvColumn<T>[]` |            | CSV export column definition. Set `true` to export `id` under `label`. Omit to exclude. |
+
+**`DataTableCsvColumn<T>`**
+
+| Property   | Type                       | Default               | Description |
+| ---------- | -------------------------- | --------------------- | ----------- |
+| `disabled` | `boolean`                  |                       | Excludes this column from CSV export. |
+| `key`      | `string`                   | `id` of the header    | Property key. Dot notation supported. Use `'$index'` for 1-based row numbers. |
+| `label`    | `string \| (() => string)` | `label` of the header | Exported column header name. |
+| `format`   | `(row: T) => unknown`      |                       | Custom value transformer for CSV export. Overrides `key`. |
+
+**`DataTableLabels`**
+
+| Property       | Default                | Description |
+| -------------- | ---------------------- | ----------- |
+| `totalCount`   | `'Total'`              | Label before total count. |
+| `totalUnit`    | `''`                   | Label after total count. |
+| `limit`        | `'Rows per page'`      | Rows-per-page input label. |
+| `noData`       | `'No data found'`      | Empty state message. |
+| `pageNumber`   | `'Page'`               | Pagination dropdown label. |
+| `downloadPage` | `'Download this page'` | Page download button tooltip title. |
+| `downloadAll`  | `'Download all'`       | All records download button tooltip title. |
+
+##### 📤 Events
+
+| Event               | Payload                                   | Description |
+| ------------------- | ----------------------------------------- | ----------- |
+| `emit:selectRow`    | `row: T \| undefined`, `index: number`    | Emitted on selection change (click, arrow keys, or clear). Payload is `undefined` and `-1` when cleared. |
+| `emit:dblclickRow`  | `row: T`, `index: number`                 | Emitted on row double-click (selects row first). |
+| `emit:sortData`     | `dataList: T[]`                           | Emitted on header click with a sorted copy of `dataList`. Toggles asc/desc. |
+| `emit:updateHeader` | `headers: DataTableHeader<T>[]`           | Emitted when columns are reordered or resized with updated headers and pixel widths. |
+| `emit:pagination`   | `page: number`                            | Emitted when page is changed. |
+| `emit:changeLimit`  | `limit: number`                           | Emitted when rows-per-page value changes (clamped between 1 and `maxLimit`). |
+| `emit:downloadPage` | -                                         | Emitted when page download button is clicked. |
+| `emit:downloadAll`  | -                                         | Emitted when all records download button is clicked. |
+
+##### 🧩 Slots
+
+| Slot      | Slot props | Description |
+| --------- | ---------- | ----------- |
+| `default` | `clickRow: (row: T, index: number) => void`<br>`dblclickRow: (row: T, index: number) => void`<br>`rowNumber: (index: number) => number`<br>`selectedIndex: number` | The rows. `clickRow` selects the row, or clears the selection when it is already selected. `rowNumber` returns the 1-based number of the row over all pages. `selectedIndex` is `-1` when nothing is selected. |
+| `loading` | —          | Shown over the table while `loading` is `true`. Defaults to a spinner. |
+
+##### 🔌 Exposed
+
+| Method             | Returns                | Description |
+| ------------------ | ---------------------- | ----------- |
+| `getSortContext()` | `DataTableSortContext` | `{ sortKey, descending }` of the current sort. `sortKey` is `''` when not sorted. |
+
+##### 📄 CSV Export Helpers
+
+Use `headersToCsvColumns()` and `rowToCsvColumns()` to convert column definitions and row objects into array-formatted CSV rows.
+
+```ts
+import { headersToCsvColumns, rowToCsvColumns } from '@digitalwalletcorp/vue-core';
+
+// Generate CSV header row
+const headerRow = headersToCsvColumns(headers);
+
+// Map table rows to CSV data rows
+const dataRows = rows.value.map((row, index) =>
+  rowToCsvColumns(headers, row, (page.value - 1) * limit.value + index + 1)
+);
+```
+
+| Function                                         | Returns     | Description |
+| ------------------------------------------------ | ----------- | ----------- |
+| `headersToCsvColumns(headers)`                   | `string[]`  | Formatted header names for columns configured with `csv`. |
+| `rowToCsvColumns(headers, row, rowNumber?)`      | `unknown[]` | Column values for a given row. `rowNumber` populates `'$index'` keys. |
+
+##### 🎨 Styling
+
+The root `<section>` has the `dwui-data-table` class, and `dwui-selectable` while `selectable` is `true`. The selected row gets the `dwui-selected` class.
+The scrolling area has the `dwui-data-table-content` class, the controls `dwui-data-table-controls`, and the pagination `dwui-pagination`.
+Header cells are sticky, so they stay visible while the rows scroll inside the area given by `contentStyle`.
+
+| CSS variable        | Default     | Description |
+| ------------------- | ----------- | ----------- |
+| `--dwui-border-color-data-table`              | `#818181` (light)<br>`#5a5a5a` (dark)                               | Borders of the header and the cells. |
+| `--dwui-background-data-table-header`         | `#e8e8e8` (light)<br>`#3a3a3a` (dark)                               | Background of the header cells. |
+| `--dwui-color-text-data-table-header`         | `inherit`                                                           | Text of the header cells. |
+| `--dwui-background-data-table-row-odd`        | `#ffffff` (light)<br>`#1e1e1e` (dark)                               | Background of odd rows. |
+| `--dwui-background-data-table-row-even`       | `#f4f4f4` (light)<br>`#262626` (dark)                               | Background of even rows. |
+| `--dwui-background-data-table-row-hover`      | `#e0f7fa` (light)<br>`#2f4f4f` (dark)                               | Background of a row under the pointer. |
+| `--dwui-background-data-table-row-selected`   | `#fff3b0` (light)<br>`#5a4a00` (dark)                               | Background of the selected row. |
+| `--dwui-color-text-data-table-no-data`        | `#808080` (light)<br>`#a0a0a0` (dark)                               | Text of the row shown when there is no data. |
+| `--dwui-height-data-table-loading`            | `120px`                                                             | Minimum height of the scrolling area while loading. |
+| `--dwui-color-text-data-table-total-count`    | `inherit`                                                           | Text of the total count number. |
+| `--dwui-font-weight-data-table-total-count`   | `bold`                                                              | Font weight of the total count number. |
+| `--dwui-border-color-data-table-button`       | `#d3d3d3` (light)<br>`#5a5a5a` (dark)                               | Border of the download buttons. |
+| `--dwui-background-data-table-button`         | `#fafafa` (light)<br>`#2a2a2a` (dark)                               | Background of the download buttons. |
+| `--dwui-background-data-table-button-hover`   | `#e8e8e8` (light)<br>`#3a3a3a` (dark)                               | Background of a download button under the pointer. |
+| `--dwui-color-text-data-table-button`         | `inherit`                                                           | Text of the download buttons. |
+| `--dwui-border-color-pagination-button`       | `#d3d3d3` (light)<br>`#5a5a5a` (dark)                               | Border of the pagination buttons. |
+| `--dwui-background-pagination-button`         | `#fafafa` (light)<br>`#2a2a2a` (dark)                               | Background of the pagination buttons. |
+| `--dwui-background-pagination-button-hover`   | `#46e2f7` (light)<br>`#1f7a86` (dark)                               | Background of a pagination button under the pointer. |
+| `--dwui-background-pagination-button-current` | `linear-gradient(rgba(78, 221, 231, 0.7), rgba(34, 162, 172, 0.7))` | Background of the current page link. |
+| `--dwui-color-text-pagination-button`         | `inherit`                                                           | Text of the pagination buttons. |
+| `--dwui-color-text-pagination-button-current` | `inherit`                                                           | Text of the current page link. |
+| `--dwui-overlay-color-loading`                | `rgba(0, 0, 0, 0.25)` (light)<br>`rgba(0, 0, 0, 0.45)` (dark)       | Overlay laid over the table while loading. |
+| `--dwui-size-loading-spinner`                 | `40px`                                                              | Size of the default loading spinner. |
+| `--dwui-border-color-loading-spinner`         | `#ffffff`                                                           | Color of the moving part of the default spinner. |
+| `--dwui-border-color-loading-spinner-track`   | `rgba(255, 255, 255, 0.4)`                                          | Color of the track of the default spinner. |
+| `--dwui-width-focus-ring`                     | `2px`                                                               | Width of the focus ring. |
+| `--dwui-outline-color-focus-ring`             | `Highlight`                                                         | Color of the focus ring. |
+| `--dwui-offset-focus-ring`                    | `2px`                                                               | Offset of the focus ring. |

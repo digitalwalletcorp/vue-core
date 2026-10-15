@@ -102,33 +102,48 @@ describe('HelpButton', () => {
     expect(wrapper.emitted('close')).toHaveLength(1);
   });
 
-  it('closes on window resize and on scroll outside the panel while open', async () => {
-    const { panel } = await mountHelp();
-    window.dispatchEvent(new Event('resize'));
-    expect(hidePopover).not.toHaveBeenCalled();
+  it('follows the button on scroll outside the panel and on window resize while open', async () => {
+    const { button, panel } = await mountHelp();
+    const style = (panel.element as HTMLElement).style;
+    const buttonRect = vi.spyOn(button.element, 'getBoundingClientRect');
+
+    buttonRect.mockReturnValue(rect(300, 500, 20, 20));
+    document.dispatchEvent(new Event('scroll', { bubbles: true }));
+    expect(style.top).toBe('');
 
     toggle(panel.element, 'open');
-    window.dispatchEvent(new Event('resize'));
-    expect(hidePopover).toHaveBeenCalledTimes(1);
+    expect(style.top).toBe('324px');
 
-    panel.element.dispatchEvent(new Event('scroll', { bubbles: true }));
-    expect(hidePopover).toHaveBeenCalledTimes(1);
-
+    buttonRect.mockReturnValue(rect(200, 500, 20, 20));
     document.dispatchEvent(new Event('scroll', { bubbles: true }));
-    expect(hidePopover).toHaveBeenCalledTimes(2);
+    expect(style.top).toBe('224px');
+
+    buttonRect.mockReturnValue(rect(100, 500, 20, 20));
+    panel.element.dispatchEvent(new Event('scroll', { bubbles: true }));
+    expect(style.top).toBe('224px');
+
+    window.dispatchEvent(new Event('resize'));
+    expect(style.top).toBe('124px');
+    expect(hidePopover).not.toHaveBeenCalled();
   });
 
-  it('stops listening after close and after unmount', async () => {
-    const { wrapper, panel } = await mountHelp();
-    toggle(panel.element, 'open');
-    toggle(panel.element, 'closed');
-    window.dispatchEvent(new Event('resize'));
-    expect(hidePopover).not.toHaveBeenCalled();
+  it('stops following after close and after unmount', async () => {
+    const { wrapper, button, panel } = await mountHelp();
+    const style = (panel.element as HTMLElement).style;
+    const buttonRect = vi.spyOn(button.element, 'getBoundingClientRect');
 
     toggle(panel.element, 'open');
-    wrapper.unmount();
+    toggle(panel.element, 'closed');
+    buttonRect.mockReturnValue(rect(300, 500, 20, 20));
     window.dispatchEvent(new Event('resize'));
-    expect(hidePopover).not.toHaveBeenCalled();
+    expect(style.top).toBe('424px');
+
+    toggle(panel.element, 'open');
+    expect(style.top).toBe('324px');
+    wrapper.unmount();
+    buttonRect.mockReturnValue(rect(200, 500, 20, 20));
+    window.dispatchEvent(new Event('resize'));
+    expect(style.top).toBe('324px');
   });
 
   it('replaces the icon with the icon slot', () => {

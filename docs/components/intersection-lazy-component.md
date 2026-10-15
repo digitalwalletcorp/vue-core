@@ -28,11 +28,11 @@ Once rendered, the contents remain in the DOM even if scrolled out of view again
 
 ##### 🔧 Props
 
-| Prop         | Type                 | Description |
-| ------------ | -------------------- | ----------- |
-| `root`       | `Element \| null`    | The scrollable element whose bounds are used to decide whether the contents are in view. Defaults to the viewport. |
-| `rootMargin` | `string`             | Grows or shrinks the bounds, in the same syntax as the CSS `margin` property. For example, `200px` starts rendering 200px before the element comes into view. |
-| `threshold`  | `number \| number[]` | How much of the element must be in view (`0` to `1`) before the contents are rendered. Defaults to `0`, which means any part of it. |
+| Prop         | Type                 | Default  | Description |
+| ------------ | -------------------- | -------- | ----------- |
+| `root`       | `Element \| null`    | viewport | The scrollable element whose bounds are used to decide whether the contents are in view. |
+| `rootMargin` | `string`             |          | Grows or shrinks the bounds, in the same syntax as the CSS `margin` property. For example, `200px` starts rendering 200px before the element comes into view. |
+| `threshold`  | `number \| number[]` | `0`      | How much of the element must be in view (`0` to `1`) before the contents are rendered. `0` means any part of it. |
 
 ```vue
 <template>

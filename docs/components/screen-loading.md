@@ -27,9 +27,9 @@ const load = async () => {
 
 ##### 🔧 Props
 
-| Prop      | Type      | Description |
-| --------- | --------- | ----------- |
-| `loading` | `boolean` | Shows the loading while `true`. Required. |
+| Prop      | Type      | Default | Description |
+| --------- | --------- | ------- | ----------- |
+| `loading` | `boolean` |         | Shows the loading while `true`. Required. |
 
 ##### 🛠️ showScreenLoading()
 
@@ -58,9 +58,9 @@ try {
 
 The root `<dialog>` has the `dwui-screen-loading` class, and the spinner has the `dwui-screen-loading-spinner` class.
 
-| CSS variable        | Description               | Default     |
-| ------------------- | ------------------------- | ----------- |
-| `--dwui-background-screen-loading`          | Background of the backdrop that covers the page. | `rgba(0, 0, 0, 0.25)` (light)<br>`rgba(0, 0, 0, 0.5)` (dark)         |
-| `--dwui-size-screen-loading`                | Diameter of the spinner.                         | `100px`                                                              |
-| `--dwui-border-color-screen-loading`        | Color of the spinner ring.                       | `rgba(0, 0, 0, 0.15)` (light)<br>`rgba(255, 255, 255, 0.2)` (dark)   |
-| `--dwui-border-color-screen-loading-accent` | Color of the rotating part of the ring.          | `rgba(47, 90, 74, 0.8)` (light)<br>`rgba(140, 200, 170, 0.8)` (dark) |
+| CSS variable        | Default     | Description |
+| ------------------- | ----------- | ----------- |
+| `--dwui-background-screen-loading`          | `rgba(0, 0, 0, 0.25)` (light)<br>`rgba(0, 0, 0, 0.5)` (dark)         | Background of the backdrop that covers the page. |
+| `--dwui-size-screen-loading`                | `100px`                                                              | Diameter of the spinner. |
+| `--dwui-border-color-screen-loading`        | `rgba(0, 0, 0, 0.15)` (light)<br>`rgba(255, 255, 255, 0.2)` (dark)   | Color of the spinner ring. |
+| `--dwui-border-color-screen-loading-accent` | `rgba(47, 90, 74, 0.8)` (light)<br>`rgba(140, 200, 170, 0.8)` (dark) | Color of the rotating part of the ring. |

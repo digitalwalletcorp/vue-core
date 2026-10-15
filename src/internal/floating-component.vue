@@ -1,0 +1,201 @@
+<!--
+フローティングコンポーネント
+ページの上に、見出しと閉じるボタンの付いたウィンドウを浮かせて表示する。暗幕は掛けず、背面のページも操作できる。
+位置はページ基準の絶対座標で決めるため、showFloatingComponent / showFloatingMessage から body 直下に描画して使う。
+OverlayBox とは開いた順に重なり、後から開いたものが前面に出る。クリックすると最前面に出る。
+-->
+<template>
+  <Transition
+    name="dwui-floating-component-fade"
+    @after-leave="emit('closed')"
+  >
+    <MovableWindow
+      v-if="props.open"
+      ref="refWindow"
+      class="dwui-floating-component"
+      :class="{ 'dwui-lock-scroll': props.lockScroll }"
+      name="dwui-floating-component"
+      :style="{ '--dwui-order-window': order }"
+      :drag-mode="props.dragMode"
+      :loading="props.loading"
+      :close-label="props.closeLabel"
+      :clamp-bottom="false"
+      :header-class="props.headerClass"
+      :header-style="props.headerStyle"
+      @pointerdown.capture="onPointerDownWindow"
+      @dblclick="onDblClickWindow"
+      @close="emit('update:open', false)"
+    >
+      <template #title>
+        {{ props.title }}
+      </template>
+      <template
+        v-if="props.copyValue != null"
+        #actions
+      >
+        <CopyButton
+          class="dwui-floating-component-copy-button"
+          :value="props.copyValue"
+          :aria-label="props.copyLabel"
+        />
+      </template>
+      <slot />
+    </MovableWindow>
+  </Transition>
+</template>
+
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
+import type { ClassValue, StyleValue } from 'vue';
+import CopyButton from '@/copy-button.vue';
+import { computeAnchoredPosition } from '@/internal/anchored-position';
+import MovableWindow from '@/internal/movable-window.vue';
+import { nextWindowOrder } from '@/internal/window-order';
+
+interface Props {
+  /** 表示するか */
+  open: boolean;
+  /** 見出し */
+  title?: string;
+  /** この要素の下に開く。下に収まらなければ上に開く。未指定ならページの表示中の左上に開く */
+  anchor?: HTMLElement;
+  /** ドラッグで移動するときに掴む範囲。未指定なら移動できない */
+  dragMode?: 'body' | 'header';
+  /** ウィンドウに暗幕とスピナーを重ね、中身を操作できなくする */
+  loading: boolean;
+  /** 閉じるボタンの読み上げ名 */
+  closeLabel: string;
+  /** 見出しにコピーボタンを置き、この値をコピーする */
+  copyValue?: string | number | (() => string | number);
+  /** コピーボタンの読み上げ名 */
+  copyLabel: string;
+  /** ウィンドウのダブルクリックで閉じる */
+  closeOnDblClick: boolean;
+  /** 開いている間、背面のページをスクロールさせない */
+  lockScroll: boolean;
+  /** 初期の幅・高さ(px)。未指定なら中身に合わせる */
+  initialSize?: {
+    width?: number;
+    height?: number;
+  };
+  /** 見出しに付けるクラス */
+  headerClass?: ClassValue;
+  /** 見出しに付けるスタイル */
+  headerStyle?: StyleValue;
+}
+const props = defineProps<Props>();
+
+interface Emits {
+  /** 閉じる操作がされた */
+  (e: 'update:open', value: boolean): void;
+  /** 閉じるアニメーションが終わり、ウィンドウが取り除かれた */
+  (e: 'closed'): void;
+}
+const emit = defineEmits<Emits>();
+
+const refWindow = ref<InstanceType<typeof MovableWindow>>();
+const order = ref(nextWindowOrder());
+
+const onPointerDownWindow = (): void => {
+  order.value = nextWindowOrder();
+};
+
+const onDblClickWindow = (): void => {
+  if (props.closeOnDblClick) {
+    emit('update:open', false);
+  }
+};
+
+/**
+ * 初期の寸法と位置を決める。寸法は画面に収まるよう 90% までに抑える
+ */
+const place = (): void => {
+  const movable = refWindow.value;
+  if (!movable?.element) {
+    return;
+  }
+  const rect = movable.element.getBoundingClientRect();
+  let width = props.initialSize?.width ?? rect.width;
+  if (window.innerWidth < width) {
+    width = window.innerWidth * 0.9;
+  }
+  let height = props.initialSize?.height ?? -1;
+  if (window.innerHeight < height) {
+    height = window.innerHeight * 0.9;
+  }
+  movable.size.width = width;
+  // 高さは指定があるときだけ固定する。未指定なら、幅が確定した後のレイアウトで中身に合わせた高さになる
+  movable.size.height = height;
+
+  const scrollLeft = document.documentElement.scrollLeft;
+  const scrollTop = document.documentElement.scrollTop;
+  if (props.anchor) {
+    // 寸法の指定はまだ描画に反映されていないため、指定があればその値で位置を決める
+    const panel = {
+      width,
+      height: 0 <= height ? height : rect.height
+    };
+    const viewport = {
+      width: document.documentElement.clientWidth,
+      height: document.documentElement.clientHeight
+    };
+    const position = computeAnchoredPosition(props.anchor.getBoundingClientRect(), panel, viewport, {
+      placement: 'bottom-start',
+      offset: 0,
+      margin: 0,
+      arrowMargin: 0
+    });
+    movable.position.x = position.left + scrollLeft;
+    movable.position.y = position.top + scrollTop;
+  } else {
+    movable.position.x = 10 + scrollLeft;
+    movable.position.y = 10 + scrollTop;
+  }
+};
+
+onMounted(() => {
+  if (props.open) {
+    place();
+  }
+});
+</script>
+
+<style>
+:where(html:has(.dwui-floating-component.dwui-lock-scroll), html:has(.dwui-floating-component.dwui-lock-scroll) > body) {
+  overflow: hidden;
+}
+
+:where(.dwui-floating-component) {
+  z-index: calc(var(--dwui-z-index-floating-component, 5000) + var(--dwui-order-window, 0));
+  --dwui-min-width-movable-window: var(--dwui-min-width-floating-component, 200px);
+  --dwui-max-height-movable-window: var(--dwui-max-height-floating-component, 90vh);
+  --dwui-border-color-movable-window: var(--dwui-border-color-floating-component, light-dark(#8f8f8f, #6b6f76));
+  --dwui-radius-movable-window: var(--dwui-radius-floating-component, 4px);
+  --dwui-background-movable-window: var(--dwui-background-floating-component, Canvas);
+  --dwui-color-text-movable-window: var(--dwui-color-text-floating-component, CanvasText);
+  --dwui-box-shadow-movable-window: var(--dwui-box-shadow-floating-component, 0 2px 8px rgba(0, 0, 0, 0.33));
+  --dwui-padding-movable-window-header: var(--dwui-padding-floating-component-header, 2px 4px);
+  --dwui-background-movable-window-header: var(--dwui-background-floating-component-header, transparent);
+  --dwui-color-text-movable-window-header: var(--dwui-color-text-floating-component-header, inherit);
+  --dwui-background-movable-window-close-button-hover: var(--dwui-background-floating-component-close-button-hover, light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.12)));
+  --dwui-padding-movable-window-body: var(--dwui-padding-floating-component-body, 5px);
+  --dwui-color-text-movable-window-resizer: var(--dwui-color-text-floating-component-resizer, GrayText);
+  --dwui-background-movable-window-loading: var(--dwui-background-floating-component-loading, light-dark(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.4)));
+  --dwui-size-movable-window-spinner: var(--dwui-size-floating-component-spinner, 48px);
+  --dwui-border-color-movable-window-spinner: var(--dwui-border-color-floating-component-spinner, light-dark(rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.2)));
+  --dwui-border-color-movable-window-spinner-accent: var(--dwui-border-color-floating-component-spinner-accent, light-dark(rgba(47, 90, 74, 0.8), rgba(140, 200, 170, 0.8)));
+}
+
+:where(.dwui-floating-component-message) {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+:where(.dwui-floating-component-fade-enter-active, .dwui-floating-component-fade-leave-active) {
+  transition: opacity 0.25s ease;
+}
+
+:where(.dwui-floating-component-fade-enter-from, .dwui-floating-component-fade-leave-to) {
+  opacity: 0;
+}
+</style>

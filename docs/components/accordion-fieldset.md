@@ -27,11 +27,11 @@ The height is measured again whenever the size of the contents changes (e.g., wh
 
 ##### 🔧 Props
 
-| Prop            | Type      | Description |
-| --------------- | --------- | ----------- |
-| `legend`        | `string`  | The legend text. It is rendered as plain text. Use the `#legend` slot for markup. |
-| `disabled`      | `boolean` | Disables the `<fieldset>`. |
-| `initialExpand` | `boolean` | Shows the contents expanded at first. Defaults to `false`. |
+| Prop            | Type      | Default | Description |
+| --------------- | --------- | ------- | ----------- |
+| `legend`        | `string`  |         | The legend text. It is rendered as plain text. Use the `#legend` slot for markup. |
+| `disabled`      | `boolean` |         | Disables the `<fieldset>`. |
+| `initialExpand` | `boolean` | `false` | Shows the contents expanded at first. |
 
 > 💡 Non-prop attributes (`class`, `style`, `aria-*`, etc.) are applied directly to the root `<fieldset>` element.
 
@@ -47,8 +47,8 @@ The height is measured again whenever the size of the contents changes (e.g., wh
 
 The `<legend>` has the `dwui-accordion-legend` class.
 
-| CSS variable        | Description               | Default     |
-| ------------------- | ------------------------- | ----------- |
-| `--dwui-width-focus-ring`         | Width of the focus ring.  | `2px`       |
-| `--dwui-outline-color-focus-ring` | Color of the focus ring.  | `Highlight` |
-| `--dwui-offset-focus-ring`        | Offset of the focus ring. | `2px`       |
+| CSS variable        | Default     | Description |
+| ------------------- | ----------- | ----------- |
+| `--dwui-width-focus-ring`         | `2px`       | Width of the focus ring. |
+| `--dwui-outline-color-focus-ring` | `Highlight` | Color of the focus ring. |
+| `--dwui-offset-focus-ring`        | `2px`       | Offset of the focus ring. |

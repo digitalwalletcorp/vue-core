@@ -1,0 +1,194 @@
+<!--
+DataTable の上下に置くコントロール
+ページネーション・総件数・1ページあたりの表示件数・ダウンロードボタンを並べる。
+-->
+<template>
+  <div class="dwui-data-table-controls">
+    <Pagination
+      v-if="props.pagination"
+      :current="props.current"
+      :total-count="props.totalCount"
+      :limit="props.limit"
+      :max-pagination="props.maxPagination"
+      :label="props.labels.pageNumber"
+      @emit:pagination="emit('emit:pagination', $event)"
+    />
+    <div class="dwui-data-table-tools">
+      <span
+        v-if="props.showTotal"
+        class="dwui-data-table-total"
+        data-test-total-count
+      >
+        <span>{{ props.labels.totalCount }}</span>
+        <span class="dwui-data-table-total-count">{{ formattedTotalCount }}</span>
+        <span>{{ props.labels.totalUnit }}</span>
+      </span>
+      <label
+        v-if="props.showLimit"
+        class="dwui-data-table-limit"
+      >
+        <span>{{ props.labels.limit }}</span>
+        <input
+          type="number"
+          :value="props.limit"
+          min="1"
+          :max="props.maxLimit"
+          step="1"
+          data-test-view-count
+          @change="onChangeLimit"
+        >
+      </label>
+      <button
+        v-if="props.download === 'both' || props.download === 'page'"
+        type="button"
+        :title="props.labels.downloadPage"
+        data-test-download-page
+        @click="emit('emit:downloadPage')"
+      >
+        <SvgFolderDownload />
+      </button>
+      <button
+        v-if="props.download === 'both' || props.download === 'all'"
+        type="button"
+        :title="props.labels.downloadAll"
+        data-test-download-all
+        @click="emit('emit:downloadAll')"
+      >
+        <SvgCloudDownload />
+      </button>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue';
+import { SvgCloudDownload, SvgFolderDownload } from '@digitalwalletcorp/vue-svg-icons';
+import Pagination from '@/internal/pagination.vue';
+import type { DataTableDownload, DataTableLabels } from '@/types/data-table';
+
+interface Props {
+  /** ページネーションを表示するか */
+  pagination: boolean;
+  /** 総件数を表示するか */
+  showTotal: boolean;
+  /** 1ページあたりの表示件数の入力を表示するか */
+  showLimit: boolean;
+  /** 表示するダウンロードボタン */
+  download: DataTableDownload;
+  /** 現在ページ */
+  current: number;
+  /** 1ページあたりの表示件数 */
+  limit: number;
+  /** 1ページあたりの表示件数の上限 */
+  maxLimit: number;
+  /** 並べるページ番号の最大数 */
+  maxPagination: number;
+  /** 総件数 */
+  totalCount: number;
+  /** 表示する文言 */
+  labels: Required<DataTableLabels>;
+}
+const props = defineProps<Props>();
+
+interface Emits {
+  (e: 'emit:pagination', page: number): void;
+  (e: 'emit:changeLimit', limit: number): void;
+  (e: 'emit:downloadPage'): void;
+  (e: 'emit:downloadAll'): void;
+}
+const emit = defineEmits<Emits>();
+
+// SSR とクライアントで同じ文字列になるよう、ロケールは固定する
+const numberFormat = new Intl.NumberFormat('en-US');
+
+const formattedTotalCount = computed((): string => {
+  return numberFormat.format(props.totalCount);
+});
+
+/**
+ * 入力された表示件数を 1 〜 maxLimit に収めて通知する。入力欄にも収めた値を戻す
+ */
+const onChangeLimit = (event: Event): void => {
+  const input = event.target as HTMLInputElement;
+  const limit = Math.min(Math.max(Math.trunc(Number(input.value)) || 1, 1), props.maxLimit);
+  input.value = String(limit);
+  if (limit !== props.limit) {
+    emit('emit:changeLimit', limit);
+  }
+};
+</script>
+
+<style>
+:where(.dwui-data-table-controls) {
+  display: flex;
+  flex-wrap: wrap;
+  /* ページネーションとツールを同じ高さにし、中のボタンをその高さまで伸ばす */
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin: 4px 0;
+}
+
+:where(.dwui-data-table-tools) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+:where(.dwui-data-table-total) {
+  margin-right: 8px;
+}
+
+:where(.dwui-data-table-total-count) {
+  margin: 0 0.5em;
+  color: var(--dwui-color-text-data-table-total-count, inherit);
+  font-weight: var(--dwui-font-weight-data-table-total-count, bold);
+}
+
+:where(.dwui-data-table-limit) {
+  display: inline-flex;
+  align-self: stretch;
+  align-items: center;
+  gap: 4px;
+}
+
+:where(.dwui-data-table-limit input) {
+  align-self: stretch;
+  width: 60px;
+}
+
+:where(.dwui-data-table-tools button) {
+  display: inline-flex;
+  align-self: stretch;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  /* 高さは行にそろえ、幅は高さと同じにして正方形にする */
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--dwui-border-color-data-table-button, light-dark(#d3d3d3, #5a5a5a));
+  border-radius: 3px;
+  background: var(--dwui-background-data-table-button, light-dark(#fafafa, #2a2a2a));
+  color: var(--dwui-color-text-data-table-button, inherit);
+  font: inherit;
+  cursor: pointer;
+}
+
+:where(.dwui-data-table-tools button svg) {
+  /* アイコンはボタンの内側に対する比率で描く */
+  width: auto;
+  height: 85%;
+}
+
+:where(.dwui-data-table-tools button:hover) {
+  background: var(--dwui-background-data-table-button-hover, light-dark(#e8e8e8, #3a3a3a));
+}
+
+:where(.dwui-data-table-tools button:focus-visible) {
+  outline: var(--dwui-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
+  outline-offset: var(--dwui-offset-focus-ring, 2px);
+}
+</style>

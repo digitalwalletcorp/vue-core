@@ -1,0 +1,416 @@
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { createSSRApp, defineComponent, h, nextTick } from 'vue';
+import { mount, enableAutoUnmount } from '@vue/test-utils';
+import type { VueWrapper } from '@vue/test-utils';
+import { renderToString } from 'vue/server-renderer';
+import DataTable from '@/data-table.vue';
+import type { DataTableHeader } from '@/types/data-table';
+
+interface Row {
+  id: number;
+  name: string;
+  amount: string;
+}
+
+const headers: DataTableHeader<Row>[] = [
+  { id: 'id', label: 'ID', type: 'number' },
+  { id: 'name', label: () => 'Name' },
+  { id: 'amount', label: 'Amount', type: 'number', sortKey: 'amount' }
+];
+
+const rows: Row[] = [
+  { id: 1, name: 'Taro', amount: '1,000' },
+  { id: 2, name: 'Hanako', amount: '300' },
+  { id: 3, name: 'Jiro', amount: '20,000' }
+];
+
+/**
+ * 行をスロットで描画する利用側のコンポーネント
+ */
+const Host = defineComponent({
+  components: { DataTable },
+  props: {
+    dataList: { type: Array, default: () => rows },
+    headers: { type: Array, default: () => headers },
+    options: { type: Object, default: () => ({}) }
+  },
+  data: () => ({ selected: undefined as Row | undefined }),
+  template: `
+    <DataTable
+      ref="table"
+      v-slot="{ clickRow, dblclickRow, rowNumber, selectedIndex }"
+      :data-list="dataList"
+      @emit:select-row="selected = $event"
+      :headers="headers"
+      v-bind="options"
+    >
+      <tr
+        v-for="(row, index) in dataList"
+        :key="row.id"
+        :data-selected="selectedIndex === index"
+        @click="clickRow(row, index)"
+        @dblclick="dblclickRow(row, index)"
+      >
+        <td class="no">{{ rowNumber(index) }}</td>
+        <td class="name">{{ row.name }}</td>
+        <td class="amount">{{ row.amount }}</td>
+      </tr>
+    </DataTable>
+  `
+});
+
+const mountHost = (props: Record<string, unknown> = {}) => {
+  const wrapper = mount(Host, { props, attachTo: document.body });
+  // generic なコンポーネントは findComponent の引数の型に合わないため、名前で探す
+  const table = wrapper.findComponent({ name: 'DataTable' }) as VueWrapper;
+  return { wrapper, table };
+};
+
+/** テンプレート参照経由で defineExpose の関数を呼ぶ */
+const exposed = (wrapper: ReturnType<typeof mountHost>['wrapper']) => {
+  return wrapper.vm.$refs.table as { getSortContext: () => { sortKey: string; descending: boolean } };
+};
+
+const bodyRows = (wrapper: ReturnType<typeof mountHost>['wrapper']) => {
+  return wrapper.findAll('tbody tr:not(.dwui-data-table-no-data)');
+};
+
+describe('DataTable', () => {
+  enableAutoUnmount(afterEach);
+
+  describe('rendering', () => {
+    it('renders the headers, the rows from the slot and the controls on both sides', () => {
+      const { wrapper } = mountHost();
+      expect(wrapper.findAll('th').map(th => th.text())).toEqual(['ID', 'Name', 'Amount']);
+      expect(bodyRows(wrapper).map(tr => tr.find('.name').text())).toEqual(['Taro', 'Hanako', 'Jiro']);
+      expect(wrapper.findAll('.dwui-data-table-controls')).toHaveLength(2);
+      expect(wrapper.findAll('.dwui-pagination')).toHaveLength(2);
+      expect(wrapper.find('[data-test-total-count]').text()).toBe('Total3');
+      expect(wrapper.find('.dwui-data-table-no-data').exists()).toBe(false);
+    });
+
+    it('numbers the rows across pages', () => {
+      const { wrapper } = mountHost({ options: { current: 3, limit: 10 } });
+      expect(bodyRows(wrapper).map(tr => tr.find('.no').text())).toEqual(['21', '22', '23']);
+    });
+
+    it('shows the no-data row with the label spanning every column', () => {
+      const { wrapper } = mountHost({
+        dataList: [],
+        headers: [{ id: 'a', label: 'A', colspan: 2 }, { id: 'b', label: 'B' }],
+        options: { labels: { noData: 'Nothing here' } }
+      });
+      const noData = wrapper.find('.dwui-data-table-no-data td');
+      expect(noData.text()).toBe('Nothing here');
+      expect(noData.attributes('colspan')).toBe('3');
+    });
+
+    it('hides the no-data row with showNoData=false', () => {
+      const { wrapper } = mountHost({ dataList: [], options: { showNoData: false } });
+      expect(wrapper.find('.dwui-data-table-no-data').exists()).toBe(false);
+    });
+
+    it('formats the total count and uses the given labels', () => {
+      const { wrapper } = mountHost({
+        options: { totalCount: 12345, labels: { totalCount: '合計', totalUnit: '件', limit: '表示件数' } }
+      });
+      expect(wrapper.find('[data-test-total-count]').text()).toBe('合計12,345件');
+      expect(wrapper.find('.dwui-data-table-limit span').text()).toBe('表示件数');
+    });
+
+    it('places the controls and the pagination as told', () => {
+      const top = mountHost({ options: { controls: 'top', pagination: 'bottom' } });
+      expect(top.wrapper.findAll('.dwui-data-table-controls')).toHaveLength(1);
+      expect(top.wrapper.find('.dwui-pagination').exists()).toBe(false);
+      const none = mountHost({ options: { controls: 'none' } });
+      expect(none.wrapper.find('.dwui-data-table-controls').exists()).toBe(false);
+      const bottom = mountHost({ options: { controls: 'bottom', showTotal: false, showLimit: false, download: 'page' } });
+      expect(bottom.wrapper.find('[data-test-total-count]').exists()).toBe(false);
+      expect(bottom.wrapper.find('[data-test-view-count]').exists()).toBe(false);
+      expect(bottom.wrapper.find('[data-test-download-page]').exists()).toBe(true);
+      expect(bottom.wrapper.find('[data-test-download-all]').exists()).toBe(false);
+    });
+
+    it('renders a header label as HTML only with html=true', () => {
+      const { wrapper } = mountHost({
+        headers: [{ id: 'a', label: '<b>A</b>', html: true }, { id: 'b', label: '<b>B</b>' }]
+      });
+      const [a, b] = wrapper.findAll('th');
+      expect(a.find('b').exists()).toBe(true);
+      expect(b.find('b').exists()).toBe(false);
+      expect(b.text()).toBe('<b>B</b>');
+    });
+
+    it('applies width, rowspan, colspan and title to the header cells', () => {
+      const { wrapper } = mountHost({
+        headers: [{ id: 'a', label: 'A', width: 120, minWidth: '10%', rowspan: 2, title: 'tip' }]
+      });
+      const th = wrapper.find('th');
+      expect(th.attributes('style')).toContain('width: 120px');
+      expect(th.attributes('style')).toContain('min-width: 10%');
+      expect(th.attributes('rowspan')).toBe('2');
+      expect(th.attributes('title')).toBe('tip');
+    });
+
+    it('shows the loading indicator instead of the rows while loading', () => {
+      const { wrapper } = mountHost({ options: { loading: true } });
+      expect(bodyRows(wrapper)).toHaveLength(0);
+      expect(wrapper.find('.dwui-data-table-loading-spinner').exists()).toBe(true);
+      expect(wrapper.find('.dwui-data-table-content').classes()).toContain('dwui-loading');
+    });
+
+    it('passes attributes to the root element', () => {
+      const { table } = mountHost({ options: { class: 'mt8', style: 'width: 800px' } });
+      expect(table.classes()).toContain('mt8');
+      expect(table.attributes('style')).toContain('width: 800px');
+    });
+
+    it('renders on the server', async () => {
+      const app = createSSRApp(Host);
+      const html = await renderToString(app);
+      expect(html).toContain('dwui-data-table');
+      expect(html).toContain('Hanako');
+    });
+  });
+
+  describe('controls', () => {
+    it('emits the page, the limit and the download events', async () => {
+      const { wrapper, table } = mountHost({ options: { totalCount: 50, limit: 10 } });
+      await wrapper.find('[data-test-pagination-btn-next]').trigger('click');
+      await wrapper.find('[data-test-download-page]').trigger('click');
+      await wrapper.find('[data-test-download-all]').trigger('click');
+      const input = wrapper.find<HTMLInputElement>('[data-test-view-count]');
+      input.element.value = '25';
+      await input.trigger('change');
+      expect(table.emitted('emit:pagination')).toEqual([[2]]);
+      expect(table.emitted('emit:downloadPage')).toHaveLength(1);
+      expect(table.emitted('emit:downloadAll')).toHaveLength(1);
+      expect(table.emitted('emit:changeLimit')).toEqual([[25]]);
+    });
+
+    it('clamps the limit to 1 and maxLimit, and does not emit the same limit', async () => {
+      const { wrapper, table } = mountHost({ options: { limit: 10, maxLimit: 500 } });
+      const input = wrapper.find<HTMLInputElement>('[data-test-view-count]');
+      input.element.value = '9999';
+      await input.trigger('change');
+      expect(input.element.value).toBe('500');
+      input.element.value = '0';
+      await input.trigger('change');
+      expect(input.element.value).toBe('1');
+      input.element.value = '10';
+      await input.trigger('change');
+      expect(table.emitted('emit:changeLimit')).toEqual([[500], [1]]);
+    });
+  });
+
+  describe('selection', () => {
+    it('selects a row on click, marks it and deselects on the second click', async () => {
+      const { wrapper, table } = mountHost();
+      await bodyRows(wrapper)[1].trigger('click');
+      expect(table.emitted('emit:selectRow')).toEqual([[rows[1], 1]]);
+      expect(wrapper.vm.selected).toEqual(rows[1]);
+      expect(bodyRows(wrapper)[1].classes()).toContain('dwui-selected');
+      expect(bodyRows(wrapper)[1].attributes('data-selected')).toBe('true');
+      await bodyRows(wrapper)[1].trigger('click');
+      expect(table.emitted('emit:selectRow')?.[1]).toEqual([undefined, -1]);
+      expect(wrapper.vm.selected).toBeUndefined();
+      expect(bodyRows(wrapper)[1].classes()).not.toContain('dwui-selected');
+    });
+
+    it('does nothing on click with selectable=false', async () => {
+      const { wrapper, table } = mountHost({ options: { selectable: false } });
+      await bodyRows(wrapper)[0].trigger('click');
+      expect(table.emitted('emit:selectRow')).toBeUndefined();
+      expect(table.classes()).not.toContain('dwui-selectable');
+    });
+
+    it('keeps the selection by content when the row objects are replaced', async () => {
+      const { wrapper } = mountHost();
+      await bodyRows(wrapper)[2].trigger('click');
+      await wrapper.setProps({ dataList: rows.map(row => ({ ...row })) });
+      await nextTick();
+      expect(bodyRows(wrapper)[2].classes()).toContain('dwui-selected');
+    });
+
+    it('selects on double click and emits the double click', async () => {
+      const { wrapper, table } = mountHost();
+      await bodyRows(wrapper)[2].trigger('dblclick');
+      expect(table.emitted('emit:selectRow')).toEqual([[rows[2], 2]]);
+      expect(table.emitted('emit:dblclickRow')).toEqual([[rows[2], 2]]);
+    });
+
+    it('moves the selection with the arrow keys while a row is selected', async () => {
+      const { wrapper, table } = mountHost();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+      expect(table.emitted('emit:selectRow')).toBeUndefined();
+
+      await bodyRows(wrapper)[0].trigger('click');
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+      await nextTick();
+      expect(table.emitted('emit:selectRow')?.[1]).toEqual([rows[1], 1]);
+      expect(bodyRows(wrapper)[1].classes()).toContain('dwui-selected');
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+      await nextTick();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+      await nextTick();
+      expect(table.emitted('emit:selectRow')?.[2]).toEqual([rows[0], 0]);
+      expect(table.emitted('emit:selectRow')).toHaveLength(3);
+    });
+
+    it('clears the selection when loading finishes', async () => {
+      const { wrapper, table } = mountHost();
+      await bodyRows(wrapper)[0].trigger('click');
+      await wrapper.setProps({ options: { loading: true } });
+      await wrapper.setProps({ options: { loading: false } });
+      expect(table.emitted('emit:selectRow')?.[1]).toEqual([undefined, -1]);
+    });
+
+    it('marks the new row with the class when the rows are re-rendered', async () => {
+      const { wrapper } = mountHost();
+      await bodyRows(wrapper)[0].trigger('click');
+      await wrapper.setProps({ dataList: [rows[2], rows[0], rows[1]] });
+      await nextTick();
+      expect(bodyRows(wrapper).map(tr => tr.classes().includes('dwui-selected'))).toEqual([false, true, false]);
+    });
+  });
+
+  describe('sorting', () => {
+    it('emits the rows sorted ascending, then descending, and shows the caret', async () => {
+      const { wrapper, table } = mountHost();
+      const amount = wrapper.findAll('.dwui-data-table-sort')[2];
+      await amount.trigger('click');
+      expect((table.emitted('emit:sortData')?.[0][0] as Row[]).map(row => row.id)).toEqual([2, 1, 3]);
+      expect(wrapper.findAll('th')[2].attributes('aria-sort')).toBe('ascending');
+      expect(wrapper.findAll('th')[2].find('svg').exists()).toBe(true);
+      expect(wrapper.findAll('th')[0].find('svg').exists()).toBe(false);
+      await amount.trigger('click');
+      expect((table.emitted('emit:sortData')?.[1][0] as Row[]).map(row => row.id)).toEqual([3, 1, 2]);
+      expect(wrapper.findAll('th')[2].attributes('aria-sort')).toBe('descending');
+      expect(exposed(wrapper).getSortContext()).toEqual({ sortKey: 'amount', descending: true });
+    });
+
+    it('does not change the given list', async () => {
+      const list = [...rows];
+      const { wrapper } = mountHost({ dataList: list });
+      await wrapper.findAll('.dwui-data-table-sort')[0].trigger('click');
+      expect(list.map(row => row.id)).toEqual([1, 2, 3]);
+    });
+
+    it('uses the compare function of the header when given', async () => {
+      const { wrapper, table } = mountHost({
+        headers: [{ id: 'name', label: 'Name', compare: (a: Row, b: Row) => a.name.length - b.name.length }]
+      });
+      await wrapper.find('.dwui-data-table-sort').trigger('click');
+      expect((table.emitted('emit:sortData')?.[0][0] as Row[]).map(row => row.name)).toEqual(['Taro', 'Jiro', 'Hanako']);
+    });
+
+    it('sorts with Enter on the focused header', async () => {
+      const { wrapper, table } = mountHost();
+      const sort = wrapper.find('.dwui-data-table-sort');
+      expect(sort.attributes('role')).toBe('button');
+      expect(sort.attributes('tabindex')).toBe('0');
+      await sort.trigger('keydown', { key: 'Enter' });
+      expect(table.emitted('emit:sortData')).toHaveLength(1);
+    });
+
+    it('does nothing with sortable=false or without rows', async () => {
+      const off = mountHost({ options: { sortable: false } });
+      expect(off.wrapper.find('.dwui-data-table-sort').attributes('role')).toBeUndefined();
+      await off.wrapper.find('.dwui-data-table-sort').trigger('click');
+      expect(off.table.emitted('emit:sortData')).toBeUndefined();
+      const empty = mountHost({ dataList: [] });
+      await empty.wrapper.find('.dwui-data-table-sort').trigger('click');
+      expect(empty.table.emitted('emit:sortData')).toBeUndefined();
+    });
+
+    it('forgets the sort when loading finishes', async () => {
+      const { wrapper, table } = mountHost();
+      await wrapper.find('.dwui-data-table-sort').trigger('click');
+      await wrapper.setProps({ options: { loading: true } });
+      await wrapper.setProps({ options: { loading: false } });
+      expect(exposed(wrapper).getSortContext()).toEqual({ sortKey: '', descending: false });
+      expect(wrapper.find('th svg').exists()).toBe(false);
+    });
+  });
+
+  describe('reordering', () => {
+    const drop = async (wrapper: ReturnType<typeof mountHost>['wrapper'], from: number, to: number, side: 'left' | 'right') => {
+      const ths = wrapper.findAll('th');
+      await ths[from].find('.dwui-data-table-header').trigger('dragstart', { dataTransfer: { setData: vi.fn() } });
+      const th = ths[to].element as HTMLElement;
+      vi.spyOn(th, 'getBoundingClientRect').mockReturnValue({ left: 100, width: 100 } as DOMRect);
+      await ths[to].trigger('drop', { clientX: side === 'left' ? 120 : 180 });
+    };
+
+    it('moves the header and the cells of every row, and emits the headers in the new order', async () => {
+      const { wrapper, table } = mountHost();
+      await drop(wrapper, 0, 2, 'right');
+      expect(wrapper.findAll('th').map(th => th.text())).toEqual(['Name', 'Amount', 'ID']);
+      expect(bodyRows(wrapper)[0].findAll('td').map(td => td.classes()[0])).toEqual(['name', 'amount', 'no']);
+      const emitted = table.emitted('emit:updateHeader')?.[0][0] as DataTableHeader<Row>[];
+      expect(emitted.map(header => header.id)).toEqual(['name', 'amount', 'id']);
+    });
+
+    it('drops before the target when dropped on its left half', async () => {
+      const { wrapper } = mountHost();
+      await drop(wrapper, 2, 0, 'left');
+      expect(wrapper.findAll('th').map(th => th.text())).toEqual(['Amount', 'ID', 'Name']);
+      expect(bodyRows(wrapper)[2].findAll('td').map(td => td.classes()[0])).toEqual(['amount', 'no', 'name']);
+    });
+
+    it('reorders the cells of rows rendered later', async () => {
+      const { wrapper } = mountHost();
+      await drop(wrapper, 0, 2, 'right');
+      await wrapper.setProps({ dataList: [...rows, { id: 4, name: 'Saburo', amount: '1' }] });
+      await nextTick();
+      expect(bodyRows(wrapper)[3].findAll('td').map(td => td.classes()[0])).toEqual(['name', 'amount', 'no']);
+    });
+
+    it('keeps the order when the emitted headers are written back, and resets when the columns change', async () => {
+      const { wrapper, table } = mountHost();
+      await drop(wrapper, 0, 2, 'right');
+      const emitted = table.emitted('emit:updateHeader')?.[0][0] as DataTableHeader<Row>[];
+      await wrapper.setProps({ headers: emitted });
+      expect(wrapper.findAll('th').map(th => th.text())).toEqual(['Name', 'Amount', 'ID']);
+      expect(bodyRows(wrapper)[0].findAll('td').map(td => td.classes()[0])).toEqual(['name', 'amount', 'no']);
+
+      await wrapper.setProps({ headers: [{ id: 'id', label: 'ID' }, { id: 'name', label: 'Name' }, { id: 'amount', label: 'Amount' }, { id: 'x', label: 'X' }] });
+      expect(wrapper.findAll('th').map(th => th.text())).toEqual(['ID', 'Name', 'Amount', 'X']);
+    });
+
+    it('does not reorder with reorderable=false', async () => {
+      const { wrapper, table } = mountHost({ options: { reorderable: false } });
+      expect(wrapper.find('.dwui-data-table-header').attributes('draggable')).toBe('false');
+      await drop(wrapper, 0, 2, 'right');
+      expect(wrapper.findAll('th').map(th => th.text())).toEqual(['ID', 'Name', 'Amount']);
+      expect(table.emitted('emit:updateHeader')).toBeUndefined();
+    });
+  });
+
+  describe('resizing', () => {
+    it('shows a resizer on every column but the last, and none with resizable=false', () => {
+      expect(mountHost().wrapper.findAll('.dwui-data-table-resizer')).toHaveLength(2);
+      expect(mountHost({ options: { resizable: false } }).wrapper.findAll('.dwui-data-table-resizer')).toHaveLength(0);
+    });
+
+    it('fixes the widths at the start, moves the border and shares the change with the right columns', async () => {
+      const { wrapper, table } = mountHost();
+      for (const th of wrapper.findAll('th')) {
+        vi.spyOn(th.element, 'getBoundingClientRect').mockReturnValue({ width: 100 } as DOMRect);
+      }
+      const resizer = wrapper.find('.dwui-data-table-resizer');
+      (resizer.element as HTMLElement).setPointerCapture = vi.fn();
+      await resizer.trigger('pointerdown', { clientX: 100, pointerId: 1 });
+      expect(wrapper.findAll('th').map(th => th.attributes('style'))).toEqual(['width: 100px;', 'width: 100px;', 'width: 100px;']);
+      await resizer.trigger('pointermove', { clientX: 140 });
+      expect(wrapper.findAll('th').map(th => th.attributes('style'))).toEqual(['width: 140px;', 'width: 80px;', 'width: 80px;']);
+      await resizer.trigger('pointerup');
+      const emitted = table.emitted('emit:updateHeader') as DataTableHeader<Row>[][][];
+      expect(emitted).toHaveLength(2);
+      expect(emitted[1][0].map(header => header.width)).toEqual([140, 80, 80]);
+      await resizer.trigger('pointermove', { clientX: 200 });
+      expect(wrapper.find('th').attributes('style')).toBe('width: 140px;');
+    });
+  });
+});

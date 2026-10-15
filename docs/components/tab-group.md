@@ -47,14 +47,14 @@ watch(() => props.activated, async (activated) => {
 
 ##### 🔧 Props (TabGroup)
 
-| Prop                 | Type         | Description                                                                                                                                                                              |
-| -------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `selectedTabLabelId` | `string`     | The `labelId` of the selected tab. Bind it with `v-model:selected-tab-label-id`. The first tab is selected when omitted.                                                                 |
-| `selectFirstEnabled` | `boolean`    | When `selectedTabLabelId` is omitted, selects the first tab that is not disabled. Defaults to `false`, which selects the first tab even if it is disabled (its contents are then empty). |
-| `tabGroupName`       | `string`     | The `name` of the radio buttons behind the headers. Generated automatically when omitted.                                                                                                |
-| `headerClass`        | `ClassValue` | Class for the element containing the headers.                                                                                                                                            |
-| `headerStyle`        | `StyleValue` | Style for the element containing the headers.                                                                                                                                            |
-| `teleport`           | `string`     | Moves the headers to this target (`to` of `<Teleport>`).                                                                                                                                 |
+| Prop                 | Type         | Default | Description |
+| -------------------- | ------------ | ------- | ----------- |
+| `selectedTabLabelId` | `string`     |         | The `labelId` of the selected tab. Bind it with `v-model:selected-tab-label-id`. The first tab is selected when omitted. |
+| `selectFirstEnabled` | `boolean`    | `false` | When `selectedTabLabelId` is omitted, selects the first tab that is not disabled. With `false`, the first tab is selected even if it is disabled (its contents are then empty). |
+| `tabGroupName`       | `string`     |         | The `name` of the radio buttons behind the headers. Generated automatically when omitted. |
+| `headerClass`        | `ClassValue` |         | Class for the element containing the headers. |
+| `headerStyle`        | `StyleValue` |         | Style for the element containing the headers. |
+| `teleport`           | `string`     |         | Moves the headers to this target (`to` of `<Teleport>`). |
 
 ##### 📣 Events (TabGroup)
 
@@ -74,14 +74,14 @@ watch(() => props.activated, async (activated) => {
 
 ##### 🔧 Props (TabContent)
 
-| Prop          | Type                 | Description |
-| ------------- | -------------------- | ----------- |
-| `labelId`     | `string`             | Identifies the tab. Required. |
-| `description` | `string`             | The header text. Required. |
-| `disabled`    | `boolean`            | Makes the tab unselectable and does not render its contents. |
-| `status`      | `'warn' \| 'error'`  | Changes the header color. |
-| `headerClass` | `ClassValue`         | Class for the header of this tab. |
-| `headerStyle` | `StyleValue`         | Style for the header of this tab. |
+| Prop          | Type                | Default | Description |
+| ------------- | ------------------- | ------- | ----------- |
+| `labelId`     | `string`            |         | Identifies the tab. Required. |
+| `description` | `string`            |         | The header text. Required. |
+| `disabled`    | `boolean`           |         | Makes the tab unselectable and does not render its contents. |
+| `status`      | `'warn' \| 'error'` |         | Changes the header color. |
+| `headerClass` | `ClassValue`        |         | Class for the header of this tab. |
+| `headerStyle` | `StyleValue`        |         | Style for the header of this tab. |
 
 > 💡 Non-prop attributes (`class`, `style`, `aria-*`, etc.) are applied directly to the root element of each component.
 
@@ -94,29 +94,29 @@ watch(() => props.activated, async (activated) => {
 
 ##### 🎨 Styling
 
-| CSS variable        | Description               | Default     |
-| ------------------- | ------------------------- | ----------- |
-| `--dwui-overlay-color-loading`                | Overlay laid over the contents while loading.                           | `rgba(0, 0, 0, 0.25)` (light)<br>`rgba(0, 0, 0, 0.45)` (dark)                                                          |
-| `--dwui-size-loading-spinner`                 | Size of the default loading spinner.                                    | `40px`                                                                                                                 |
-| `--dwui-border-color-loading-spinner`         | Color of the moving part of the default spinner.                        | `#ffffff`                                                                                                              |
-| `--dwui-border-color-loading-spinner-track`   | Color of the track of the default spinner.                              | `rgba(255, 255, 255, 0.4)`                                                                                             |
-| `--dwui-border-color-tab`                     | Border of the headers and the contents.                                 | `#565656` (light)<br>`#8a8a8a` (dark)                                                                                  |
-| `--dwui-border-color-tab-header-accent`       | Bottom border of the headers.                                           | `#5ab4bd`                                                                                                              |
-| `--dwui-background-tab-header`                | Header background.                                                      | `linear-gradient(#1313c7, navy)` (light)<br>`linear-gradient(#2a3a8f, #141c4d)` (dark)                                 |
-| `--dwui-color-text-tab-header`                | Header text.                                                            | `azure`                                                                                                                |
-| `--dwui-background-tab-header-selected`       | Background of the selected header.                                      | `linear-gradient(#1313c7, rgb(149, 149, 234), #1313c7)` (light)<br>`linear-gradient(#2a3a8f, #5a62b8, #2a3a8f)` (dark) |
-| `--dwui-color-text-tab-header-selected`       | Text of the selected header.                                            | `azure`                                                                                                                |
-| `--dwui-background-tab-header-disabled`       | Background of a disabled header.                                        | `gray` (light)<br>`#4a4a4a` (dark)                                                                                     |
-| `--dwui-overlay-color-tab-header-hover`       | Color laid over a header on hover.                                      | `rgba(255, 255, 255, 0.35)` (light)<br>`rgba(255, 255, 255, 0.15)` (dark)                                              |
-| `--dwui-background-tab-header-warn`           | Header background with `status="warn"`.                                 | `#efef13` (light)<br>`#8a8a10` (dark)                                                                                  |
-| `--dwui-background-tab-header-warn-selected`  | Selected header background with `status="warn"`.                        | `linear-gradient(#fafa06, rgb(232, 238, 206), #fafa06)` (light)<br>`linear-gradient(#8a8a10, #a8a860, #8a8a10)` (dark) |
-| `--dwui-color-text-tab-header-warn`           | Header text with `status="warn"`.                                       | `midnightblue` (light)<br>`#fffbd0` (dark)                                                                             |
-| `--dwui-background-tab-header-error`          | Header background with `status="error"`.                                | `red` (light)<br>`#a01818` (dark)                                                                                      |
-| `--dwui-background-tab-header-error-selected` | Selected header background with `status="error"`.                       | `linear-gradient(#ff0000, rgb(240, 136, 136), #ff0000)` (light)<br>`linear-gradient(#a01818, #c86060, #a01818)` (dark) |
-| `--dwui-color-text-tab-header-error`          | Header text with `status="error"`.                                      | `azure`                                                                                                                |
-| `--dwui-distance-tab-slide`                   | Where the contents slide in from when a tab is selected (`translateX`). | `-128px`                                                                                                               |
-| `--dwui-duration-tab-slide`                   | Duration of the slide-in.                                               | `0.35s`                                                                                                                |
-| `--dwui-easing-tab-slide`                     | Timing function of the slide-in.                                        | `cubic-bezier(0.22, 1, 0.36, 1)`                                                                                       |
-| `--dwui-width-focus-ring`                     | Width of the focus ring.                                                | `2px`                                                                                                                  |
-| `--dwui-outline-color-focus-ring`             | Color of the focus ring.                                                | `Highlight`                                                                                                            |
-| `--dwui-offset-focus-ring`                    | Offset of the focus ring.                                               | `2px`                                                                                                                  |
+| CSS variable        | Default     | Description |
+| ------------------- | ----------- | ----------- |
+| `--dwui-overlay-color-loading`                | `rgba(0, 0, 0, 0.25)` (light)<br>`rgba(0, 0, 0, 0.45)` (dark)                                                          | Overlay laid over the contents while loading. |
+| `--dwui-size-loading-spinner`                 | `40px`                                                                                                                 | Size of the default loading spinner. |
+| `--dwui-border-color-loading-spinner`         | `#ffffff`                                                                                                              | Color of the moving part of the default spinner. |
+| `--dwui-border-color-loading-spinner-track`   | `rgba(255, 255, 255, 0.4)`                                                                                             | Color of the track of the default spinner. |
+| `--dwui-border-color-tab`                     | `#565656` (light)<br>`#8a8a8a` (dark)                                                                                  | Border of the headers and the contents. |
+| `--dwui-border-color-tab-header-accent`       | `#5ab4bd`                                                                                                              | Bottom border of the headers. |
+| `--dwui-background-tab-header`                | `linear-gradient(#1313c7, navy)` (light)<br>`linear-gradient(#2a3a8f, #141c4d)` (dark)                                 | Header background. |
+| `--dwui-color-text-tab-header`                | `azure`                                                                                                                | Header text. |
+| `--dwui-background-tab-header-selected`       | `linear-gradient(#1313c7, rgb(149, 149, 234), #1313c7)` (light)<br>`linear-gradient(#2a3a8f, #5a62b8, #2a3a8f)` (dark) | Background of the selected header. |
+| `--dwui-color-text-tab-header-selected`       | `azure`                                                                                                                | Text of the selected header. |
+| `--dwui-background-tab-header-disabled`       | `gray` (light)<br>`#4a4a4a` (dark)                                                                                     | Background of a disabled header. |
+| `--dwui-overlay-color-tab-header-hover`       | `rgba(255, 255, 255, 0.35)` (light)<br>`rgba(255, 255, 255, 0.15)` (dark)                                              | Color laid over a header on hover. |
+| `--dwui-background-tab-header-warn`           | `#efef13` (light)<br>`#8a8a10` (dark)                                                                                  | Header background with `status="warn"`. |
+| `--dwui-background-tab-header-warn-selected`  | `linear-gradient(#fafa06, rgb(232, 238, 206), #fafa06)` (light)<br>`linear-gradient(#8a8a10, #a8a860, #8a8a10)` (dark) | Selected header background with `status="warn"`. |
+| `--dwui-color-text-tab-header-warn`           | `midnightblue` (light)<br>`#fffbd0` (dark)                                                                             | Header text with `status="warn"`. |
+| `--dwui-background-tab-header-error`          | `red` (light)<br>`#a01818` (dark)                                                                                      | Header background with `status="error"`. |
+| `--dwui-background-tab-header-error-selected` | `linear-gradient(#ff0000, rgb(240, 136, 136), #ff0000)` (light)<br>`linear-gradient(#a01818, #c86060, #a01818)` (dark) | Selected header background with `status="error"`. |
+| `--dwui-color-text-tab-header-error`          | `azure`                                                                                                                | Header text with `status="error"`. |
+| `--dwui-distance-tab-slide`                   | `-128px`                                                                                                               | Where the contents slide in from when a tab is selected (`translateX`). |
+| `--dwui-duration-tab-slide`                   | `0.35s`                                                                                                                | Duration of the slide-in. |
+| `--dwui-easing-tab-slide`                     | `cubic-bezier(0.22, 1, 0.36, 1)`                                                                                       | Timing function of the slide-in. |
+| `--dwui-width-focus-ring`                     | `2px`                                                                                                                  | Width of the focus ring. |
+| `--dwui-outline-color-focus-ring`             | `Highlight`                                                                                                            | Color of the focus ring. |
+| `--dwui-offset-focus-ring`                    | `2px`                                                                                                                  | Offset of the focus ring. |

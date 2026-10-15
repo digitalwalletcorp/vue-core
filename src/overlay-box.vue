@@ -1,0 +1,209 @@
+<!--
+オーバーレイボックス
+画面全体に暗幕を掛け、その上に見出しと閉じるボタンの付いたウィンドウを表示する。
+閉じるボタン・Esc・暗幕のクリック(backdropClosing)で閉じる。ウィンドウはドラッグで移動でき、右下のつまみでリサイズできる。
+中に置いた要素が body 直下に描画するツールチップやドロップダウンを隠さないよう、<dialog> の最前面表示ではなく z-index で前面に出す。
+FloatingComponent とは開いた順に重なり、後から開いたものが前面に出る。
+-->
+<template>
+  <Transition
+    name="dwui-overlay-box-fade"
+    @after-leave="onAfterLeaveOverlayBox"
+  >
+    <div
+      v-if="open"
+      class="dwui-overlay-box"
+      :style="{ '--dwui-order-window': order }"
+    >
+      <div
+        class="dwui-overlay-box-backdrop"
+        @click="onClickBackdrop"
+      />
+      <MovableWindow
+        ref="refWindow"
+        class="dwui-overlay-box-container"
+        name="dwui-overlay-box"
+        aria-modal="true"
+        tabindex="-1"
+        :drag-mode="props.dragMode"
+        :loading="props.loading"
+        :close-label="props.closeLabel"
+        clamp-bottom
+        @close="onCloseWindow"
+      >
+        <template #title>
+          <slot name="title">
+            {{ props.title }}
+          </slot>
+        </template>
+        <slot />
+      </MovableWindow>
+    </div>
+  </Transition>
+</template>
+
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import MovableWindow from '@/internal/movable-window.vue';
+import { openedOverlayBoxes } from '@/internal/opened-overlay-boxes';
+import { nextWindowOrder } from '@/internal/window-order';
+
+interface Props {
+  /** 見出し。title スロットで差し替えられる */
+  title?: string;
+  /** ドラッグで移動するときに掴む範囲。body はウィンドウ全体、header は見出しだけ。未指定なら移動できない */
+  dragMode?: 'body' | 'header';
+  /** 暗幕のクリックで閉じる */
+  backdropClosing?: boolean;
+  /** ウィンドウに暗幕とスピナーを重ね、中身を操作できなくする */
+  loading?: boolean;
+  /** 閉じるボタンの読み上げ名 */
+  closeLabel?: string;
+}
+const props = withDefaults(defineProps<Props>(), {
+  title: undefined,
+  dragMode: undefined,
+  backdropClosing: false,
+  loading: false,
+  closeLabel: 'Close'
+});
+
+interface Emits {
+  /** 閉じるアニメーションが終わり、ボックスが取り除かれた */
+  (e: 'closed'): void;
+}
+const emit = defineEmits<Emits>();
+
+interface Slots {
+  /** 見出し */
+  title?(): unknown;
+  /** ウィンドウに表示する中身 */
+  default?(): unknown;
+}
+defineSlots<Slots>();
+
+/** 表示するか。閉じる操作で false になる */
+const open = defineModel<boolean>('open', { default: false });
+
+const refWindow = ref<InstanceType<typeof MovableWindow>>();
+const order = ref(0);
+
+const boxKey = Symbol('dwui-overlay-box');
+let previousFocus: HTMLElement | null = null;
+
+const onClickBackdrop = (): void => {
+  if (props.backdropClosing) {
+    open.value = false;
+  }
+};
+
+const onCloseWindow = (): void => {
+  open.value = false;
+};
+
+const onKeydownDocument = (event: KeyboardEvent): void => {
+  // 中に置いた要素が dispatchEvent で発行した Escape では閉じない
+  if (event.key === 'Escape' && event.isTrusted && openedOverlayBoxes.at(-1) === boxKey) {
+    open.value = false;
+  }
+};
+
+const onAfterLeaveOverlayBox = (): void => {
+  emit('closed');
+};
+
+const removeFromOpenedBoxes = (): void => {
+  const index = openedOverlayBoxes.indexOf(boxKey);
+  if (0 <= index) {
+    openedOverlayBoxes.splice(index, 1);
+  }
+};
+
+const activate = (): void => {
+  order.value = nextWindowOrder();
+  const movable = refWindow.value;
+  const rect = movable?.element?.getBoundingClientRect();
+  if (movable) {
+    movable.position.x = (window.innerWidth - (rect?.width || 0)) / 2;
+    // 画面より高いときに見出しが上に隠れて掴めなくならないよう、上端は画面内に収める
+    movable.position.y = Math.max(0, (window.innerHeight - (rect?.height || 0)) / 2);
+  }
+  previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  movable?.element?.focus();
+  openedOverlayBoxes.push(boxKey);
+  document.addEventListener('keydown', onKeydownDocument, true);
+};
+
+const deactivate = (): void => {
+  refWindow.value?.teardown();
+  removeFromOpenedBoxes();
+  document.removeEventListener('keydown', onKeydownDocument, true);
+  if (previousFocus?.isConnected) {
+    previousFocus.focus();
+  }
+  previousFocus = null;
+};
+
+onMounted(() => {
+  if (open.value) {
+    activate();
+  }
+});
+
+onBeforeUnmount(() => {
+  removeFromOpenedBoxes();
+  document.removeEventListener('keydown', onKeydownDocument, true);
+});
+
+watch(open, (newValue) => {
+  if (newValue) {
+    activate();
+  } else {
+    deactivate();
+  }
+}, { flush: 'post' });
+</script>
+
+<style>
+:where(html:has(.dwui-overlay-box), html:has(.dwui-overlay-box) > body) {
+  overflow: hidden;
+}
+
+:where(.dwui-overlay-box) {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--dwui-z-index-overlay-box, 5000) + var(--dwui-order-window, 0));
+}
+
+:where(.dwui-overlay-box-backdrop) {
+  position: absolute;
+  inset: 0;
+  background: var(--dwui-background-overlay-box-backdrop, light-dark(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.5)));
+}
+
+:where(.dwui-overlay-box-container) {
+  --dwui-border-color-movable-window: var(--dwui-border-color-overlay-box, light-dark(#8f8f8f, #6b6f76));
+  --dwui-radius-movable-window: var(--dwui-radius-overlay-box, 4px);
+  --dwui-background-movable-window: var(--dwui-background-overlay-box, Canvas);
+  --dwui-color-text-movable-window: var(--dwui-color-text-overlay-box, CanvasText);
+  --dwui-box-shadow-movable-window: var(--dwui-box-shadow-overlay-box, 0 2px 8px rgba(0, 0, 0, 0.33));
+  --dwui-padding-movable-window-header: var(--dwui-padding-overlay-box-header, 2px 4px);
+  --dwui-background-movable-window-header: var(--dwui-background-overlay-box-header, transparent);
+  --dwui-color-text-movable-window-header: var(--dwui-color-text-overlay-box-header, inherit);
+  --dwui-background-movable-window-close-button-hover: var(--dwui-background-overlay-box-close-button-hover, light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.12)));
+  --dwui-padding-movable-window-body: var(--dwui-padding-overlay-box-body, 5px);
+  --dwui-color-text-movable-window-resizer: var(--dwui-color-text-overlay-box-resizer, GrayText);
+  --dwui-background-movable-window-loading: var(--dwui-background-overlay-box-loading, light-dark(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.4)));
+  --dwui-size-movable-window-spinner: var(--dwui-size-overlay-box-spinner, 48px);
+  --dwui-border-color-movable-window-spinner: var(--dwui-border-color-overlay-box-spinner, light-dark(rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.2)));
+  --dwui-border-color-movable-window-spinner-accent: var(--dwui-border-color-overlay-box-spinner-accent, light-dark(rgba(47, 90, 74, 0.8), rgba(140, 200, 170, 0.8)));
+}
+
+:where(.dwui-overlay-box-fade-enter-active, .dwui-overlay-box-fade-leave-active) {
+  transition: opacity 0.25s ease;
+}
+
+:where(.dwui-overlay-box-fade-enter-from, .dwui-overlay-box-fade-leave-to) {
+  opacity: 0;
+}
+</style>

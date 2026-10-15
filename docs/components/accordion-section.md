@@ -32,15 +32,15 @@ The height is measured again whenever the size of the contents changes (e.g., wh
 
 ##### 🔧 Props
 
-| Prop            | Type          | Description                                                |
-| --------------- | ------------- | ---------------------------------------------------------- |
-| `disabled`      | `boolean`     | Disables the toggle.                                       |
-| `initialExpand` | `boolean`     | Shows the contents expanded at first. Defaults to `false`. |
-| `noGradient`    | `boolean`     | Does not fade the bottom of the collapsed contents.        |
-| `openLabel`     | `string`      | The label of the toggle while collapsed.                   |
-| `closeLabel`    | `string`      | The label of the toggle while expanded.                    |
-| `openPreset`    | `LabelPreset` | The icon and label of the toggle while collapsed.          |
-| `closePreset`   | `LabelPreset` | The icon and label of the toggle while expanded.           |
+| Prop            | Type          | Default | Description |
+| --------------- | ------------- | ------- | ----------- |
+| `disabled`      | `boolean`     |         | Disables the toggle. |
+| `initialExpand` | `boolean`     | `false` | Shows the contents expanded at first. |
+| `noGradient`    | `boolean`     |         | Does not fade the bottom of the collapsed contents. |
+| `openLabel`     | `string`      |         | The label of the toggle while collapsed. |
+| `closeLabel`    | `string`      |         | The label of the toggle while expanded. |
+| `openPreset`    | `LabelPreset` |         | The icon and label of the toggle while collapsed. |
+| `closePreset`   | `LabelPreset` |         | The icon and label of the toggle while expanded. |
 
 > 💡 **Toggle contents**
 > * The icon and the label are chosen separately. For each, the slot (icon) or the label prop (label) takes precedence over the preset.
@@ -59,9 +59,9 @@ The height is measured again whenever the size of the contents changes (e.g., wh
 
 ##### 🎨 Styling
 
-| CSS variable        | Description               | Default     |
-| ------------------- | ------------------------- | ----------- |
-| `--dwui-color-accordion-section-fade` | The color the bottom of the collapsed contents fades into. Set it to the background color behind the component. | `Canvas`    |
-| `--dwui-width-focus-ring`             | Width of the focus ring.                                                                                        | `2px`       |
-| `--dwui-outline-color-focus-ring`     | Color of the focus ring.                                                                                        | `Highlight` |
-| `--dwui-offset-focus-ring`            | Offset of the focus ring.                                                                                       | `2px`       |
+| CSS variable        | Default     | Description |
+| ------------------- | ----------- | ----------- |
+| `--dwui-color-accordion-section-fade` | `Canvas`    | The color the bottom of the collapsed contents fades into. Set it to the background color behind the component. |
+| `--dwui-width-focus-ring`             | `2px`       | Width of the focus ring. |
+| `--dwui-outline-color-focus-ring`     | `Highlight` | Color of the focus ring. |
+| `--dwui-offset-focus-ring`            | `2px`       | Offset of the focus ring. |

@@ -48,9 +48,9 @@ To prevent this, add the following inline script to the `<head>` of your HTML. I
 
 ##### 🔧 Props
 
-| Prop         | Type     | Description |
-| ------------ | -------- | ----------- |
-| `storageKey` | `string` | The `localStorage` key that holds the chosen mode. Defaults to `dwui-color-scheme`. |
+| Prop         | Type     | Default               | Description |
+| ------------ | -------- | --------------------- | ----------- |
+| `storageKey` | `string` | `'dwui-color-scheme'` | The `localStorage` key that holds the chosen mode. |
 
 ##### 📤 Events
 
@@ -69,11 +69,11 @@ To prevent this, add the following inline script to the `<head>` of your HTML. I
 
 The root `<button>` has the `dwui-dark-mode-selector` class and `role="switch"`. Its `aria-checked` attribute is `true` in dark mode.
 
-| CSS variable        | Description               | Default     |
-| ------------------- | ------------------------- | ----------- |
-| `--dwui-background-dark-mode-selector`         | Background of the track in light mode. | `azure`                                                               |
-| `--dwui-background-dark-mode-selector-checked` | Background of the track in dark mode.  | `darkslategray`                                                       |
-| `--dwui-background-dark-mode-selector-handle`  | Background of the handle.              | `linear-gradient(0.25turn, #888484 0%, #b4abab 50%, #888484 100%)`   |
-| `--dwui-width-focus-ring`                      | Width of the focus ring.               | `2px`                                                                 |
-| `--dwui-outline-color-focus-ring`              | Color of the focus ring.               | `Highlight`                                                           |
-| `--dwui-offset-focus-ring`                     | Offset of the focus ring.              | `2px`                                                                 |
+| CSS variable        | Default     | Description |
+| ------------------- | ----------- | ----------- |
+| `--dwui-background-dark-mode-selector`         | `azure`                                                            | Background of the track in light mode. |
+| `--dwui-background-dark-mode-selector-checked` | `darkslategray`                                                    | Background of the track in dark mode. |
+| `--dwui-background-dark-mode-selector-handle`  | `linear-gradient(0.25turn, #888484 0%, #b4abab 50%, #888484 100%)` | Background of the handle. |
+| `--dwui-width-focus-ring`                      | `2px`                                                              | Width of the focus ring. |
+| `--dwui-outline-color-focus-ring`              | `Highlight`                                                        | Color of the focus ring. |
+| `--dwui-offset-focus-ring`                     | `2px`                                                              | Offset of the focus ring. |

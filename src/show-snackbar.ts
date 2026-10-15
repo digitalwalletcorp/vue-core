@@ -1,0 +1,153 @@
+import { h, render, shallowReactive } from 'vue';
+import type { ClassValue, StyleValue } from 'vue';
+import SnackbarContainer from '@/internal/snackbar-container.vue';
+import type { SnackbarDirection, SnackbarItem, SnackbarPlacement } from '@/internal/snackbar-item';
+
+/** snackbar が閉じた理由。click はクリック、duration は表示時間の経過、clear は一括消去ボタンと closeAllSnackbars()、handle は SnackbarHandle の close() */
+export type SnackbarCloseReason = 'click' | 'duration' | 'clear' | 'handle';
+
+export interface ShowSnackbarOptions {
+  /** 見出し */
+  title?: string;
+  /** 見出しの右側に出す短い文字 */
+  label?: string;
+  /** 右下に出す時刻。整形済みの文字列を渡す */
+  timestamp?: string;
+  /** 自動で閉じるまでの時間(ミリ秒)。未指定ならクリックするまで閉じない */
+  duration?: number;
+  /** 表示する位置 */
+  placement?: SnackbarPlacement;
+  /** 同じ表示領域に並べる向き。overlap は同じ位置に重ねて新しいものを前面に出し、column は縦に積み、row は横に並べて端で折り返す */
+  direction?: SnackbarDirection;
+  /** 同じ表示領域に一括消去ボタンを出す */
+  clearable?: boolean;
+  /** 一括消去ボタンの読み上げ名 */
+  clearLabel?: string;
+  /** snackbar に付けるクラス */
+  class?: ClassValue;
+  /** snackbar に付けるスタイル */
+  style?: StyleValue;
+  /** snackbar が閉じたときに呼ぶ関数 */
+  onClose?: (reason: SnackbarCloseReason) => void;
+}
+
+/** showSnackbar が返す、表示中の snackbar を閉じるためのハンドル */
+export interface SnackbarHandle {
+  /** snackbar を閉じる */
+  close: () => void;
+}
+
+interface SnackbarEntry {
+  timer?: ReturnType<typeof setTimeout>;
+  onClose?: (reason: SnackbarCloseReason) => void;
+}
+
+/** まとめて閉じるときに1件ずつずらす間隔(ms) */
+const CLEAR_INTERVAL = 50;
+
+const containers = new Map<string, SnackbarItem[]>();
+const entries = new Map<number, SnackbarEntry>();
+let lastId = 0;
+
+const removeItem = (items: SnackbarItem[], id: number, reason: SnackbarCloseReason): void => {
+  const index = items.findIndex((item) => item.id === id);
+  if (index < 0) {
+    return;
+  }
+  items.splice(index, 1);
+  const entry = entries.get(id);
+  entries.delete(id);
+  clearTimeout(entry?.timer);
+  entry?.onClose?.(reason);
+};
+
+const clearItems = (items: SnackbarItem[]): void => {
+  const ids = items.map((item) => item.id);
+  for (let i = 0; i < ids.length; i++) {
+    setTimeout(() => removeItem(items, ids[i], 'clear'), CLEAR_INTERVAL * i);
+  }
+};
+
+/**
+ * placement と direction の組み合わせごとの表示領域に並べる snackbar の一覧を返す。
+ * 表示領域が無ければ body の末尾に作り、空になったら取り外す
+ *
+ * @param {SnackbarPlacement} placement
+ * @param {SnackbarDirection} direction
+ * @returns {SnackbarItem[]}
+ */
+const openContainer = (placement: SnackbarPlacement, direction: SnackbarDirection): SnackbarItem[] => {
+  const key = `${placement} ${direction}`;
+  const opened = containers.get(key);
+  if (opened) {
+    return opened;
+  }
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  const items = shallowReactive<SnackbarItem[]>([]);
+  containers.set(key, items);
+
+  render(h(SnackbarContainer, {
+    placement,
+    direction,
+    items,
+    onClose: (id: number) => removeItem(items, id, 'click'),
+    onClear: () => clearItems(items),
+    onAfterLeave: () => {
+      if (items.length === 0 && containers.get(key) === items) {
+        containers.delete(key);
+        render(null, container);
+        container.remove();
+      }
+    }
+  }), container);
+  return items;
+};
+
+/**
+ * snackbar を表示する。
+ * placement と direction の組み合わせが同じ snackbar は同じ表示領域に並び、新しいものが末尾(overlap では前面)に加わる。
+ * クリックすると閉じる。ブラウザでのみ動作する
+ *
+ * @param {string} message 表示する文字列
+ * @param {ShowSnackbarOptions} [options]
+ * @returns {SnackbarHandle}
+ */
+export function showSnackbar(message: string, options?: ShowSnackbarOptions): SnackbarHandle {
+  const {
+    placement = 'bottom',
+    direction = 'overlap',
+    duration,
+    clearable = false,
+    clearLabel = 'Clear all',
+    onClose,
+    ...content
+  } = options ?? {};
+  // 読み上げられるよう、表示領域が DOM に入ってから中身を加える
+  const items = openContainer(placement, direction);
+  lastId += 1;
+  const id = lastId;
+  items.push({
+    ...content,
+    id,
+    message,
+    clearable,
+    clearLabel
+  });
+  entries.set(id, {
+    timer: duration ? setTimeout(() => removeItem(items, id, 'duration'), duration) : undefined,
+    onClose
+  });
+  return {
+    close: () => removeItem(items, id, 'handle')
+  };
+}
+
+/**
+ * 表示中の snackbar をすべて閉じる。表示領域ごとに、古い順に少しずつずらして閉じる
+ */
+export function closeAllSnackbars(): void {
+  for (const items of containers.values()) {
+    clearItems(items);
+  }
+}
