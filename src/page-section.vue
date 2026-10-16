@@ -36,7 +36,7 @@ import LabelIcon from '@/label-icon.vue';
 /** 見出しのアイコンとして選べるもの */
 type PageSectionIcon = 'diamond' | 'circle' | 'square' | 'pushpin' | 'round-pushpin';
 
-interface Props {
+export interface Props {
   /** 見出しの文字。未指定なら見出しを表示しない */
   title?: string;
   /** 見出しのアイコン。これ以外のアイコンは#iconスロットで渡す デフォルト 'diamond' */
@@ -54,7 +54,7 @@ const props = withDefaults(defineProps<Props>(), {
   icon: 'diamond'
 });
 
-interface Slots {
+export interface Slots {
   /** 見出しの文字の前に表示するアイコン。iconより優先する */
   icon?(): unknown;
   default?(): unknown;

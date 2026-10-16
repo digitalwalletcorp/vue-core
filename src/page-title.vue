@@ -25,13 +25,13 @@
 <script setup lang="ts">
 import LabelIcon from '@/label-icon.vue';
 
-interface Props {
+export interface Props {
   /** タイトルの文字 */
   title: string;
 }
 const props = defineProps<Props>();
 
-interface Slots {
+export interface Slots {
   /** タイトルの文字の前に表示するアイコン */
   icon?(): unknown;
   /** タイトルバーの右側に表示する内容 */

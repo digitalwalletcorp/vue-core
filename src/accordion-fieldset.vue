@@ -46,7 +46,7 @@ import { SvgTriangleButton } from '@digitalwalletcorp/vue-svg-icons';
 import LabelIcon from '@/label-icon.vue';
 import { useShrinkable } from '@/internal/use-shrinkable';
 
-interface Props {
+export interface Props {
   /** 凡例の文字。HTMLを含める場合は#legendスロットを使う */
   legend?: string;
   /** trueの場合、fieldsetを無効にする */
@@ -56,7 +56,7 @@ interface Props {
 }
 const props = defineProps<Props>();
 
-interface Slots {
+export interface Slots {
   /** 凡例の文字の前に表示するアイコン */
   icon?(): unknown;
   /** 凡例。legendより優先する */

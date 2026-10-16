@@ -16,13 +16,13 @@
 <script setup lang="ts">
 import { SvgMemo } from '@digitalwalletcorp/vue-svg-icons';
 
-interface Props {
+export interface Props {
   /** コピーする値。関数を渡すとクリック時に呼び出して値を得る */
   value: string | number | (() => string | number);
 }
 const props = defineProps<Props>();
 
-interface Emits {
+export interface Emits {
   /** コピーに成功したときに、コピーした文字列を発行する */
   (e: 'emit:copy', value: string): void;
   /** コピーに失敗したときに、原因のエラーを発行する */

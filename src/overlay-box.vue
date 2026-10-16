@@ -48,7 +48,7 @@ import MovableWindow from '@/internal/movable-window.vue';
 import { openedOverlayBoxes } from '@/internal/opened-overlay-boxes';
 import { nextWindowOrder } from '@/internal/window-order';
 
-interface Props {
+export interface Props {
   /** 見出し。title スロットで差し替えられる */
   title?: string;
   /** ドラッグで移動するときに掴む範囲。body はウィンドウ全体、header は見出しだけ。未指定なら移動できない */
@@ -68,13 +68,13 @@ const props = withDefaults(defineProps<Props>(), {
   closeLabel: 'Close'
 });
 
-interface Emits {
+export interface Emits {
   /** 閉じるアニメーションが終わり、ボックスが取り除かれた */
   (e: 'emit:close'): void;
 }
 const emit = defineEmits<Emits>();
 
-interface Slots {
+export interface Slots {
   /** 見出し */
   title?(): unknown;
   /** ウィンドウに表示する中身 */

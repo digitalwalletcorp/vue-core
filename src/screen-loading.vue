@@ -17,7 +17,7 @@ Esc キーでは閉じない。
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
-interface Props {
+export interface Props {
   /** 読み込み中か */
   loading: boolean;
 }

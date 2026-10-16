@@ -86,7 +86,7 @@ import { computed, onMounted, ref, useId, watch } from 'vue';
 import { SvgCritical, SvgInfo, SvgQuestion, SvgWarningSign } from '@digitalwalletcorp/vue-svg-icons';
 import type { ModalDialogButton, ModalDialogImage, ModalDialogResult, ModalDialogType } from '@/types/modal-dialog';
 
-interface Props {
+export interface Props {
   /** ダイアログの種類 */
   type?: ModalDialogType;
   /** 見出し */
@@ -121,13 +121,13 @@ const props = withDefaults(defineProps<Props>(), {
   cancelLabel: 'Cancel'
 });
 
-interface Emits {
+export interface Emits {
   /** ボタンか Esc でダイアログが閉じた */
   (e: 'emit:close', result: ModalDialogResult): void;
 }
 const emit = defineEmits<Emits>();
 
-interface Slots {
+export interface Slots {
   /** 見出しの左に出すアイコン */
   icon?(): unknown;
   /** メッセージと画像に代えて表示する中身 */

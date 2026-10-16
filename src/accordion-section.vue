@@ -60,7 +60,7 @@ import type { LabelPreset } from '@/types/label-preset';
 
 // 開閉ボタンのアイコンとラベルは別々に決める。どちらも、スロット/ラベルの指定 > プリセット の順で使う
 // 何も指定が無い場合だけ、既定の三角を表示する
-interface Props {
+export interface Props {
   /** trueの場合、開閉ボタンを無効にする */
   disabled?: boolean;
   /** trueの場合、開いた状態で表示する デフォルト false */
@@ -78,7 +78,7 @@ interface Props {
 }
 const props = defineProps<Props>();
 
-interface Slots {
+export interface Slots {
   /** 縮めているときの開閉ボタン(開く)のアイコン */
   'open-icon'?(): unknown;
   /** 開いているときの開閉ボタン(閉じる)のアイコン */

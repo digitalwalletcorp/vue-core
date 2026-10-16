@@ -37,7 +37,7 @@ import type { Placement } from '@/internal/anchored-position';
 // ルートが button と パネルの2つなので、属性は button に明示的に渡す
 defineOptions({ inheritAttrs: false });
 
-interface Props {
+export interface Props {
   /** ボタンに対するパネルの表示位置。収まらないときは反対側に出す */
   placement?: Placement;
   /** ボタンを指す矢印をパネルに付ける */
@@ -48,13 +48,13 @@ const props = withDefaults(defineProps<Props>(), {
   arrow: false
 });
 
-interface Emits {
+export interface Emits {
   (e: 'emit:open'): void;
   (e: 'emit:close'): void;
 }
 const emit = defineEmits<Emits>();
 
-interface Slots {
+export interface Slots {
   /** ボタンのアイコン */
   icon?(): unknown;
   /** パネルに表示する中身 */

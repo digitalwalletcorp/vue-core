@@ -39,7 +39,7 @@ import { tabGroupContextKey } from '@/internal/tab-group-context';
 import type { TabContentStatus } from '@/internal/tab-group-context';
 
 // labelId・description・header*・status・#iconは、TabGroupが見出しを描画するために読む
-interface Props {
+export interface Props {
   /** タブを識別するID。TabGroupのselectedTabLabelIdに渡す値 */
   labelId: string;
   /** タブの見出しの文字 */
@@ -55,7 +55,7 @@ interface Props {
 }
 const props = defineProps<Props>();
 
-interface Slots {
+export interface Slots {
   /** タブの見出しの文字の前に表示するアイコン */
   icon?(): unknown;
   /**

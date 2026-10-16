@@ -60,7 +60,7 @@ import TabContent from '@/tab-content.vue';
 import { tabGroupContextKey } from '@/internal/tab-group-context';
 import type { TabContentStatus } from '@/internal/tab-group-context';
 
-interface Props {
+export interface Props {
   /** ラジオボタンのname。未指定なら自動で採番する */
   tabGroupName?: string;
   /** selectedTabLabelIdが未指定のとき、trueならdisabledでない最初のタブを選ぶ。falseなら先頭のタブ(disabledなら中身は空になる) */
@@ -74,7 +74,7 @@ interface Props {
 }
 const props = defineProps<Props>();
 
-interface Emits {
+export interface Emits {
   (e: 'emit:changeSelectedTab', labelId: string): void;
 }
 const emit = defineEmits<Emits>();
@@ -85,7 +85,7 @@ const emit = defineEmits<Emits>();
  */
 const selectedLabelId = defineModel<string>('selectedTabLabelId');
 
-interface Slots {
+export interface Slots {
   default?(): VNode[];
   /** 読み込み中のTabContentに重ねて表示する内容。未指定なら既定の読み込み中表示 */
   loading?(): VNode[];

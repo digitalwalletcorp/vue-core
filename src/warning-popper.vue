@@ -25,7 +25,7 @@ import { SvgWarningSign } from '@digitalwalletcorp/vue-svg-icons';
 import IconPopper from '@/internal/icon-popper.vue';
 import type { Placement } from '@/internal/anchored-position';
 
-interface Props {
+export interface Props {
   /** アイコンに対するパネルの表示位置。収まらないときは反対側に出す */
   placement?: Placement;
   /** アイコンを指す矢印をパネルに付ける */
@@ -36,13 +36,13 @@ const props = withDefaults(defineProps<Props>(), {
   arrow: true
 });
 
-interface Emits {
+export interface Emits {
   (e: 'emit:open'): void;
   (e: 'emit:close'): void;
 }
 const emit = defineEmits<Emits>();
 
-interface Slots {
+export interface Slots {
   /** アイコン */
   icon?(): unknown;
   /** パネルに表示する中身 */

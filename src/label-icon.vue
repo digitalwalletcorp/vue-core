@@ -31,7 +31,7 @@
 import type { ClassValue, StyleValue } from 'vue';
 import type { LabelPreset } from '@/types/label-preset';
 
-interface Props {
+export interface Props {
   /** アイコンとラベルの組み合わせ */
   preset?: LabelPreset;
   /** アイコンとラベルの間隔。未指定なら既定値(0.25em) */
@@ -47,7 +47,7 @@ interface Props {
 }
 const props = defineProps<Props>();
 
-interface Slots {
+export interface Slots {
   icon?(): unknown;
   default?(): unknown;
 }

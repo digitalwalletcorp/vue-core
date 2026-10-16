@@ -34,11 +34,11 @@ There are three ways to use the components.
 
 ```vue
 <script setup lang="ts">
-import { LabelButton } from '@digitalwalletcorp/vue-core';
+import { CopyButton } from '@digitalwalletcorp/vue-core';
 </script>
 
 <template>
-  <LabelButton class="btn" :preset="labelPresets.search" />
+  <CopyButton value="Order #12345" />
 </template>
 ```
 
@@ -62,6 +62,24 @@ app.mount('#app');
 export default defineNuxtConfig({
   modules: ['@digitalwalletcorp/vue-core/nuxt']
 });
+```
+
+##### 🔤 Types
+
+The props, events and slots of each component are exported as types named `<Component>Props`, `<Component>Emits` and `<Component>Slots`, such as `ModalDialogProps` and `ModalDialogEmits`.
+Use them when you wrap a component in your own component.
+
+```vue
+<script setup lang="ts">
+import { ModalDialog } from '@digitalwalletcorp/vue-core';
+import type { ModalDialogProps } from '@digitalwalletcorp/vue-core';
+
+const props = defineProps<ModalDialogProps>();
+</script>
+
+<template>
+  <ModalDialog v-bind="props" class="app-dialog" />
+</template>
 ```
 
 ##### 📐 Stylesheet
@@ -130,6 +148,31 @@ export default defineNuxtConfig({
 });
 ```
 
+#### 🛠️ Helper Functions
+
+Dialogs, snackbars and floating windows are shown from code, so you can call them from a click handler or a store action without placing a component in the template.
+
+```ts
+import { showConfirmationDialog, showSnackbar } from '@digitalwalletcorp/vue-core';
+
+const onClickDelete = async () => {
+  const result = await showConfirmationDialog('Do you want to delete this item?', { title: 'Delete item' });
+  if (result === 'yes') {
+    await deleteItem();
+    showSnackbar('The item has been deleted.', { duration: 5000 });
+  }
+};
+```
+
+| Function | Description |
+| -------- | ----------- |
+| [`showInformationDialog()` / `showConfirmationDialog()` / `showWarningDialog()` / `showErrorDialog()` / `showModalDialog()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/modal-dialog.md) | Shows a modal dialog with a message and returns the button the user chose. |
+| [`showSnackbar()` / `closeAllSnackbars()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/snackbar.md) | Shows a short message at an edge of the screen. |
+| [`showOverlayBox()` / `useOverlayBox()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/overlay-box.md) | Shows a component in an `OverlayBox` and returns a handle to close it. |
+| [`showFloatingComponent()` / `showFloatingMessage()` / `closeAllFloatingComponents()` / `useFloatingComponent()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/floating-component.md) | Shows a component or a message in a window that floats over the page without a backdrop. |
+| [`showScreenLoading()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/screen-loading.md) | Covers the whole screen with a spinner until the returned handle is closed. |
+| [`headersToCsvColumns()` / `rowToCsvColumns()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/data-table.md) | Converts `DataTable` headers and rows into CSV columns. |
+
 #### 🧰 Components
 
 | Component | Description |
@@ -139,7 +182,6 @@ export default defineNuxtConfig({
 | [`CopyButton`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/copy-button.md) | A button that copies a value to the clipboard. |
 | [`DarkModeSelector`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/dark-mode-selector.md) | A switch that toggles between light and dark mode and remembers the choice. |
 | [`DataTable`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/data-table.md) | A table for a list of records, with sortable, reorderable and resizable headers, row selection, and paging controls. |
-| [`FloatingComponent`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/floating-component.md) | A window that floats over the page, with a title and a close button. |
 | [`HelpButton`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/help-button.md) | A question-mark button that shows its contents in a popover next to the button. |
 | [`HelpPopper`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/help-popper.md) | A question-mark icon that shows its contents in a tooltip while hovered or focused. |
 | [`HourglassLoading`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/hourglass-loading.md) | Shows an hourglass in place of a value while it is loading. |
@@ -151,7 +193,6 @@ export default defineNuxtConfig({
 | [`PageSection`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/page-section.md) | A section of a page with a heading. |
 | [`PageTitle`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/page-title.md) | The title bar of a page, with the contents of the default slot on its right side. |
 | [`ScreenLoading`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/screen-loading.md) | Covers the whole screen with a dimmed backdrop and shows a spinner. |
-| [`Snackbar`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/snackbar.md) | A short message shown at an edge of the screen. |
 | [`TabGroup` / `TabContent`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/tab-group.md) | Switches between contents with tab headers. |
 | [`WarningPopper`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/warning-popper.md) | A warning icon that shows its contents in a tooltip while hovered or focused. |
 

@@ -27,7 +27,7 @@ import { SvgHighBrightness, SvgMoonPhases } from '@digitalwalletcorp/vue-svg-ico
 
 type ColorScheme = 'light' | 'dark';
 
-interface Props {
+export interface Props {
   /** 選んだモードを保存する localStorage のキー */
   storageKey?: string;
 }
@@ -35,13 +35,13 @@ const props = withDefaults(defineProps<Props>(), {
   storageKey: 'dwui-color-scheme'
 });
 
-interface Emits {
+export interface Emits {
   /** マウント時に決まったモードと、その後モードが変わるたびに、新しいモードを発行する */
   (e: 'emit:change', value: ColorScheme): void;
 }
 const emit = defineEmits<Emits>();
 
-interface Slots {
+export interface Slots {
   'icon-light'?(): unknown;
   'icon-dark'?(): unknown;
 }

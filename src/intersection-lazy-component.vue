@@ -20,7 +20,7 @@ root にテンプレート参照を渡すと、このコンポーネントのマ
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
-interface Props {
+export interface Props {
   /** 交差を判定するスクロール領域の要素。未指定ならビューポート */
   root?: Element | null;
   /** 判定する領域を root の端から広げる、または狭める量。CSS の margin と同じ書式 */
@@ -30,13 +30,13 @@ interface Props {
 }
 const props = defineProps<Props>();
 
-interface Emits {
+export interface Emits {
   /** 初めて画面に入って中身を描画したときに発行する */
   (e: 'emit:visible'): void;
 }
 const emit = defineEmits<Emits>();
 
-interface Slots {
+export interface Slots {
   /** 画面に入ってから描画する中身 */
   default?(): unknown;
   /** 画面に入るまでの間に表示する中身 */
