@@ -45,7 +45,7 @@ While the box is open, the page behind it does not scroll.
 | Event         | Payload   | Description |
 | ------------- | --------- | ----------- |
 | `update:open` | `boolean` | Emitted with `false` when the close button, `Esc`, or the backdrop closes the box. |
-| `closed`      | -         | Emitted when the box has finished its closing animation and has been removed. |
+| `emit:close`  | -         | Emitted when the box has finished its closing animation and has been removed. |
 
 ##### 🧩 Slots
 

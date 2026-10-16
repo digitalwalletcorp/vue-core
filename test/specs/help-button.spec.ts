@@ -46,7 +46,7 @@ describe('HelpButton', () => {
     expect(panel.attributes('popover')).toBe('auto');
     expect(panel.classes()).not.toContain('dwui-arrow');
     expect(panel.text()).toBe('help text');
-    expect(wrapper.emitted('open')).toBeUndefined();
+    expect(wrapper.emitted('emit:open')).toBeUndefined();
   });
 
   it('makes the button the invoker of the panel', async () => {
@@ -72,7 +72,7 @@ describe('HelpButton', () => {
     expect(style.left).toBe('500px');
     expect(style.visibility).toBe('visible');
     expect(panel.attributes('data-side')).toBe('bottom');
-    expect(wrapper.emitted('open')).toHaveLength(1);
+    expect(wrapper.emitted('emit:open')).toHaveLength(1);
   });
 
   it('follows the placement prop', async () => {
@@ -99,7 +99,7 @@ describe('HelpButton', () => {
     toggle(panel.element, 'open');
     toggle(panel.element, 'closed');
     expect((panel.element as HTMLElement).style.visibility).toBe('');
-    expect(wrapper.emitted('close')).toHaveLength(1);
+    expect(wrapper.emitted('emit:close')).toHaveLength(1);
   });
 
   it('follows the button on scroll outside the panel and on window resize while open', async () => {

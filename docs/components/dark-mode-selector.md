@@ -54,9 +54,9 @@ To prevent this, add the following inline script to the `<head>` of your HTML. I
 
 ##### 📤 Events
 
-| Event    | Payload             | Description |
-| -------- | ------------------- | ----------- |
-| `change` | `'light' \| 'dark'` | Emitted with the mode decided on mount, and again whenever the mode changes. |
+| Event         | Payload             | Description |
+| ------------- | ------------------- | ----------- |
+| `emit:change` | `'light' \| 'dark'` | Emitted with the mode decided on mount, and again whenever the mode changes. |
 
 ##### 🧩 Slots
 

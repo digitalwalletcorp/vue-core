@@ -28,8 +28,8 @@
     :anchor="refTrigger"
     :placement="props.placement"
     :arrow="props.arrow"
-    @open="onOpen"
-    @close="onClose"
+    @emit:open="onOpen"
+    @emit:close="onClose"
   >
     <slot />
   </AnchoredPopover>
@@ -54,8 +54,8 @@ interface Props {
 const props = defineProps<Props>();
 
 interface Emits {
-  (e: 'open'): void;
-  (e: 'close'): void;
+  (e: 'emit:open'): void;
+  (e: 'emit:close'): void;
 }
 const emit = defineEmits<Emits>();
 
@@ -122,13 +122,13 @@ const onKeydownEsc = (): void => {
 const onOpen = (): void => {
   open.value = true;
   document.addEventListener('pointerdown', onPointerDownOutside, true);
-  emit('open');
+  emit('emit:open');
 };
 
 const onClose = (): void => {
   open.value = false;
   document.removeEventListener('pointerdown', onPointerDownOutside, true);
-  emit('close');
+  emit('emit:close');
 };
 
 onBeforeUnmount(() => {

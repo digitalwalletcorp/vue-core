@@ -78,7 +78,7 @@ const mountOverlayBox = (
       'onUpdate:open': (value: boolean) => {
         open.value = value;
       },
-      onClosed: () => {
+      'onEmit:close': () => {
         render(null, container);
         container.remove();
         onClosed?.();

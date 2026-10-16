@@ -62,7 +62,7 @@ describe('DarkModeSelector', () => {
     expect(wrapper.attributes('aria-checked')).toBe('true');
     expect(htmlClasses()).toEqual(['dark']);
     expect(localStorage.getItem('dwui-color-scheme')).toBeNull();
-    expect(wrapper.emitted('change')).toEqual([['dark']]);
+    expect(wrapper.emitted('emit:change')).toEqual([['dark']]);
   });
 
   it('prefers the stored mode over the OS setting', async () => {
@@ -72,7 +72,7 @@ describe('DarkModeSelector', () => {
     await wrapper.vm.$nextTick();
     expect(wrapper.attributes('aria-checked')).toBe('false');
     expect(htmlClasses()).toEqual(['light']);
-    expect(wrapper.emitted('change')).toEqual([['light']]);
+    expect(wrapper.emitted('emit:change')).toEqual([['light']]);
   });
 
   it('ignores a stored value that is not a mode', async () => {
@@ -93,7 +93,7 @@ describe('DarkModeSelector', () => {
     expect(wrapper.attributes('aria-checked')).toBe('false');
     expect(htmlClasses()).toEqual(['other', 'light']);
     expect(localStorage.getItem('dwui-color-scheme')).toBe('light');
-    expect(wrapper.emitted('change')).toEqual([['light'], ['dark'], ['light']]);
+    expect(wrapper.emitted('emit:change')).toEqual([['light'], ['dark'], ['light']]);
   });
 
   it('follows and saves a change of the OS setting', async () => {
@@ -104,7 +104,7 @@ describe('DarkModeSelector', () => {
     expect(wrapper.attributes('aria-checked')).toBe('true');
     expect(htmlClasses()).toEqual(['dark']);
     expect(localStorage.getItem('dwui-color-scheme')).toBe('dark');
-    expect(wrapper.emitted('change')).toEqual([['light'], ['dark']]);
+    expect(wrapper.emitted('emit:change')).toEqual([['light'], ['dark']]);
   });
 
   it('follows a change made in another tab', async () => {
@@ -116,7 +116,7 @@ describe('DarkModeSelector', () => {
     fireStorage('other-key', 'light');
     await wrapper.vm.$nextTick();
     expect(htmlClasses()).toEqual(['dark']);
-    expect(wrapper.emitted('change')).toEqual([['light'], ['dark']]);
+    expect(wrapper.emitted('emit:change')).toEqual([['light'], ['dark']]);
   });
 
   it('returns to the OS setting when the stored value is removed in another tab', async () => {

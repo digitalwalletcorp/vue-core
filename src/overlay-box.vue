@@ -29,7 +29,7 @@ FloatingComponent とは開いた順に重なり、後から開いたものが�
         :loading="props.loading"
         :close-label="props.closeLabel"
         clamp-bottom
-        @close="onCloseWindow"
+        @emit:close="onCloseWindow"
       >
         <template #title>
           <slot name="title">
@@ -70,7 +70,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 interface Emits {
   /** 閉じるアニメーションが終わり、ボックスが取り除かれた */
-  (e: 'closed'): void;
+  (e: 'emit:close'): void;
 }
 const emit = defineEmits<Emits>();
 
@@ -109,7 +109,7 @@ const onKeydownDocument = (event: KeyboardEvent): void => {
 };
 
 const onAfterLeaveOverlayBox = (): void => {
-  emit('closed');
+  emit('emit:close');
 };
 
 const removeFromOpenedBoxes = (): void => {

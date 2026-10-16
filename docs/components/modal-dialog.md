@@ -98,7 +98,7 @@ It takes the options above as props, except `icon`, `class` and `style`, and the
     type="confirm"
     title="Delete item"
     message="Do you want to delete this item?"
-    @close="onCloseDialog"
+    @emit:close="onCloseDialog"
   >
     <template #icon>
       <SvgWastebasket />
@@ -130,7 +130,7 @@ const onCloseDialog = async (result: ModalDialogResult) => {
 | Event         | Payload             | Description |
 | ------------- | ------------------- | ----------- |
 | `update:open` | `boolean`           | Emitted with `false` when a button or `Esc` closes the dialog. |
-| `close`       | `ModalDialogResult` | Emitted with the button that closed the dialog, or `'cancel'` for `Esc`. |
+| `emit:close`  | `ModalDialogResult` | Emitted with the button that closed the dialog, or `'cancel'` for `Esc`. |
 
 | Slot      | Description |
 | --------- | ----------- |

@@ -12,7 +12,7 @@ showSnackbar から body 直下に描画して使う。
     class="dwui-snackbar-container"
     :class="containerClasses"
     role="status"
-    @after-leave="emit('afterLeave')"
+    @after-leave="emit('emit:afterLeave')"
   >
     <button
       v-if="clearLabel != null"
@@ -21,7 +21,7 @@ showSnackbar から body 直下に描画して使う。
       class="dwui-snackbar-clear-button"
       :aria-label="clearLabel"
       :title="clearLabel"
-      @click="emit('clear')"
+      @click="emit('emit:clear')"
     >
       <SvgWastebasket />
     </button>
@@ -33,7 +33,7 @@ showSnackbar から body 直下に描画して使う。
       :class="item.class"
       :style="item.style"
       :title="item.message"
-      @click="emit('close', item.id)"
+      @click="emit('emit:close', item.id)"
     >
       <span
         v-if="item.title || item.label"
@@ -82,11 +82,11 @@ const props = defineProps<Props>();
 
 interface Emits {
   /** snackbar がクリックされた */
-  (e: 'close', id: number): void;
+  (e: 'emit:close', id: number): void;
   /** 一括消去ボタンがクリックされた */
-  (e: 'clear'): void;
+  (e: 'emit:clear'): void;
   /** 要素が閉じるアニメーションを終えて取り除かれた */
-  (e: 'afterLeave'): void;
+  (e: 'emit:afterLeave'): void;
 }
 const emit = defineEmits<Emits>();
 

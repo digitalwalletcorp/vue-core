@@ -44,10 +44,10 @@ It stays next to the icon when the page is scrolled or the window is resized, an
 
 ##### 📤 Events
 
-| Event   | Payload | Description |
-| ------- | ------- | ----------- |
-| `open`  | -       | Emitted when the tooltip is shown. |
-| `close` | -       | Emitted when the tooltip is hidden. |
+| Event        | Payload | Description |
+| ------------ | ------- | ----------- |
+| `emit:open`  | -       | Emitted when the tooltip is shown. |
+| `emit:close` | -       | Emitted when the tooltip is hidden. |
 
 ##### 🧩 Slots
 

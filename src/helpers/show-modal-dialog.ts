@@ -46,7 +46,7 @@ export function showModalDialog(message: string | string[], options?: ShowModalD
       ...dialogProps,
       message,
       open: true,
-      onClose: (result: ModalDialogResult) => {
+      'onEmit:close': (result: ModalDialogResult) => {
         render(null, container);
         container.remove();
         resolve(result);

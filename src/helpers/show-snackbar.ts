@@ -91,9 +91,9 @@ const openContainer = (placement: SnackbarPlacement, direction: SnackbarDirectio
     placement,
     direction,
     items,
-    onClose: (id: number) => removeItem(items, id, 'click'),
-    onClear: () => clearItems(items),
-    onAfterLeave: () => {
+    'onEmit:close': (id: number) => removeItem(items, id, 'click'),
+    'onEmit:clear': () => clearItems(items),
+    'onEmit:afterLeave': () => {
       if (items.length === 0 && containers.get(key) === items) {
         containers.delete(key);
         render(null, container);

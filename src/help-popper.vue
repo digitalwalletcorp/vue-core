@@ -8,8 +8,8 @@
     popover-class="dwui-help-popper-popover"
     :placement="props.placement"
     :arrow="props.arrow"
-    @open="emit('open')"
-    @close="emit('close')"
+    @emit:open="emit('emit:open')"
+    @emit:close="emit('emit:close')"
   >
     <template #icon>
       <slot name="icon">
@@ -37,8 +37,8 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 interface Emits {
-  (e: 'open'): void;
-  (e: 'close'): void;
+  (e: 'emit:open'): void;
+  (e: 'emit:close'): void;
 }
 const emit = defineEmits<Emits>();
 

@@ -121,7 +121,7 @@ describe('OverlayBox', () => {
       await wrapper.setProps({ open: false });
       await waitForLeave();
       expect(wrapper.find('.dwui-overlay-box').exists()).toBe(false);
-      expect(wrapper.emitted('closed')).toHaveLength(1);
+      expect(wrapper.emitted('emit:close')).toHaveLength(1);
     });
 
     it('closes by clicking the backdrop only with backdropClosing', async () => {

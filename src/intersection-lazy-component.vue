@@ -32,7 +32,7 @@ const props = defineProps<Props>();
 
 interface Emits {
   /** 初めて画面に入って中身を描画したときに発行する */
-  (e: 'visible'): void;
+  (e: 'emit:visible'): void;
 }
 const emit = defineEmits<Emits>();
 
@@ -60,7 +60,7 @@ const observe = (): void => {
       visible.value = true;
       observer?.disconnect();
       observer = undefined;
-      emit('visible');
+      emit('emit:visible');
     }
   }, {
     root: props.root,

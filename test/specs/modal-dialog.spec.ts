@@ -188,7 +188,7 @@ describe('ModalDialog', () => {
       const wrapper = mountDialog({ type: 'confirm' });
       findButton('yes').click();
       await nextTick();
-      expect(wrapper.emitted('close')).toEqual([['yes']]);
+      expect(wrapper.emitted('emit:close')).toEqual([['yes']]);
       expect(wrapper.emitted('update:open')).toEqual([[false]]);
       expect(findDialog().open).toBe(false);
     });
@@ -197,14 +197,14 @@ describe('ModalDialog', () => {
       const wrapper = mountDialog({ buttons: ['ok', 'cancel'] });
       findButton('cancel').click();
       await nextTick();
-      expect(wrapper.emitted('close')).toEqual([['cancel']]);
+      expect(wrapper.emitted('emit:close')).toEqual([['cancel']]);
     });
 
     it('emits close with cancel on Escape', async () => {
       const wrapper = mountDialog({ message: 'Saved' });
       pressEscape();
       await nextTick();
-      expect(wrapper.emitted('close')).toEqual([['cancel']]);
+      expect(wrapper.emitted('emit:close')).toEqual([['cancel']]);
       expect(findDialog().open).toBe(false);
     });
   });

@@ -122,10 +122,10 @@ describe('HelpPopper', () => {
     expect(style.left).toBe('531px');
     expect(style.getPropertyValue('--dwui-offset-arrow')).toBe('50px');
     expect(panel.attributes('data-side')).toBe('right');
-    expect(wrapper.emitted('open')).toHaveLength(1);
+    expect(wrapper.emitted('emit:open')).toHaveLength(1);
 
     toggle(panel.element, 'closed');
-    expect(wrapper.emitted('close')).toHaveLength(1);
+    expect(wrapper.emitted('emit:close')).toHaveLength(1);
   });
 
   it('follows the placement prop and drops the arrow when arrow is false', async () => {

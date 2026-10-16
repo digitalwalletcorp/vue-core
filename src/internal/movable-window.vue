@@ -35,7 +35,7 @@
           class="dwui-movable-window-close-button"
           :class="`${props.name}-close-button`"
           :aria-label="props.closeLabel"
-          @click="emit('close')"
+          @click="emit('emit:close')"
         >
           <SvgNegativeSquaredCrossMark />
         </button>
@@ -101,7 +101,7 @@ const props = defineProps<Props>();
 
 interface Emits {
   /** 閉じるボタンが押された */
-  (e: 'close'): void;
+  (e: 'emit:close'): void;
 }
 const emit = defineEmits<Emits>();
 

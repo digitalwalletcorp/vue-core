@@ -97,7 +97,7 @@ const mountFloatingComponent = (
       'onUpdate:open': (value: boolean) => {
         open.value = value;
       },
-      onClosed: () => {
+      'onEmit:close': () => {
         openedHandles.delete(handle);
         render(null, container);
         container.remove();

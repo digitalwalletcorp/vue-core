@@ -23,8 +23,8 @@ describe('CopyButton', () => {
     await wrapper.trigger('click');
     await flushPromises();
     expect(writeText).toHaveBeenCalledWith('12345');
-    expect(wrapper.emitted('copied')).toEqual([['12345']]);
-    expect(wrapper.emitted('failed')).toBeUndefined();
+    expect(wrapper.emitted('emit:copy')).toEqual([['12345']]);
+    expect(wrapper.emitted('emit:error')).toBeUndefined();
   });
 
   it('calls a function value at click time', async () => {
@@ -34,7 +34,7 @@ describe('CopyButton', () => {
     await wrapper.trigger('click');
     await flushPromises();
     expect(writeText).toHaveBeenCalledWith('second');
-    expect(wrapper.emitted('copied')).toEqual([['second']]);
+    expect(wrapper.emitted('emit:copy')).toEqual([['second']]);
   });
 
   it('emits failed with the error when the clipboard rejects', async () => {
@@ -43,8 +43,8 @@ describe('CopyButton', () => {
     const wrapper = mount(CopyButton, { props: { value: 'abc' } });
     await wrapper.trigger('click');
     await flushPromises();
-    expect(wrapper.emitted('failed')).toEqual([[error]]);
-    expect(wrapper.emitted('copied')).toBeUndefined();
+    expect(wrapper.emitted('emit:error')).toEqual([[error]]);
+    expect(wrapper.emitted('emit:copy')).toBeUndefined();
   });
 
   it('passes attributes through to the button', async () => {

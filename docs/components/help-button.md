@@ -55,10 +55,10 @@ It stays next to the button when the page is scrolled or the window is resized.
 
 ##### 📤 Events
 
-| Event   | Payload | Description |
-| ------- | ------- | ----------- |
-| `open`  | -       | Emitted when the popover is shown. |
-| `close` | -       | Emitted when the popover is hidden. |
+| Event        | Payload | Description |
+| ------------ | ------- | ----------- |
+| `emit:open`  | -       | Emitted when the popover is shown. |
+| `emit:close` | -       | Emitted when the popover is hidden. |
 
 ##### 🧩 Slots
 

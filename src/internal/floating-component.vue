@@ -7,7 +7,7 @@ OverlayBox とは開いた順に重なり、後から開いたものが前面に
 <template>
   <Transition
     name="dwui-floating-component-fade"
-    @after-leave="emit('closed')"
+    @after-leave="emit('emit:close')"
   >
     <MovableWindow
       v-if="props.open"
@@ -24,7 +24,7 @@ OverlayBox とは開いた順に重なり、後から開いたものが前面に
       :header-style="props.headerStyle"
       @pointerdown.capture="onPointerDownWindow"
       @dblclick="onDblClickWindow"
-      @close="emit('update:open', false)"
+      @emit:close="emit('update:open', false)"
     >
       <template #title>
         {{ props.title }}
@@ -89,7 +89,7 @@ interface Emits {
   /** 閉じる操作がされた */
   (e: 'update:open', value: boolean): void;
   /** 閉じるアニメーションが終わり、ウィンドウが取り除かれた */
-  (e: 'closed'): void;
+  (e: 'emit:close'): void;
 }
 const emit = defineEmits<Emits>();
 

@@ -55,13 +55,13 @@ describe('IntersectionLazyComponent', () => {
     intersect(observers[0], false);
     await wrapper.vm.$nextTick();
     expect(wrapper.find('.content').exists()).toBe(false);
-    expect(wrapper.emitted('visible')).toBeUndefined();
+    expect(wrapper.emitted('emit:visible')).toBeUndefined();
 
     intersect(observers[0], true);
     await wrapper.vm.$nextTick();
     expect(wrapper.find('.content').exists()).toBe(true);
     expect(wrapper.find('.placeholder').exists()).toBe(false);
-    expect(wrapper.emitted('visible')).toHaveLength(1);
+    expect(wrapper.emitted('emit:visible')).toHaveLength(1);
     expect(observers[0].disconnect).toHaveBeenCalledTimes(1);
 
     // 一度描画したら画面から外れても描画したまま

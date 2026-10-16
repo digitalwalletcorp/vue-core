@@ -123,7 +123,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 interface Emits {
   /** ボタンか Esc でダイアログが閉じた */
-  (e: 'close', result: ModalDialogResult): void;
+  (e: 'emit:close', result: ModalDialogResult): void;
 }
 const emit = defineEmits<Emits>();
 
@@ -205,7 +205,7 @@ const closeDialog = (result: ModalDialogResult): void => {
   // close を受けてすぐにアンマウントされても、ダイアログが閉じてフォーカスが戻るよう先に閉じる
   refDialog.value?.close();
   open.value = false;
-  emit('close', result);
+  emit('emit:close', result);
 };
 
 onMounted(() => {

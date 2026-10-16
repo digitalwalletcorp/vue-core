@@ -24,9 +24,9 @@ const props = defineProps<Props>();
 
 interface Emits {
   /** コピーに成功したときに、コピーした文字列を発行する */
-  (e: 'copied', value: string): void;
+  (e: 'emit:copy', value: string): void;
   /** コピーに失敗したときに、原因のエラーを発行する */
-  (e: 'failed', error: unknown): void;
+  (e: 'emit:error', error: unknown): void;
 }
 const emit = defineEmits<Emits>();
 
@@ -35,10 +35,10 @@ const onClickCopy = async () => {
   try {
     await navigator.clipboard.writeText(value);
   } catch (error) {
-    emit('failed', error);
+    emit('emit:error', error);
     return;
   }
-  emit('copied', value);
+  emit('emit:copy', value);
 };
 </script>
 

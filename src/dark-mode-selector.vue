@@ -37,7 +37,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 interface Emits {
   /** マウント時に決まったモードと、その後モードが変わるたびに、新しいモードを発行する */
-  (e: 'change', value: ColorScheme): void;
+  (e: 'emit:change', value: ColorScheme): void;
 }
 const emit = defineEmits<Emits>();
 
@@ -75,7 +75,7 @@ const applyScheme = (scheme: ColorScheme): void => {
   isDark.value = scheme === 'dark';
   if (applied !== scheme) {
     applied = scheme;
-    emit('change', scheme);
+    emit('emit:change', scheme);
   }
 };
 

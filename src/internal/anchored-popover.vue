@@ -37,8 +37,8 @@ interface Props {
 const props = defineProps<Props>();
 
 interface Emits {
-  (e: 'open'): void;
-  (e: 'close'): void;
+  (e: 'emit:open'): void;
+  (e: 'emit:close'): void;
 }
 const emit = defineEmits<Emits>();
 
@@ -96,14 +96,14 @@ const onTogglePopover = (event: ToggleEvent): void => {
     place();
     window.addEventListener('scroll', onScroll, true);
     window.addEventListener('resize', place);
-    emit('open');
+    emit('emit:open');
   } else {
     if (refPanel.value) {
       refPanel.value.style.visibility = '';
     }
     window.removeEventListener('scroll', onScroll, true);
     window.removeEventListener('resize', place);
-    emit('close');
+    emit('emit:close');
   }
 };
 

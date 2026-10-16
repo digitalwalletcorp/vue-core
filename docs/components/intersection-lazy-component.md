@@ -63,9 +63,9 @@ const refScroller = ref<HTMLElement>();
 
 ##### 📤 Events
 
-| Event     | Payload | Description |
-| --------- | ------- | ----------- |
-| `visible` | -       | Emitted once when the contents are rendered. Use it to start fetching data for the contents (lazy fetching). |
+| Event          | Payload | Description |
+| -------------- | ------- | ----------- |
+| `emit:visible` | -       | Emitted once when the contents are rendered. Use it to start fetching data for the contents (lazy fetching). |
 
 ##### 🧩 Slots
 

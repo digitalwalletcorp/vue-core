@@ -21,8 +21,8 @@
     :anchor="refButton"
     :placement="props.placement"
     :arrow="props.arrow"
-    @open="emit('open')"
-    @close="emit('close')"
+    @emit:open="emit('emit:open')"
+    @emit:close="emit('emit:close')"
   >
     <slot />
   </AnchoredPopover>
@@ -49,8 +49,8 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 interface Emits {
-  (e: 'open'): void;
-  (e: 'close'): void;
+  (e: 'emit:open'): void;
+  (e: 'emit:close'): void;
 }
 const emit = defineEmits<Emits>();
 

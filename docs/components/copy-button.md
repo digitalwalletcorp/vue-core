@@ -5,7 +5,7 @@ A button that copies a value to the clipboard.
 ```vue
 <template>
   <span>{{ userId }}</span>
-  <CopyButton :value="userId" @copied="onCopied" />
+  <CopyButton :value="userId" @emit:copy="onCopied" />
   <span v-if="copied">Copied!</span>
 </template>
 
@@ -33,12 +33,12 @@ const onCopied = () => {
 </script>
 ```
 
-The component only handles copying the value. You can use the `copied` handler to show a notification, such as a message or snackbar.
+The component only handles copying the value. You can use the `emit:copy` handler to show a notification, such as a message or snackbar.
 
 > 💡 **Usage Notes**
 > * The button has `type="button"`, so it never submits a form.
 > * Attributes such as `class`, `style`, `title`, and `disabled` are passed directly through to the `<button>` element.
-> * The clipboard is available only in a secure context (HTTPS or `localhost`). Otherwise `failed` is emitted.
+> * The clipboard is available only in a secure context (HTTPS or `localhost`). Otherwise `emit:error` is emitted.
 
 ##### 🔧 Props
 
@@ -49,11 +49,11 @@ The component only handles copying the value. You can use the `copied` handler t
 ```vue
 <!-- Static Value: Evaluated on component render -->
 <!-- The value "Order #12345" is fixed when rendered and copied as-is on click -->
-<CopyButton value="Order #12345" @copied="onCopied" />
+<CopyButton value="Order #12345" @emit:copy="onCopied" />
 
 <!-- Dynamic Value (Function): Evaluated on click -->
 <!-- Generates and copies the latest timestamp at the exact moment the button is clicked -->
-<CopyButton :value="getCurrentTimestamp" @copied="onCopied" />
+<CopyButton :value="getCurrentTimestamp" @emit:copy="onCopied" />
 
 <script setup lang="ts">
 // Called only when the copy button is clicked
@@ -65,10 +65,10 @@ const getCurrentTimestamp = () => {
 
 ##### 📤 Events
 
-| Event    | Payload   | Description |
-| -------- | --------- | ----------- |
-| `copied` | `string`  | Emitted with the copied text after a successful copy. |
-| `failed` | `unknown` | Emitted with the error when the clipboard rejects the copy. |
+| Event        | Payload   | Description |
+| ------------ | --------- | ----------- |
+| `emit:copy`  | `string`  | Emitted with the copied text after a successful copy. |
+| `emit:error` | `unknown` | Emitted with the error when the clipboard rejects the copy. |
 
 ##### 🧩 Slots
 
