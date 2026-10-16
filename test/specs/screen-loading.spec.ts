@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { mount } from '@vue/test-utils';
 import ScreenLoading from '@/screen-loading.vue';
-import { showScreenLoading } from '@/show-screen-loading';
+import { showScreenLoading } from '@/helpers/show-screen-loading';
 
 // happy-dom の <dialog> はモーダル表示を持たないため、showModal / close を open 属性の切り替えとして振る舞わせる
 const installDialog = () => {

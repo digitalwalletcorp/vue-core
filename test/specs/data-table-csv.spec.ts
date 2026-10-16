@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { headersToCsvColumns, rowToCsvColumns } from '@/data-table-csv';
+import { headersToCsvColumns, rowToCsvColumns } from '@/helpers/data-table-csv';
 import { compareValues, getValueByPath, stringifyValue } from '@/internal/data-table-value';
 import type { DataTableHeader } from '@/types/data-table';
 
