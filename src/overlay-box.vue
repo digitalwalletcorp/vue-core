@@ -23,12 +23,12 @@ FloatingComponent とは開いた順に重なり、後から開いたものが�
         ref="refWindow"
         class="dwui-overlay-box-container"
         name="dwui-overlay-box"
-        aria-modal="true"
         tabindex="-1"
         :drag-mode="props.dragMode"
         :loading="props.loading"
         :close-label="props.closeLabel"
         clamp-bottom
+        @keydown="onKeydownWindow"
         @emit:close="onCloseWindow"
       >
         <template #title>
@@ -101,9 +101,20 @@ const onCloseWindow = (): void => {
   open.value = false;
 };
 
-const onKeydownDocument = (event: KeyboardEvent): void => {
-  // 中に置いた要素が dispatchEvent で発行した Escape では閉じない
-  if (event.key === 'Escape' && event.isTrusted && openedOverlayBoxes.at(-1) === boxKey) {
+/**
+ * ウィンドウにフォーカスがある間、Esc で閉じる。
+ * 中に置いた要素が dispatchEvent で発行した Escape、IME の変換を取り消す Esc、
+ * 中に置いた <dialog> に向けた Esc では閉じない
+ */
+const onKeydownWindow = (event: KeyboardEvent): void => {
+  if (event.key !== 'Escape' || !event.isTrusted || event.isComposing) {
+    return;
+  }
+  if (event.target instanceof Element && event.target.closest('dialog')) {
+    return;
+  }
+  // テンプレートで box の中に置いた box の Esc は外側にもバブルするため、最後に開いた box だけが閉じる
+  if (openedOverlayBoxes.at(-1) === boxKey) {
     open.value = false;
   }
 };
@@ -131,13 +142,11 @@ const activate = (): void => {
   previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   movable?.element?.focus();
   openedOverlayBoxes.push(boxKey);
-  document.addEventListener('keydown', onKeydownDocument, true);
 };
 
 const deactivate = (): void => {
   refWindow.value?.teardown();
   removeFromOpenedBoxes();
-  document.removeEventListener('keydown', onKeydownDocument, true);
   if (previousFocus?.isConnected) {
     previousFocus.focus();
   }
@@ -152,7 +161,6 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   removeFromOpenedBoxes();
-  document.removeEventListener('keydown', onKeydownDocument, true);
 });
 
 watch(open, (newValue) => {

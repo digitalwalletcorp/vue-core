@@ -24,7 +24,7 @@ When the box opens, the window is centered in the viewport and receives focus. W
 While the box is open, the page behind it does not scroll.
 
 > 💡 **Usage Notes**
-> * `Esc` closes only the box opened last, so a box opened from inside another box is closed first.
+> * `Esc` closes the box while it has focus. Only the box opened last closes, so a box opened from inside another box is closed first. While a `ModalDialog` is open above the box, `Esc` closes the dialog only.
 > * `OverlayBox` and [`FloatingComponent`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/floating-component.md) windows are stacked in the order they are opened, so the one opened last is in front.
 > * Keyboard focus is not trapped in the box, and elements with a higher `z-index` can appear above it. The box is not a modal `<dialog>`, so that windows and notifications opened from inside it, such as [`FloatingComponent`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/floating-component.md) and [`Snackbar`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/snackbar.md), stay visible and usable above the box.
 > * Attributes such as `class` and `style` are passed through to the root element, which is the backdrop that covers the page.

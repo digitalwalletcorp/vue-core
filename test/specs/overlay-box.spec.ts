@@ -7,11 +7,13 @@ import { showOverlayBox, useOverlayBox } from '@/helpers/show-overlay-box';
 import type { OverlayBoxContentProps } from '@/helpers/show-overlay-box';
 
 // happy-dom の dispatchEvent は isTrusted が false になるため、利用者の操作による Escape を模して上書きする
-const pressEscape = (trusted: boolean = true): void => {
-  const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
-  Object.defineProperty(event, 'isTrusted', { value: trusted });
-  document.body.dispatchEvent(event);
+const pressEscape = (target: Element, options: { trusted?: boolean; isComposing?: boolean } = {}): void => {
+  const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, isComposing: options.isComposing ?? false });
+  Object.defineProperty(event, 'isTrusted', { value: options.trusted ?? true });
+  target.dispatchEvent(event);
 };
+
+const windowOf = (wrapper: ReturnType<typeof mount>): Element => wrapper.find('.dwui-overlay-box-container').element;
 
 const rect = (top: number, left: number, width: number, height: number): DOMRect => ({
   top, left, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({})
@@ -58,7 +60,7 @@ describe('OverlayBox', () => {
       const wrapper = mountBox({ title: 'Edit item' });
       const dialog = wrapper.find('[role="dialog"]');
       expect(dialog.classes()).toContain('dwui-overlay-box-container');
-      expect(dialog.attributes('aria-modal')).toBe('true');
+      expect(dialog.attributes('aria-modal')).toBeUndefined();
       const title = wrapper.find('.dwui-overlay-box-title');
       expect(title.text()).toBe('Edit item');
       expect(dialog.attributes('aria-labelledby')).toBe(title.attributes('id'));
@@ -137,9 +139,24 @@ describe('OverlayBox', () => {
     it('closes with the Esc key pressed by the user, but not with a dispatched one', async () => {
       const wrapper = mountBox();
       await nextTick();
-      pressEscape(false);
+      pressEscape(windowOf(wrapper), { trusted: false });
       expect(wrapper.emitted('update:open')).toBeUndefined();
-      pressEscape();
+      pressEscape(windowOf(wrapper));
+      expect(wrapper.emitted('update:open')).toEqual([[false]]);
+    });
+
+    it('does not close with the Esc key pressed outside the box, during IME composition, or inside a dialog', async () => {
+      const wrapper = mount(OverlayBox, {
+        props: { open: true },
+        slots: { default: '<dialog open><input class="in-dialog"></dialog>' },
+        attachTo: document.body
+      });
+      await nextTick();
+      pressEscape(document.body);
+      pressEscape(windowOf(wrapper), { isComposing: true });
+      pressEscape(wrapper.find('.in-dialog').element);
+      expect(wrapper.emitted('update:open')).toBeUndefined();
+      pressEscape(windowOf(wrapper));
       expect(wrapper.emitted('update:open')).toEqual([[false]]);
     });
 
@@ -148,22 +165,15 @@ describe('OverlayBox', () => {
       await nextTick();
       const second = mountBox();
       await nextTick();
-      pressEscape();
+      pressEscape(windowOf(first));
+      expect(first.emitted('update:open')).toBeUndefined();
+      pressEscape(windowOf(second));
       expect(second.emitted('update:open')).toEqual([[false]]);
       expect(first.emitted('update:open')).toBeUndefined();
 
       await second.setProps({ open: false });
-      pressEscape();
+      pressEscape(windowOf(first));
       expect(first.emitted('update:open')).toEqual([[false]]);
-    });
-
-    it('stops listening to the Esc key after unmounting', async () => {
-      const removeEventListener = vi.spyOn(document, 'removeEventListener');
-      const wrapper = mountBox();
-      await nextTick();
-      wrapper.unmount();
-      expect(removeEventListener).toHaveBeenCalledWith('keydown', expect.any(Function), true);
-      vi.restoreAllMocks();
     });
   });
 
