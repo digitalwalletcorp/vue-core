@@ -49,6 +49,6 @@ The `<legend>` has the `dwui-accordion-legend` class.
 
 | CSS variable        | Default     | Description |
 | ------------------- | ----------- | ----------- |
-| `--dwui-width-focus-ring`         | `2px`       | Width of the focus ring. |
-| `--dwui-outline-color-focus-ring` | `Highlight` | Color of the focus ring. |
-| `--dwui-offset-focus-ring`        | `2px`       | Offset of the focus ring. |
+| `--dwui-outline-width-focus-ring`  | `2px`       | Width of the focus ring. |
+| `--dwui-outline-color-focus-ring`  | `Highlight` | Color of the focus ring. |
+| `--dwui-outline-offset-focus-ring` | `2px`       | Offset of the focus ring. |

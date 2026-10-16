@@ -117,6 +117,6 @@ watch(() => props.activated, async (activated) => {
 | `--dwui-distance-tab-slide`                   | `-128px`                                                                                                               | Where the contents slide in from when a tab is selected (`translateX`). |
 | `--dwui-duration-tab-slide`                   | `0.35s`                                                                                                                | Duration of the slide-in. |
 | `--dwui-easing-tab-slide`                     | `cubic-bezier(0.22, 1, 0.36, 1)`                                                                                       | Timing function of the slide-in. |
-| `--dwui-width-focus-ring`                     | `2px`                                                                                                                  | Width of the focus ring. |
+| `--dwui-outline-width-focus-ring`             | `2px`                                                                                                                  | Width of the focus ring. |
 | `--dwui-outline-color-focus-ring`             | `Highlight`                                                                                                            | Color of the focus ring. |
-| `--dwui-offset-focus-ring`                    | `2px`                                                                                                                  | Offset of the focus ring. |
+| `--dwui-outline-offset-focus-ring`            | `2px`                                                                                                                  | Offset of the focus ring. |

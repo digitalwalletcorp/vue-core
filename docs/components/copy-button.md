@@ -83,6 +83,6 @@ The root `<button>` has the `dwui-copy-button` class. It has no border and no ba
 | CSS variable        | Default     | Description |
 | ------------------- | ----------- | ----------- |
 | `--dwui-background-copy-button-hover` | `rgba(0, 0, 0, 0.08)` (light)<br>`rgba(255, 255, 255, 0.12)` (dark) | Background of the button when hovered. |
-| `--dwui-width-focus-ring`             | `2px`                                                               | Width of the focus ring. |
+| `--dwui-outline-width-focus-ring`     | `2px`                                                               | Width of the focus ring. |
 | `--dwui-outline-color-focus-ring`     | `Highlight`                                                         | Color of the focus ring. |
-| `--dwui-offset-focus-ring`            | `2px`                                                               | Offset of the focus ring. |
+| `--dwui-outline-offset-focus-ring`    | `2px`                                                               | Offset of the focus ring. |

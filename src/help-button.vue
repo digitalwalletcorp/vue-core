@@ -106,8 +106,8 @@ onMounted(() => {
 }
 
 :where(.dwui-help-button:focus-visible) {
-  outline: var(--dwui-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
-  outline-offset: var(--dwui-offset-focus-ring, 2px);
+  outline: var(--dwui-outline-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
+  outline-offset: var(--dwui-outline-offset-focus-ring, 2px);
 }
 
 :where(.dwui-help-button-popover) {

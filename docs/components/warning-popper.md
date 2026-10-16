@@ -72,9 +72,9 @@ The tooltip's text and background colors automatically adapt to the page's `colo
 | `--dwui-border-color-warning-popper`     | `#8f8f8f` (light)<br>`#6b6f76` (dark) | Border color of the tooltip and the arrow. |
 | `--dwui-radius-warning-popper`           | `4px`                                 | Corner radius of the tooltip. |
 | `--dwui-box-shadow-warning-popper`       | `0 2px 8px rgba(0, 0, 0, 0.25)`       | Shadow of the tooltip. |
-| `--dwui-width-focus-ring`                | `2px`                                 | Width of the focus ring. |
+| `--dwui-outline-width-focus-ring`        | `2px`                                 | Width of the focus ring. |
 | `--dwui-outline-color-focus-ring`        | `Highlight`                           | Color of the focus ring. |
-| `--dwui-offset-focus-ring`               | `2px`                                 | Offset of the focus ring. |
+| `--dwui-outline-offset-focus-ring`       | `2px`                                 | Offset of the focus ring. |
 
 ```css
 /* Example: a colored tooltip */

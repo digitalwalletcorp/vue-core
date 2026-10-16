@@ -111,9 +111,9 @@ The snackbar is dark in both light and dark modes.
 | `--dwui-color-text-snackbar-header`       | `#d3d3d3`                           | Text color of the title and the label. |
 | `--dwui-color-text-snackbar-timestamp`    | `#d3d3d3`                           | Text color of the time. |
 | `--dwui-color-text-snackbar-clear-button` | Inherited from the page             | Color of the button of `clearable`. |
-| `--dwui-width-focus-ring`                 | `2px`                               | Width of the focus ring. |
+| `--dwui-outline-width-focus-ring`         | `2px`                               | Width of the focus ring. |
 | `--dwui-outline-color-focus-ring`         | `Highlight`                         | Color of the focus ring. |
-| `--dwui-offset-focus-ring`                | `2px`                               | Offset of the focus ring. |
+| `--dwui-outline-offset-focus-ring`        | `2px`                               | Offset of the focus ring. |
 
 Set the variables on a class to change only some of the snackbars.
 

@@ -62,6 +62,6 @@ The height is measured again whenever the size of the contents changes (e.g., wh
 | CSS variable        | Default     | Description |
 | ------------------- | ----------- | ----------- |
 | `--dwui-color-accordion-section-fade` | `Canvas`    | The color the bottom of the collapsed contents fades into. Set it to the background color behind the component. |
-| `--dwui-width-focus-ring`             | `2px`       | Width of the focus ring. |
+| `--dwui-outline-width-focus-ring`     | `2px`       | Width of the focus ring. |
 | `--dwui-outline-color-focus-ring`     | `Highlight` | Color of the focus ring. |
-| `--dwui-offset-focus-ring`            | `2px`       | Offset of the focus ring. |
+| `--dwui-outline-offset-focus-ring`    | `2px`       | Offset of the focus ring. |

@@ -48,8 +48,8 @@ The root `<button>` has the `dwui-label-button` class.
 | `--dwui-background-label-button-active` | `#d6d6d6` (light)<br>`#2f3135` (dark) | Background of the button when active. |
 | `--dwui-border-color-label-button`      | `#8f8f8f` (light)<br>`#6b6f76` (dark) | Border color of the button. |
 | `--dwui-color-text-label-button`        | `#1a1a1a` (light)<br>`#e6e6e6` (dark) | Text color of the button. |
-| `--dwui-width-focus-ring`               | `2px`                                 | Width of the focus ring. |
+| `--dwui-outline-width-focus-ring`       | `2px`                                 | Width of the focus ring. |
 | `--dwui-outline-color-focus-ring`       | `Highlight`                           | Color of the focus ring. |
-| `--dwui-offset-focus-ring`              | `2px`                                 | Offset of the focus ring. |
+| `--dwui-outline-offset-focus-ring`      | `2px`                                 | Offset of the focus ring. |
 
 For presets, see [Label Presets](./label-icon.md#label-presets).

@@ -74,6 +74,6 @@ The root `<button>` has the `dwui-dark-mode-selector` class and `role="switch"`.
 | `--dwui-background-dark-mode-selector`         | `azure`                                                            | Background of the track in light mode. |
 | `--dwui-background-dark-mode-selector-checked` | `darkslategray`                                                    | Background of the track in dark mode. |
 | `--dwui-background-dark-mode-selector-handle`  | `linear-gradient(0.25turn, #888484 0%, #b4abab 50%, #888484 100%)` | Background of the handle. |
-| `--dwui-width-focus-ring`                      | `2px`                                                              | Width of the focus ring. |
+| `--dwui-outline-width-focus-ring`              | `2px`                                                              | Width of the focus ring. |
 | `--dwui-outline-color-focus-ring`              | `Highlight`                                                        | Color of the focus ring. |
-| `--dwui-offset-focus-ring`                     | `2px`                                                              | Offset of the focus ring. |
+| `--dwui-outline-offset-focus-ring`             | `2px`                                                              | Offset of the focus ring. |

@@ -219,6 +219,6 @@ Header cells are sticky, so they stay visible while the rows scroll inside the a
 | `--dwui-size-loading-spinner`                 | `40px`                                                              | Size of the default loading spinner. |
 | `--dwui-border-color-loading-spinner`         | `#ffffff`                                                           | Color of the moving part of the default spinner. |
 | `--dwui-border-color-loading-spinner-track`   | `rgba(255, 255, 255, 0.4)`                                          | Color of the track of the default spinner. |
-| `--dwui-width-focus-ring`                     | `2px`                                                               | Width of the focus ring. |
+| `--dwui-outline-width-focus-ring`             | `2px`                                                               | Width of the focus ring. |
 | `--dwui-outline-color-focus-ring`             | `Highlight`                                                         | Color of the focus ring. |
-| `--dwui-offset-focus-ring`                    | `2px`                                                               | Offset of the focus ring. |
+| `--dwui-outline-offset-focus-ring`            | `2px`                                                               | Offset of the focus ring. |

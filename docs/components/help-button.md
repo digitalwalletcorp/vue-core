@@ -84,6 +84,6 @@ The popover has the `dwui-help-button-popover` class. The popover's text and bac
 | `--dwui-border-color-help-button-popover`     | `#8f8f8f` (light)<br>`#6b6f76` (dark)                               | Border color of the popover and the arrow. |
 | `--dwui-radius-help-button-popover`           | `4px`                                                               | Corner radius of the popover. |
 | `--dwui-box-shadow-help-button-popover`       | `0 2px 8px rgba(0, 0, 0, 0.25)`                                     | Shadow of the popover. |
-| `--dwui-width-focus-ring`                     | `2px`                                                               | Width of the focus ring. |
+| `--dwui-outline-width-focus-ring`             | `2px`                                                               | Width of the focus ring. |
 | `--dwui-outline-color-focus-ring`             | `Highlight`                                                         | Color of the focus ring. |
-| `--dwui-offset-focus-ring`                    | `2px`                                                               | Offset of the focus ring. |
+| `--dwui-outline-offset-focus-ring`            | `2px`                                                               | Offset of the focus ring. |

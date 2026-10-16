@@ -199,8 +199,8 @@ const clearLabel = computed(() => props.items.filter((item) => item.clearable).a
 }
 
 :where(.dwui-snackbar:focus-visible) {
-  outline: var(--dwui-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
-  outline-offset: var(--dwui-offset-focus-ring, 2px);
+  outline: var(--dwui-outline-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
+  outline-offset: var(--dwui-outline-offset-focus-ring, 2px);
 }
 
 :where(.dwui-snackbar-header) {
@@ -244,8 +244,8 @@ const clearLabel = computed(() => props.items.filter((item) => item.clearable).a
 }
 
 :where(.dwui-snackbar-clear-button:focus-visible) {
-  outline: var(--dwui-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
-  outline-offset: var(--dwui-offset-focus-ring, 2px);
+  outline: var(--dwui-outline-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
+  outline-offset: var(--dwui-outline-offset-focus-ring, 2px);
 }
 
 :where(.dwui-snackbar-fade-enter-active, .dwui-snackbar-fade-leave-active) {

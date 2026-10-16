@@ -174,6 +174,6 @@ The colors automatically adapt to the page's `color-scheme`, supporting light an
 | `--dwui-size-overlay-box-spinner`                  | `48px`                                                               | Size of the spinner. |
 | `--dwui-border-color-overlay-box-spinner`          | `rgba(0, 0, 0, 0.15)` (light)<br>`rgba(255, 255, 255, 0.2)` (dark)   | Color of the spinner's track. |
 | `--dwui-border-color-overlay-box-spinner-accent`   | `rgba(47, 90, 74, 0.8)` (light)<br>`rgba(140, 200, 170, 0.8)` (dark) | Color of the spinner's moving part. |
-| `--dwui-width-focus-ring`                          | `2px`                                                                | Width of the focus ring. |
+| `--dwui-outline-width-focus-ring`                  | `2px`                                                                | Width of the focus ring. |
 | `--dwui-outline-color-focus-ring`                  | `Highlight`                                                          | Color of the focus ring. |
-| `--dwui-offset-focus-ring`                         | `2px`                                                                | Offset of the focus ring. |
+| `--dwui-outline-offset-focus-ring`                 | `2px`                                                                | Offset of the focus ring. |
