@@ -37,17 +37,7 @@
     "./global": {
       "types": "./lib/global.d.ts"
     },
-    "./style.css": "./lib/style.css",
-    "./*": {
-      "import": {
-        "types": "./lib/*.d.ts",
-        "default": "./lib/*.js"
-      },
-      "require": {
-        "types": "./lib/*.d.cts",
-        "default": "./lib/*.cjs"
-      }
-    }
+    "./style.css": "./lib/style.css"
   },
   "scripts": {
     "build": "vite build",

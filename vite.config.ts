@@ -8,17 +8,14 @@ import dts from 'vite-plugin-dts';
 const SRC = fileURLToPath(new URL('./src', import.meta.url));
 
 /**
- * コンポーネントを1つずつエントリにする。
- * 1ファイルにまとめると、1つimportしただけで全コンポーネントがバンドルされてしまう。
+ * package.json の exports で公開している入口。
+ * コンポーネントは index から named export し、利用側のバンドラのツリーシェイクで未使用分が落ちる
  */
 const entries: Record<string, string> = {
   index: 'src/index.ts',
   nuxt: 'src/nuxt.ts',
   register: 'src/register.ts'
 };
-for (const fileName of readdirSync(SRC).filter((name) => name.endsWith('.vue')).sort()) {
-  entries[fileName.replace(/\.vue$/, '')] = `src/${fileName}`;
-}
 
 /**
  * ESM/CJS両対応にする設定
