@@ -239,23 +239,33 @@ describe('DataTable', () => {
       expect(table.emitted('emit:dblclickRow')).toEqual([[rows[2], 2]]);
     });
 
-    it('moves the selection with the arrow keys while a row is selected', async () => {
+    it('moves the selection with the arrow keys while the table has focus', async () => {
       const { wrapper, table } = mountHost();
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+      const pane = wrapper.find('.dwui-data-table-content');
+      await pane.trigger('keydown', { key: 'ArrowDown' });
       expect(table.emitted('emit:selectRow')).toBeUndefined();
 
       await bodyRows(wrapper)[0].trigger('click');
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
-      await nextTick();
+      expect(document.activeElement).toBe(pane.element);
+      await pane.trigger('keydown', { key: 'ArrowDown' });
       expect(table.emitted('emit:selectRow')?.[1]).toEqual([rows[1], 1]);
       expect(bodyRows(wrapper)[1].classes()).toContain('dwui-selected');
 
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
-      await nextTick();
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
-      await nextTick();
+      await pane.trigger('keydown', { key: 'ArrowUp' });
+      await pane.trigger('keydown', { key: 'ArrowUp' });
       expect(table.emitted('emit:selectRow')?.[2]).toEqual([rows[0], 0]);
       expect(table.emitted('emit:selectRow')).toHaveLength(3);
+    });
+
+    it('leaves the arrow keys to an element inside the table and to the rest of the page', async () => {
+      const { wrapper, table } = mountHost();
+      await bodyRows(wrapper)[0].trigger('click');
+      const sort = wrapper.find('.dwui-data-table-sort');
+      await sort.trigger('keydown', { key: 'ArrowDown' });
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+      await nextTick();
+      expect(table.emitted('emit:selectRow')).toHaveLength(1);
+      expect(bodyRows(wrapper)[0].classes()).toContain('dwui-selected');
     });
 
     it('clears the selection when loading finishes', async () => {

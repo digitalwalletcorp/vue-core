@@ -35,6 +35,8 @@
       class="dwui-data-table-content"
       :class="[{ 'dwui-loading': props.loading }, props.contentClass]"
       :style="props.contentStyle"
+      tabindex="-1"
+      @keydown="onKeyDown"
     >
       <table
         :class="props.tableClass"
@@ -190,7 +192,6 @@ const dragIndex = ref<number>();
 const resizing = ref<{ index: number; x: number }>();
 
 let rowObserver: MutationObserver | undefined;
-let keyListening = false;
 
 const headerById = computed((): Map<string, DataTableHeader<T>> => {
   return new Map(props.headers.map(header => [header.id, header]));
@@ -390,6 +391,8 @@ const clickRow = (row: T, index: number): void => {
     select(undefined, -1);
   } else {
     select(row, index);
+    // カーソルキーでの移動は、この領域にフォーカスがある間だけ受け付ける
+    refContent.value?.focus({ preventScroll: true });
   }
 };
 
@@ -401,9 +404,13 @@ const dblclickRow = (row: T, index: number): void => {
 };
 
 /**
- * 行を選択している間、カーソルキー(↑↓)で選択を移動する
+ * 行を選択している間、カーソルキー(↑↓)で選択を移動する。
+ * 行内の入力欄などにフォーカスがあるときは、その要素のキー操作を妨げないよう何もしない
  */
 const onKeyDown = (event: KeyboardEvent): void => {
+  if (event.target !== event.currentTarget || selectedIndex.value < 0) {
+    return;
+  }
   if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') {
     return;
   }
@@ -510,13 +517,6 @@ const onResizeEnd = (): void => {
   }
 };
 
-const stopKeyListening = (): void => {
-  if (keyListening) {
-    keyListening = false;
-    document.removeEventListener('keydown', onKeyDown, true);
-  }
-};
-
 onMounted(() => {
   // 行の描画は利用側のタイミングで行われるため、tbody の行の増減を監視して反映する
   rowObserver = new MutationObserver(syncRows);
@@ -528,7 +528,6 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   rowObserver?.disconnect();
-  stopKeyListening();
 });
 
 watch(() => props.headers, (newValue, oldValue) => {
@@ -557,13 +556,7 @@ watch(() => props.loading, (newValue, oldValue) => {
 
 watch(selectedIndex, (newValue) => {
   if (0 <= newValue) {
-    if (!keyListening) {
-      keyListening = true;
-      document.addEventListener('keydown', onKeyDown, true);
-    }
     scrollToSelectedRow();
-  } else {
-    stopKeyListening();
   }
 }, { flush: 'post' });
 
@@ -585,6 +578,11 @@ defineExpose({
   /* 読み込み中の表示と行のスクロール位置の基準にする */
   position: relative;
   overflow: auto;
+}
+
+:where(.dwui-data-table-content:focus-visible) {
+  outline: var(--dwui-outline-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
+  outline-offset: calc(var(--dwui-outline-width-focus-ring, 2px) * -1);
 }
 
 :where(.dwui-data-table-content.dwui-loading) {

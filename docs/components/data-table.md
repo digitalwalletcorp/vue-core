@@ -65,7 +65,7 @@ const onChangeLimit = async (newLimit: number) => {
 > 💡 **Usage Notes**
 > `DataTable` is a controlled component. It does not mutate your data directly, handle emitted events (`@emit:sort-data`, `@emit:pagination`, etc.) to update your application state.
 
-> * **Row Selection:** Call `clickRow(row, index)` in your row's `@click` handler. Selection persists across re-fetches if row content is identical, and can be navigated using `↑` / `↓` keys. Selection and sorting are automatically reset when `loading` changes from `true` to `false`.
+> * **Row Selection:** Call `clickRow(row, index)` in your row's `@click` handler. Clicking a row focuses the table, and the `↑` / `↓` keys move the selection while the table has focus. Selection persists across re-fetches if row content is identical. Selection and sorting are automatically reset when `loading` changes from `true` to `false`.
 > * **Column Dragging:** Headers can be dragged to reorder columns. This requires row cell counts to match header counts (headers with `colspan` are not supported).
 > * **Localization:** Pass strings or reactive getter functions to `labels` and header `label` properties to handle runtime language switches.
 > * **Attributes:** Non-prop attributes (`class`, `style`, etc.) fall through to the root `<section>` element.
