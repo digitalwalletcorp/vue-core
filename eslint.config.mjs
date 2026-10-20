@@ -491,6 +491,7 @@ export default [
       // vue
       // 'vue/multiline-html-element-content-newline': 'off', // inline要素の改行を強制すると予期しないところに空白文字が入ってしまう
       'vue/multi-word-component-names': 'off',
+      'vue/html-button-has-type': 'error', // type を省略した <button> は form 内で submit になるため、必ず明示する
       'vue/no-v-for-template-key': 'off',
       'vue/max-attributes-per-line': 'off',
       'vue/no-reserved-props': 'off',

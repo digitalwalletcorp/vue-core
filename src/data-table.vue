@@ -154,6 +154,7 @@ const props = withDefaults(defineProps<DataTableProps<T>>(), {
   download: 'both',
   showTotal: true,
   showLimit: true,
+  showPageSelect: false,
   showNoData: true,
   reorderable: true,
   resizable: true,
@@ -235,6 +236,7 @@ const controlProps = computed(() => {
   return {
     showTotal: props.showTotal,
     showLimit: props.showLimit,
+    showPageSelect: props.showPageSelect,
     download: props.download,
     current: props.current,
     limit: limit.value,

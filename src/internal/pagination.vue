@@ -103,16 +103,23 @@
         </button>
       </li>
     </ul>
-    <label class="dwui-pagination-select">
+    <label
+      v-if="props.showPageSelect"
+      class="dwui-pagination-select"
+    >
       <span>{{ props.label }}</span>
       <select
         :value="current"
         :disabled="last <= 1"
         data-test-page-number
+        @pointerenter="onPointerEnterSelect"
+        @pointerleave="onPointerLeaveSelect"
+        @focus="onFocusSelect"
+        @blur="onBlurSelect"
         @change="onChangePage"
       >
         <option
-          v-for="page in last"
+          v-for="page in pageOptions"
           :key="page"
           :value="page"
         >
@@ -124,7 +131,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { SvgBlackArrow, SvgChevron, SvgChevronDouble } from '@digitalwalletcorp/vue-svg-icons';
 
 interface Props {
@@ -136,6 +143,8 @@ interface Props {
   limit: number;
   /** 並べるページ番号の最大数 */
   maxPagination: number;
+  /** ページ番号の選択を表示するか */
+  showPageSelect: boolean;
   /** ページ番号の選択の見出し */
   label: string;
 }
@@ -153,6 +162,20 @@ const last = computed((): number => {
 /** 現在ページを 1 〜 last に収めた値 */
 const current = computed((): number => {
   return Math.min(Math.max(props.current, 1), last.value);
+});
+
+/** ページ番号の選択に全ページを並べているか。ページ数が多いと option の生成が重いため、操作するときだけ並べる */
+const expanded = ref(false);
+
+/** ページ番号の選択に並べるページ。閉じている間は現在ページだけにして表示値を保つ */
+const pageOptions = computed((): number[] => {
+  if (last.value < 1) {
+    return [];
+  }
+  if (!expanded.value) {
+    return [current.value];
+  }
+  return Array.from({ length: last.value }, (_, i) => i + 1);
 });
 
 /** 現在ページを中心に並べるページ番号。端に寄ったときは反対側へ伸ばす */
@@ -192,6 +215,26 @@ const onClickBlock = (direction: -1 | 1): void => {
 
 const onChangePage = (event: Event): void => {
   onClickPage(Number((event.target as HTMLSelectElement).value));
+};
+
+// クリックで開く前に option が揃っているように、ポインタが乗った時点で並べる
+const onPointerEnterSelect = (): void => {
+  expanded.value = true;
+};
+
+// 開いたリストは select の外にあるため、フォーカスがある間(開いている可能性がある間)は畳まない
+const onPointerLeaveSelect = (event: PointerEvent): void => {
+  if (document.activeElement !== event.currentTarget) {
+    expanded.value = false;
+  }
+};
+
+const onFocusSelect = (): void => {
+  expanded.value = true;
+};
+
+const onBlurSelect = (): void => {
+  expanded.value = false;
 };
 </script>
 

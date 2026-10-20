@@ -90,6 +90,14 @@ describe('ScreenLoading', () => {
       expect(dialog.close).toHaveBeenCalledTimes(1);
     });
 
+    it('adds the classes and styles of the options to the dialog', () => {
+      const handle = showScreenLoading({ class: 'app-loading', style: 'z-index: 9' });
+      const rendered = document.body.querySelector('dialog.dwui-screen-loading')!;
+      expect(rendered.classList.contains('app-loading')).toBe(true);
+      expect(rendered.getAttribute('style')).toContain('z-index: 9');
+      handle.close();
+    });
+
     it('keeps the loading when the Esc key requests to close', () => {
       showScreenLoading();
       const rendered = document.body.querySelector('dialog.dwui-screen-loading')!;

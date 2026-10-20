@@ -335,6 +335,25 @@ describe('FloatingComponent', () => {
       await waitForLeave();
       expect(document.body.children).toHaveLength(0);
     });
+
+    it('calls onClose once the window has been removed, however it was closed', async () => {
+      const onClose = vi.fn();
+      const handle = showFloatingComponent(Content, {}, { onClose });
+      handle.close();
+      expect(onClose).not.toHaveBeenCalled();
+      await waitForLeave();
+      expect(onClose).toHaveBeenCalledTimes(1);
+
+      showFloatingMessage('message', { onClose });
+      (document.body.querySelector('.dwui-floating-component-close-button') as HTMLButtonElement).click();
+      await waitForLeave();
+      expect(onClose).toHaveBeenCalledTimes(2);
+
+      showFloatingComponent(Content, {}, { onClose });
+      closeAllFloatingComponents();
+      await waitForLeave();
+      expect(onClose).toHaveBeenCalledTimes(3);
+    });
   });
 
   describe('useFloatingComponent', () => {

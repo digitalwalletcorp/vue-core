@@ -1,22 +1,13 @@
 import { defineComponent, getCurrentInstance, h, onBeforeUnmount, ref, render } from 'vue';
 import type { AppContext, ClassValue, Component, StyleValue } from 'vue';
 import OverlayBox from '@/overlay-box.vue';
+import type { MovableWindowContentProps, MovableWindowHandle } from '@/types/movable-window';
 
 /** showOverlayBox が中身のコンポーネントに props として渡す関数 */
-export interface OverlayBoxContentProps {
-  /** ボックスを閉じる */
-  close: () => void;
-  /** ボックスのローディング表示を切り替える */
-  setLoading: (loading: boolean) => void;
-}
+export type OverlayBoxContentProps = MovableWindowContentProps;
 
 /** showOverlayBox が返す、表示中のボックスを操作するためのハンドル */
-export interface OverlayBoxHandle {
-  /** ボックスを閉じ、閉じ終わったら取り外す */
-  close: () => void;
-  /** ボックスのローディング表示を切り替える */
-  setLoading: (loading: boolean) => void;
-}
+export type OverlayBoxHandle = MovableWindowHandle;
 
 export interface ShowOverlayBoxOptions {
   /** 見出し */
@@ -36,7 +27,11 @@ export interface ShowOverlayBoxOptions {
    * 中身でアプリに登録したプラグイン・コンポーネント・provide を使う場合に渡す
    */
   appContext?: AppContext;
+  /** ボックスが閉じ終わって取り外されたときに呼ぶ関数。ハンドル・利用者の操作・closeAllOverlayBoxes のどれで閉じても呼ぶ */
+  onClose?: () => void;
 }
+
+const openedHandles = new Set<OverlayBoxHandle>();
 
 /**
  * OverlayBox を body の末尾に描画し、中身にコンポーネントを表示する
@@ -53,21 +48,19 @@ const mountOverlayBox = (
   options?: ShowOverlayBoxOptions,
   onClosed?: () => void
 ): OverlayBoxHandle => {
-  const { appContext, ...boxProps } = options ?? {};
+  const { appContext, onClose, ...boxProps } = options ?? {};
   const container = document.createElement('div');
   document.body.appendChild(container);
   const open = ref(true);
   const loading = ref(false);
 
-  const close = (): void => {
-    open.value = false;
-  };
-  const setLoading = (value: boolean): void => {
-    loading.value = value;
-  };
-  const contentProps: OverlayBoxContentProps = {
-    close,
-    setLoading
+  const handle: OverlayBoxHandle = {
+    close: () => {
+      open.value = false;
+    },
+    setLoading: (value: boolean) => {
+      loading.value = value;
+    }
   };
 
   const Host = defineComponent(() => {
@@ -79,14 +72,17 @@ const mountOverlayBox = (
         open.value = value;
       },
       'onEmit:close': () => {
+        openedHandles.delete(handle);
         render(null, container);
         container.remove();
         onClosed?.();
+        onClose?.();
       }
     }, {
       default: () => h(component, {
         ...props,
-        ...contentProps
+        close: handle.close,
+        setLoading: handle.setLoading
       })
     });
   });
@@ -96,10 +92,8 @@ const mountOverlayBox = (
     vnode.appContext = appContext;
   }
   render(vnode, container);
-  return {
-    close,
-    setLoading
-  };
+  openedHandles.add(handle);
+  return handle;
 };
 
 /**
@@ -114,6 +108,15 @@ const mountOverlayBox = (
  */
 export function showOverlayBox(component: Component, props?: Record<string, unknown>, options?: ShowOverlayBoxOptions): OverlayBoxHandle {
   return mountOverlayBox(component, props, options);
+}
+
+/**
+ * 開いている OverlayBox をすべて閉じる
+ */
+export function closeAllOverlayBoxes(): void {
+  for (const handle of [...openedHandles]) {
+    handle.close();
+  }
 }
 
 /**

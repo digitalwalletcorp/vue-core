@@ -1,5 +1,5 @@
 import { h, render } from 'vue';
-import type { ClassValue, Component, StyleValue } from 'vue';
+import type { AppContext, ClassValue, Component, StyleValue } from 'vue';
 import ModalDialog from '@/modal-dialog.vue';
 import type { ModalDialogButton, ModalDialogImage, ModalDialogResult, ModalDialogType } from '@/types/modal-dialog';
 
@@ -28,6 +28,11 @@ export interface ShowModalDialogOptions {
   class?: ClassValue;
   /** ダイアログに付けるスタイル */
   style?: StyleValue;
+  /**
+   * icon のコンポーネントに引き継ぐアプリのコンテキスト。
+   * icon でアプリに登録したプラグイン・コンポーネント・provide を使う場合に渡す
+   */
+  appContext?: AppContext;
 }
 
 /**
@@ -38,11 +43,11 @@ export interface ShowModalDialogOptions {
  * @returns {Promise<ModalDialogResult>} 閉じたボタン
  */
 export function showModalDialog(message: string | string[], options?: ShowModalDialogOptions): Promise<ModalDialogResult> {
-  const { icon, ...dialogProps } = options ?? {};
+  const { icon, appContext, ...dialogProps } = options ?? {};
   return new Promise((resolve) => {
     const container = document.createElement('div');
     document.body.appendChild(container);
-    render(h(ModalDialog, {
+    const vnode = h(ModalDialog, {
       ...dialogProps,
       message,
       open: true,
@@ -51,7 +56,11 @@ export function showModalDialog(message: string | string[], options?: ShowModalD
         container.remove();
         resolve(result);
       }
-    }, icon ? { icon: () => h(icon) } : undefined), container);
+    }, icon ? { icon: () => h(icon) } : undefined);
+    if (appContext) {
+      vnode.appContext = appContext;
+    }
+    render(vnode, container);
   });
 }
 

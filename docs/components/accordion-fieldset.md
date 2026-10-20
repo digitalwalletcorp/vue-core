@@ -1,8 +1,8 @@
 #### AccordionFieldset
 
 A `<fieldset>` whose contents can be collapsed and expanded with a toggle button in the legend.
-When the contents are lower than the collapsed height, the toggle does not shrink them.
-The height is measured again whenever the size of the contents changes (e.g., when a hidden tab containing it is shown, or rows are added), so you do not need to tell the component when to re-measure.
+The component automatically adapts to content size changes, for example, when it is revealed inside a hidden tab.
+Content shorter than the collapsed height will not be shrunk.
 
 ```vue
 <template>
@@ -30,7 +30,7 @@ The height is measured again whenever the size of the contents changes (e.g., wh
 | Prop            | Type      | Default | Description |
 | --------------- | --------- | ------- | ----------- |
 | `legend`        | `string`  |         | The legend text. It is rendered as plain text. Use the `#legend` slot for markup. |
-| `disabled`      | `boolean` |         | Disables the `<fieldset>`. |
+| `disabled`      | `boolean` |         | Disables the form controls in the contents. The toggle in the legend stays usable, so the contents can still be expanded and read. |
 | `initialExpand` | `boolean` | `false` | Shows the contents expanded at first. |
 
 > 💡 Non-prop attributes (`class`, `style`, `aria-*`, etc.) are applied directly to the root `<fieldset>` element.

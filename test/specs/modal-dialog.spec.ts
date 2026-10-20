@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { defineComponent, h, nextTick } from 'vue';
+import { createApp, defineComponent, h, inject, nextTick } from 'vue';
 import { mount, enableAutoUnmount } from '@vue/test-utils';
 import ModalDialog from '@/modal-dialog.vue';
 import { showConfirmationDialog, showErrorDialog, showInformationDialog, showModalDialog, showWarningDialog } from '@/helpers/show-modal-dialog';
@@ -272,6 +272,21 @@ describe('ModalDialog', () => {
       pressEscape();
       await expect(result).resolves.toBe('cancel');
       expect(document.body.children).toHaveLength(0);
+    });
+
+    it('gives the icon what the app provides when appContext is passed', async () => {
+      const Icon = defineComponent({
+        setup() {
+          const injected = inject<string>('app-value', 'none');
+          return () => h('span', { class: 'injected' }, injected);
+        }
+      });
+      const app = createApp({});
+      app.provide('app-value', 'from app');
+      const result = showModalDialog('Saved', { icon: Icon, appContext: app._context });
+      expect(findDialog().querySelector('.injected')!.textContent).toBe('from app');
+      findButton('ok').click();
+      await result;
     });
 
     it('passes the options to the dialog', async () => {

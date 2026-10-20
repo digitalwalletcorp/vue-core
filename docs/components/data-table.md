@@ -88,6 +88,7 @@ const onChangeLimit = async (newLimit: number) => {
 | `download`      | `'both' \| 'page' \| 'all' \| 'none'`   | `'both'`             | Which download buttons to show. |
 | `showTotal`     | `boolean`                               | `true`               | Shows the total count. |
 | `showLimit`     | `boolean`                               | `true`               | Shows the rows-per-page input. |
+| `showPageSelect` | `boolean`                              | `false`              | Shows a dropdown in the pagination that lists every page with its row range. |
 | `showNoData`    | `boolean`                               | `true`               | Shows a row with `labels.noData` when `dataList` is empty. |
 | `reorderable`   | `boolean`                               | `true`               | Lets the user reorder the columns by dragging the headers. |
 | `resizable`     | `boolean`                               | `true`               | Lets the user resize the columns by dragging the border between headers. |
@@ -135,7 +136,7 @@ const onChangeLimit = async (newLimit: number) => {
 | `totalUnit`    | `''`                   | Label after total count. |
 | `limit`        | `'Rows per page'`      | Rows-per-page input label. |
 | `noData`       | `'No data found'`      | Empty state message. |
-| `pageNumber`   | `'Page'`               | Pagination dropdown label. |
+| `pageNumber`   | `'Page'`               | Label of the page dropdown shown with `showPageSelect`. |
 | `downloadPage` | `'Download this page'` | Page download button tooltip title. |
 | `downloadAll`  | `'Download all'`       | All records download button tooltip title. |
 

@@ -1,14 +1,17 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { nextTick } from 'vue';
 import { mount, enableAutoUnmount } from '@vue/test-utils';
 import Pagination from '@/internal/pagination.vue';
 
 const mountPagination = (props: Partial<InstanceType<typeof Pagination>['$props']> = {}) => {
   return mount(Pagination, {
+    attachTo: document.body,
     props: {
       current: 1,
       totalCount: 200,
       limit: 10,
       maxPagination: 7,
+      showPageSelect: true,
       label: 'Page',
       ...props
     }
@@ -75,13 +78,33 @@ describe('Pagination', () => {
     expect(wrapper.emitted('emit:pagination')).toEqual([[13]]);
   });
 
-  it('lists every page with its row range in the select and emits the chosen page', async () => {
+  it('shows the select only with showPageSelect', () => {
+    expect(mountPagination({ showPageSelect: false }).find('select').exists()).toBe(false);
+    expect(mountPagination().find('select').exists()).toBe(true);
+  });
+
+  it('lists every page with its row range in the select while it is hovered or focused, and emits the chosen page', async () => {
     const wrapper = mountPagination({ current: 1, totalCount: 25 });
     expect(wrapper.find('label span').text()).toBe('Page');
-    expect(wrapper.findAll('option').map(option => option.text())).toEqual(['1 (1 - 10)', '2 (11 - 20)', '3 (21 - 25)']);
     const select = wrapper.find('select');
+    const options = () => wrapper.findAll('option').map(option => option.text());
+    expect(options()).toEqual(['1 (1 - 10)']);
+
+    await select.trigger('pointerenter');
+    expect(options()).toEqual(['1 (1 - 10)', '2 (11 - 20)', '3 (21 - 25)']);
+    await select.trigger('pointerleave');
+    expect(options()).toEqual(['1 (1 - 10)']);
+
+    (select.element as HTMLSelectElement).focus();
+    await nextTick();
+    expect(options()).toHaveLength(3);
+    await select.trigger('pointerleave');
+    expect(options()).toHaveLength(3);
     (select.element as HTMLSelectElement).value = '3';
     await select.trigger('change');
     expect(wrapper.emitted('emit:pagination')).toEqual([[3]]);
+
+    await select.trigger('blur');
+    expect(options()).toEqual(['1 (1 - 10)']);
   });
 });

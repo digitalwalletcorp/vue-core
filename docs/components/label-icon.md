@@ -37,7 +37,7 @@ Since the root element is a `<span>`, it can be safely used inside inline contex
 | Slot      | Description |
 | --------- | ----------- |
 | `icon`    | Replaces the preset icon. |
-| `default` | Replaces the preset label. The content is wrapped in a single element, so mixed content such as `foo <b>bar</b>` stays together. |
+| `default` | Replaces the preset label. The content is wrapped in a single element to ensure consistent layout and styling. |
 
 ##### 🎨 Label Presets
 

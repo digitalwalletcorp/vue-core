@@ -1,5 +1,6 @@
 <!--
 アイコンにマウスを載せている、またはフォーカスしている間だけ中身を表示する(HelpPopper / WarningPopper の共通部分)
+パネルにポインタを移している間も開いたままにし、中のリンクや文字の選択を操作できるようにする。
 タッチ端末ではタップで開閉し、外をタップすると閉じる。
 -->
 <template>
@@ -28,6 +29,8 @@
     :anchor="refTrigger"
     :placement="props.placement"
     :arrow="props.arrow"
+    @pointerenter="onPointerEnterPanel"
+    @pointerleave="onPointerLeave"
     @emit:open="onOpen"
     @emit:close="onClose"
   >
@@ -68,12 +71,33 @@ const open = ref(false);
 // スクリーンリーダーがフォーカス時にパネルの文章を読み上げられるように、トリガーとパネルを aria-describedby で結ぶ
 const panelId = useId();
 
+// アイコンとパネルの隙間をポインタが横切る間に閉じないよう、閉じるのを少し待つ
+const HIDE_DELAY = 150;
+let hideTimer: ReturnType<typeof setTimeout> | undefined;
+
+const cancelHide = (): void => {
+  if (hideTimer !== undefined) {
+    clearTimeout(hideTimer);
+    hideTimer = undefined;
+  }
+};
+
 const show = (): void => {
+  cancelHide();
   refPopover.value?.show();
 };
 
 const hide = (): void => {
+  cancelHide();
   refPopover.value?.hide();
+};
+
+const scheduleHide = (): void => {
+  cancelHide();
+  hideTimer = setTimeout(() => {
+    hideTimer = undefined;
+    refPopover.value?.hide();
+  }, HIDE_DELAY);
 };
 
 // タッチ端末ではトリガーとパネルの外をタップしたら閉じる
@@ -93,7 +117,13 @@ const onPointerEnter = (event: PointerEvent): void => {
 
 const onPointerLeave = (event: PointerEvent): void => {
   if (event.pointerType !== 'touch') {
-    hide();
+    scheduleHide();
+  }
+};
+
+const onPointerEnterPanel = (event: PointerEvent): void => {
+  if (event.pointerType !== 'touch') {
+    cancelHide();
   }
 };
 
@@ -132,6 +162,7 @@ const onClose = (): void => {
 };
 
 onBeforeUnmount(() => {
+  cancelHide();
   document.removeEventListener('pointerdown', onPointerDownOutside, true);
 });
 </script>

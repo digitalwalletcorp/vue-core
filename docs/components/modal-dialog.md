@@ -84,6 +84,7 @@ When the message is an array, each item is shown as a paragraph.
 | `cancelLabel` | `string`                                 | `'Cancel'` | The text of the Cancel button. |
 | `class`       | `ClassValue`                             |            | Classes added to the dialog. |
 | `style`       | `StyleValue`                             |            | Styles added to the dialog. |
+| `appContext`  | `AppContext`                             |            | The context of your app. Pass this when the `icon` component uses app-level plugins or `provide`d values (e.g., i18n, a store). |
 
 ##### 🧩 Component
 

@@ -1,6 +1,7 @@
 #### WarningPopper
 
 A warning icon that shows its contents in a tooltip while hovered or focused.
+The tooltip stays open while the pointer is over it, so its text can be selected and its links can be clicked.
 On touch devices, tapping the icon shows the tooltip and tapping again, or tapping outside, hides it.
 
 ```vue
@@ -9,10 +10,6 @@ On touch devices, tapping the icon shows the tooltip and tapping again, or tappi
   <WarningPopper>A wide date range may take a long time to search.</WarningPopper>
 </template>
 ```
-
-The tooltip is shown in the browser's top layer, so it is not clipped by a parent with `overflow: hidden` and is not covered by other elements.
-It is placed next to the icon in the direction given by `placement`, with an arrow pointing at the icon. When there is no room in that direction, it is shown on the opposite side, and it is moved inside the viewport if it would overflow.
-It stays next to the icon when the page is scrolled or the window is resized, and hides when `Esc` is pressed.
 
 > 💡 **Usage Notes**
 > * The icon can be focused with the keyboard (`Tab`), and the tooltip is linked to it with `aria-describedby` so that screen readers read its contents.

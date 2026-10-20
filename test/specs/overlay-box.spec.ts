@@ -3,7 +3,7 @@ import { createApp, defineComponent, h, inject, nextTick, ref } from 'vue';
 import { mount, enableAutoUnmount, flushPromises } from '@vue/test-utils';
 import OverlayBox from '@/overlay-box.vue';
 import { showFloatingComponent } from '@/helpers/show-floating-component';
-import { showOverlayBox, useOverlayBox } from '@/helpers/show-overlay-box';
+import { closeAllOverlayBoxes, showOverlayBox, useOverlayBox } from '@/helpers/show-overlay-box';
 import type { OverlayBoxContentProps } from '@/helpers/show-overlay-box';
 
 // happy-dom の dispatchEvent は isTrusted が false になるため、利用者の操作による Escape を模して上書きする
@@ -431,6 +431,34 @@ describe('OverlayBox', () => {
     it('closes the box with the close button', async () => {
       showOverlayBox(Content, { message: 'hello' });
       (document.body.querySelector('.dwui-overlay-box-close-button') as HTMLButtonElement).click();
+      await waitForLeave();
+      expect(document.body.children).toHaveLength(0);
+    });
+
+    it('calls onClose once the box has been removed, however it was closed', async () => {
+      const onClose = vi.fn();
+      const handle = showOverlayBox(Content, { message: 'hello' }, { onClose });
+      handle.close();
+      expect(onClose).not.toHaveBeenCalled();
+      await waitForLeave();
+      expect(onClose).toHaveBeenCalledTimes(1);
+
+      showOverlayBox(Content, { message: 'hello' }, { onClose });
+      (document.body.querySelector('.dwui-overlay-box-close-button') as HTMLButtonElement).click();
+      await waitForLeave();
+      expect(onClose).toHaveBeenCalledTimes(2);
+
+      showOverlayBox(Content, { message: 'hello' }, { onClose });
+      closeAllOverlayBoxes();
+      await waitForLeave();
+      expect(onClose).toHaveBeenCalledTimes(3);
+    });
+
+    it('closes every open box with closeAllOverlayBoxes', async () => {
+      showOverlayBox(Content, { message: 'one' });
+      showOverlayBox(Content, { message: 'two' });
+      expect(document.body.querySelectorAll('.dwui-overlay-box')).toHaveLength(2);
+      closeAllOverlayBoxes();
       await waitForLeave();
       expect(document.body.children).toHaveLength(0);
     });

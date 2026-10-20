@@ -113,6 +113,7 @@ Both functions take the same options.
 | `headerClass`     | `ClassValue`                          |           | Classes added to the header. |
 | `headerStyle`     | `StyleValue`                          |           | Styles added to the header. |
 | `appContext`      | `AppContext`                          |           | The context of your app. Pass this when the component inside the window uses app-level plugins or `provide`d values (e.g., i18n, a store). `useFloatingComponent()` passes it for you. |
+| `onClose`         | `() => void`                          |           | Called once the window has been removed from the page, whether it was closed from the handle, by the user, or by `closeAllFloatingComponents()`. |
 
 ##### 🧩 useFloatingComponent()
 

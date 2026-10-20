@@ -3,11 +3,22 @@
 Renders a button containing an icon and a text label.
 
 ```vue
+<script setup lang="ts">
+import { LabelButton } from '@digitalwalletcorp/vue-core';
+import type { LabelPreset } from '@digitalwalletcorp/vue-core';
+import { SvgMagnifyingGlass } from '@digitalwalletcorp/vue-svg-icons';
+
+const searchPreset: LabelPreset = { icon: SvgMagnifyingGlass, label: 'Search' };
+
+const onClickSearch = () => {
+  // ...
+};
+</script>
+
 <template>
   <LabelButton
     class="btn"
-    type="button"
-    :preset="labelPresets.search"
+    :preset="searchPreset"
     @click="onClickSearch"
   />
 </template>
@@ -15,7 +26,7 @@ Renders a button containing an icon and a text label.
 
 > 💡 **Usage Notes**
 > * Attributes such as `class`, `style`, `@click`, and `disabled` are passed directly through to the `<button>` element.
-> * To prevent unexpected form submissions inside a `<form>`, specify `type="button"` explicitly as you would with a standard `<button>`.
+> * The button has `type="button"`, so it never submits a form. Pass `type="submit"` to use it as the submit button of a form.
 
 ##### 🔧 Props
 
@@ -35,7 +46,7 @@ Renders a button containing an icon and a text label.
 | Slot      | Description |
 | --------- | ----------- |
 | `icon`    | Replaces the preset icon. |
-| `default` | Replaces the preset label. The content is wrapped in a single element, so mixed content such as `foo <b>bar</b>` stays together. |
+| `default` | Replaces the preset label. The content is wrapped in a single element to ensure consistent layout and styling. |
 
 ##### 🎨 Styling
 

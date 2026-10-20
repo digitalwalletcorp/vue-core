@@ -27,7 +27,7 @@ describe('LabelButton', () => {
     expect(wrapper.classes()).toEqual(['dwui-label-button']);
   });
 
-  it('passes attributes through to the button without a default type', async () => {
+  it('passes attributes through to the button, which is type="button" unless given another type', async () => {
     let clicked = 0;
     const wrapper = mount(LabelButton, {
       props: { preset },
@@ -43,7 +43,7 @@ describe('LabelButton', () => {
     expect(wrapper.classes()).toEqual(['dwui-label-button', 'btn']);
     expect(wrapper.attributes('style')).toBe('margin: 1px;');
     expect(wrapper.attributes('disabled')).toBeDefined();
-    expect(wrapper.attributes('type')).toBeUndefined();
+    expect(wrapper.attributes('type')).toBe('button');
     expect(mount(LabelButton, { attrs: { type: 'submit' } }).attributes('type')).toBe('submit');
 
     wrapper.element.removeAttribute('disabled');

@@ -10,6 +10,7 @@ DataTable の上下に置くコントロール
       :total-count="props.totalCount"
       :limit="props.limit"
       :max-pagination="props.maxPagination"
+      :show-page-select="props.showPageSelect"
       :label="props.labels.pageNumber"
       @emit:pagination="emit('emit:pagination', $event)"
     />
@@ -73,6 +74,8 @@ interface Props {
   showTotal: boolean;
   /** 1ページあたりの表示件数の入力を表示するか */
   showLimit: boolean;
+  /** ページ番号の選択を表示するか */
+  showPageSelect: boolean;
   /** 表示するダウンロードボタン */
   download: DataTableDownload;
   /** 現在ページ */

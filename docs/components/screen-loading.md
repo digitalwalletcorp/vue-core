@@ -1,7 +1,6 @@
 #### ScreenLoading
 
 Covers the whole screen with a dimmed backdrop and a spinner while `loading` is `true`, preventing user interaction.
-Built on the native HTML `<dialog>` element, it renders directly in the browser's **Top Layer**—ensuring it always sits above all other elements without needing custom `z-index` rules or worrying about parent `overflow` clipping.
 Pressing the Esc key will not close the `ScreenLoading`.
 
 ```vue
@@ -46,6 +45,11 @@ try {
   loading.close();
 }
 ```
+
+| Option  | Type         | Default | Description |
+| ------- | ------------ | ------- | ----------- |
+| `class` | `ClassValue` |         | Classes added to the root element of the loading. |
+| `style` | `StyleValue` |         | Styles added to the root element of the loading. |
 
 | Member    | Description |
 | --------- | ----------- |

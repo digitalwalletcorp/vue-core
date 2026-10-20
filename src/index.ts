@@ -24,13 +24,14 @@ export type { FloatingComponentContentProps, FloatingComponentHandle, ShowFloati
 export { showConfirmationDialog, showErrorDialog, showInformationDialog, showModalDialog, showWarningDialog } from '@/helpers/show-modal-dialog';
 export type { ShowModalDialogOptions } from '@/helpers/show-modal-dialog';
 export type { ModalDialogButton, ModalDialogImage, ModalDialogResult, ModalDialogType } from '@/types/modal-dialog';
-export { showOverlayBox, useOverlayBox } from '@/helpers/show-overlay-box';
+export { closeAllOverlayBoxes, showOverlayBox, useOverlayBox } from '@/helpers/show-overlay-box';
 export type { OverlayBoxContentProps, OverlayBoxHandle, ShowOverlayBoxOptions } from '@/helpers/show-overlay-box';
 export { showScreenLoading } from '@/helpers/show-screen-loading';
-export type { ScreenLoadingHandle } from '@/helpers/show-screen-loading';
+export type { ScreenLoadingHandle, ShowScreenLoadingOptions } from '@/helpers/show-screen-loading';
 export { closeAllSnackbars, showSnackbar } from '@/helpers/show-snackbar';
 export type { ShowSnackbarOptions, SnackbarCloseReason, SnackbarHandle } from '@/helpers/show-snackbar';
 export type { SnackbarPlacement } from '@/internal/snackbar-item';
 export type { LabelPreset } from '@/types/label-preset';
+export type { MovableWindowContentProps, MovableWindowHandle } from '@/types/movable-window';
 export type { TabContentStatus } from '@/internal/tab-group-context';
 export type { Placement } from '@/internal/anchored-position';

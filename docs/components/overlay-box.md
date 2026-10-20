@@ -115,6 +115,7 @@ const onClickSave = async () => {
 | `class`           | `ClassValue`         |         | Classes added to the root element of the box. |
 | `style`           | `StyleValue`         |         | Styles added to the root element of the box. |
 | `appContext`      | `AppContext`         |         | The context of your app. Pass this when the component inside the box uses app-level plugins or `provide`d values (e.g., i18n, a store). `useOverlayBox()` passes it for you. |
+| `onClose`         | `() => void`         |         | Called once the box has been removed from the page, whether it was closed from the handle, by the user, or by `closeAllOverlayBoxes()`. |
 
 | Member                         | Description |
 | ------------------------------ | ----------- |
@@ -147,6 +148,18 @@ const onClickEdit = () => {
   });
 };
 </script>
+```
+
+##### 🛠️ closeAllOverlayBoxes()
+
+Closes every open box, for example before moving to another page.
+
+```ts
+import { closeAllOverlayBoxes } from '@digitalwalletcorp/vue-core';
+
+router.beforeEach(() => {
+  closeAllOverlayBoxes();
+});
 ```
 
 ##### 🎨 Styling

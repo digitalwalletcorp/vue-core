@@ -62,12 +62,32 @@ describe('HelpPopper', () => {
     expect(panel.classes()).not.toContain('ml4');
   });
 
-  it('shows while hovered with a mouse and hides when the pointer leaves', async () => {
+  it('shows while hovered with a mouse and hides shortly after the pointer leaves', async () => {
+    vi.useFakeTimers();
     const { trigger } = await mountPopper();
     trigger.element.dispatchEvent(pointer('pointerenter', 'mouse'));
     expect(showPopover).toHaveBeenCalledTimes(1);
     trigger.element.dispatchEvent(pointer('pointerleave', 'mouse'));
+    expect(hidePopover).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(150);
     expect(hidePopover).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
+
+  it('stays open while the pointer is over the panel', async () => {
+    vi.useFakeTimers();
+    const { trigger, panel } = await mountPopper();
+    trigger.element.dispatchEvent(pointer('pointerenter', 'mouse'));
+    trigger.element.dispatchEvent(pointer('pointerleave', 'mouse'));
+    vi.advanceTimersByTime(100);
+    panel.element.dispatchEvent(pointer('pointerenter', 'mouse'));
+    vi.advanceTimersByTime(1000);
+    expect(hidePopover).not.toHaveBeenCalled();
+
+    panel.element.dispatchEvent(pointer('pointerleave', 'mouse'));
+    vi.advanceTimersByTime(150);
+    expect(hidePopover).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
   });
 
   it('shows while focused and hides on blur or Esc', async () => {

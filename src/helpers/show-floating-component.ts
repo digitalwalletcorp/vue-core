@@ -1,22 +1,13 @@
 import { defineComponent, getCurrentInstance, h, onBeforeUnmount, ref, render } from 'vue';
 import type { AppContext, ClassValue, Component, StyleValue, VNode } from 'vue';
 import FloatingComponent from '@/internal/floating-component.vue';
+import type { MovableWindowContentProps, MovableWindowHandle } from '@/types/movable-window';
 
 /** showFloatingComponent が中身のコンポーネントに props として渡す関数 */
-export interface FloatingComponentContentProps {
-  /** ウィンドウを閉じる */
-  close: () => void;
-  /** ウィンドウのローディング表示を切り替える */
-  setLoading: (loading: boolean) => void;
-}
+export type FloatingComponentContentProps = MovableWindowContentProps;
 
 /** showFloatingComponent / showFloatingMessage が返す、表示中のウィンドウを操作するためのハンドル */
-export interface FloatingComponentHandle {
-  /** ウィンドウを閉じ、閉じ終わったら取り外す */
-  close: () => void;
-  /** ウィンドウのローディング表示を切り替える */
-  setLoading: (loading: boolean) => void;
-}
+export type FloatingComponentHandle = MovableWindowHandle;
 
 export interface ShowFloatingComponentOptions {
   /** 見出し */
@@ -53,6 +44,8 @@ export interface ShowFloatingComponentOptions {
    * 中身でアプリに登録したプラグイン・コンポーネント・provide を使う場合に渡す
    */
   appContext?: AppContext;
+  /** ウィンドウが閉じ終わって取り外されたときに呼ぶ関数。ハンドル・利用者の操作・closeAllFloatingComponents のどれで閉じても呼ぶ */
+  onClose?: () => void;
 }
 
 const openedHandles = new Set<FloatingComponentHandle>();
@@ -70,7 +63,7 @@ const mountFloatingComponent = (
   options?: ShowFloatingComponentOptions,
   onClosed?: () => void
 ): FloatingComponentHandle => {
-  const { appContext, ...windowProps } = options ?? {};
+  const { appContext, onClose, ...windowProps } = options ?? {};
   const container = document.createElement('div');
   document.body.appendChild(container);
   const open = ref(true);
@@ -102,6 +95,7 @@ const mountFloatingComponent = (
         render(null, container);
         container.remove();
         onClosed?.();
+        onClose?.();
       }
     }, {
       default: () => renderContent(handle)

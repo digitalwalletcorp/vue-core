@@ -67,7 +67,7 @@ export interface DataTableLabels {
   limit?: string;
   /** データが無いときの表示 */
   noData?: string;
-  /** ページ番号の選択の見出し */
+  /** ページ番号の選択の見出し。showPageSelect のときに表示する */
   pageNumber?: string;
   /** ページダウンロードボタンの title */
   downloadPage?: string;
@@ -107,6 +107,8 @@ export interface DataTableProps<T = unknown> {
   showTotal?: boolean;
   /** 1ページあたりの表示件数の入力を表示するか */
   showLimit?: boolean;
+  /** ページネーションにページ番号の選択を表示するか */
+  showPageSelect?: boolean;
   /** dataList が空のときにデータが無い旨の行を表示するか */
   showNoData?: boolean;
   /** ヘッダのドラッグで列を入れ替えられるか */

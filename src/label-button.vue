@@ -2,7 +2,10 @@
 アイコンとラベルを持つボタン
 -->
 <template>
-  <button class="dwui-label-button">
+  <button
+    type="button"
+    class="dwui-label-button"
+  >
     <LabelIcon
       :preset="props.preset"
       :gap="props.gap"
