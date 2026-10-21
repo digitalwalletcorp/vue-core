@@ -25,7 +25,7 @@
       v-if="props.controls === 'both' || props.controls === 'top'"
       v-bind="controlProps"
       :pagination="props.pagination === 'both' || props.pagination === 'top'"
-      @emit:pagination="emit('emit:pagination', $event)"
+      @emit:change-page="emit('emit:changePage', $event)"
       @emit:change-limit="emit('emit:changeLimit', $event)"
       @emit:download-page="emit('emit:downloadPage')"
       @emit:download-all="emit('emit:downloadAll')"
@@ -125,7 +125,7 @@
       v-if="props.controls === 'both' || props.controls === 'bottom'"
       v-bind="controlProps"
       :pagination="props.pagination === 'both' || props.pagination === 'bottom'"
-      @emit:pagination="emit('emit:pagination', $event)"
+      @emit:change-page="emit('emit:changePage', $event)"
       @emit:change-limit="emit('emit:changeLimit', $event)"
       @emit:download-page="emit('emit:downloadPage')"
       @emit:download-all="emit('emit:downloadAll')"
@@ -139,7 +139,7 @@ import type { StyleValue } from 'vue';
 import { SvgPointingTriangle } from '@digitalwalletcorp/vue-svg-icons';
 import DataTableControls from '@/internal/data-table-controls.vue';
 import { compareValues, getValueByPath, resolveLabel, stringifyValue } from '@/internal/data-table-value';
-import type { DataTableEmits, DataTableHeader, DataTableLabels, DataTableProps, DataTableSlots, DataTableSortContext } from '@/types/data-table';
+import type { DataTableEmits, DataTableHeader, DataTableLabels, DataTableProps, DataTableResolvedLabels, DataTableSlots, DataTableSortContext } from '@/types/data-table';
 
 const props = withDefaults(defineProps<DataTableProps<T>>(), {
   loading: false,
@@ -151,7 +151,8 @@ const props = withDefaults(defineProps<DataTableProps<T>>(), {
   selectable: true,
   controls: 'both',
   pagination: 'both',
-  download: 'both',
+  showDownloadPage: true,
+  showDownloadAll: true,
   showTotal: true,
   showLimit: true,
   showPageSelect: false,
@@ -159,6 +160,7 @@ const props = withDefaults(defineProps<DataTableProps<T>>(), {
   reorderable: true,
   resizable: true,
   sortable: true,
+  formatTotalCount: undefined,
   contentClass: undefined,
   contentStyle: undefined,
   tableClass: undefined,
@@ -215,8 +217,8 @@ const columnOrder = computed((): number[] => {
   return displayIds.value.map(id => originalIds.value.indexOf(id));
 });
 
-const labels = computed((): Required<DataTableLabels> => {
-  return {
+const labels = computed((): DataTableResolvedLabels => {
+  const merged: Required<DataTableLabels> = {
     totalCount: 'Total',
     totalUnit: '',
     limit: 'Rows per page',
@@ -224,8 +226,20 @@ const labels = computed((): Required<DataTableLabels> => {
     pageNumber: 'Page',
     downloadPage: 'Download this page',
     downloadAll: 'Download all',
+    firstPage: 'First page',
+    previousPage: 'Previous page',
+    previousPages: 'Previous pages',
+    nextPages: 'Next pages',
+    nextPage: 'Next page',
+    lastPage: 'Last page',
     ...props.labels
   };
+  const resolved = {} as DataTableResolvedLabels;
+  for (const key of Object.keys(merged) as (keyof DataTableLabels)[]) {
+    const label = merged[key];
+    resolved[key] = typeof label === 'function' ? label() : label;
+  }
+  return resolved;
 });
 
 const limit = computed((): number => {
@@ -237,12 +251,14 @@ const controlProps = computed(() => {
     showTotal: props.showTotal,
     showLimit: props.showLimit,
     showPageSelect: props.showPageSelect,
-    download: props.download,
+    showDownloadPage: props.showDownloadPage,
+    showDownloadAll: props.showDownloadAll,
     current: props.current,
     limit: limit.value,
     maxLimit: props.maxLimit,
     maxPagination: props.maxPagination,
     totalCount: props.totalCount ?? props.dataList.length,
+    formatTotalCount: props.formatTotalCount,
     labels: labels.value
   };
 });
@@ -706,8 +722,8 @@ defineExpose({
 :where(.dwui-data-table-loading-spinner) {
   width: var(--dwui-size-loading-spinner, 40px);
   height: var(--dwui-size-loading-spinner, 40px);
-  border: 4px solid var(--dwui-border-color-loading-spinner-track, rgba(255, 255, 255, 0.4));
-  border-top-color: var(--dwui-border-color-loading-spinner, #ffffff);
+  border: 4px solid var(--dwui-border-color-loading-spinner, rgba(255, 255, 255, 0.4));
+  border-top-color: var(--dwui-border-color-loading-spinner-accent, #ffffff);
   border-radius: 50%;
   animation: dwui-data-table-loading-spin 0.8s linear infinite;
 }

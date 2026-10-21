@@ -22,8 +22,9 @@ On touch devices, tapping the icon shows the tooltip and tapping again, or tappi
 
 | Prop        | Type        | Default   | Description |
 | ----------- | ----------- | --------- | ----------- |
-| `placement` | `Placement` | `'right'` | Where to show the tooltip relative to the icon. |
-| `arrow`     | `boolean`   | `true`    | Adds an arrow pointing at the icon to the tooltip. |
+| `placement` | `PopoverPlacement` | `'right'` | Where to show the tooltip relative to the icon. |
+| `arrow`     | `boolean`          | `true`    | Adds an arrow pointing at the icon to the tooltip. |
+| `label`     | `string`           | `'Help'`  | The accessible name of the icon. An `aria-label` attribute takes precedence. |
 
 ```vue
 <!-- To the right of the icon, vertically centered (default) -->
@@ -34,8 +35,8 @@ On touch devices, tapping the icon shows the tooltip and tapping again, or tappi
 ```
 
 > 📐 **Placement Options**
-> The `Placement` type is exported directly from the package for TypeScript usage.
-> `Placement` specifies the side and alignment relative to the icon:
+> The `PopoverPlacement` type is exported directly from the package for TypeScript usage.
+> `PopoverPlacement` specifies the side and alignment relative to the icon:
 > * **Top:** 'top', 'top-start', 'top-end'
 > * **Bottom:** 'bottom', 'bottom-start', 'bottom-end'
 > * **Left:** 'left', 'left-start', 'left-end'

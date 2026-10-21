@@ -4,12 +4,13 @@ TabGroupの中に置くタブ1つ分の中身
 <template>
   <div
     v-if="!props.disabled"
+    :id="context ? `${context.groupName}-${props.tabId}-panel` : undefined"
     class="dwui-tab-content"
-    :aria-label="props.labelId"
-    :aria-checked="selected ? 'true' : 'false'"
-    :aria-description="props.description"
+    role="tabpanel"
+    :aria-labelledby="context ? `${context.groupName}-${props.tabId}` : undefined"
     :aria-busy="loading ? 'true' : undefined"
-    :data-test-tab-content="props.labelId"
+    :hidden="!selected"
+    :data-test-tab-content="props.tabId"
   >
     <slot
       :activated="activated"
@@ -38,12 +39,12 @@ import type { ClassValue, Slot, StyleValue } from 'vue';
 import { tabGroupContextKey } from '@/internal/tab-group-context';
 import type { TabContentStatus } from '@/internal/tab-group-context';
 
-// labelId・description・header*・status・#iconは、TabGroupが見出しを描画するために読む
+// tabId・label・header*・status・#iconは、TabGroupが見出しを描画するために読む
 export interface Props {
-  /** タブを識別するID。TabGroupのselectedTabLabelIdに渡す値 */
-  labelId: string;
+  /** タブを識別するID。TabGroupのselectedTabIdに渡す値 */
+  tabId: string;
   /** タブの見出しの文字 */
-  description: string;
+  label: string;
   /** trueの場合、タブを選べなくし、中身も描画しない */
   disabled?: boolean;
   /** タブの見出しの状態。見出しの色が変わる */
@@ -80,7 +81,7 @@ const loading = ref(false);
 const loadingSlot = (): Slot | undefined => context?.loadingSlot();
 
 // 表示の切り替えは初期描画から効かせるため、マウントを待たない
-const selected = computed((): boolean => context?.activeLabelId.value === props.labelId);
+const selected = computed((): boolean => context?.activeTabId.value === props.tabId);
 
 const activated = computed((): boolean => !!context?.mounted.value && selected.value);
 
@@ -95,7 +96,7 @@ const setLoading = (value: boolean) => {
 </script>
 
 <style>
-:where(.dwui-tab-content[aria-checked='false']) {
+:where(.dwui-tab-content[hidden]) {
   display: none;
 }
 
@@ -122,8 +123,8 @@ const setLoading = (value: boolean) => {
 :where(.dwui-tab-loading-spinner) {
   width: var(--dwui-size-loading-spinner, 40px);
   height: var(--dwui-size-loading-spinner, 40px);
-  border: 4px solid var(--dwui-border-color-loading-spinner-track, rgba(255, 255, 255, 0.4));
-  border-top-color: var(--dwui-border-color-loading-spinner, #ffffff);
+  border: 4px solid var(--dwui-border-color-loading-spinner, rgba(255, 255, 255, 0.4));
+  border-top-color: var(--dwui-border-color-loading-spinner-accent, #ffffff);
   border-radius: 50%;
   animation: dwui-tab-loading-spin 0.8s linear infinite;
 }

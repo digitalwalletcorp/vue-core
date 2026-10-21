@@ -60,6 +60,14 @@ describe('CopyButton', () => {
     expect(writeText).not.toHaveBeenCalled();
   });
 
+  it('names the button with label only while it shows the default icon', () => {
+    expect(mount(CopyButton, { props: { value: 'abc' } }).attributes('aria-label')).toBe('Copy');
+    expect(mount(CopyButton, { props: { value: 'abc', label: 'コピー' } }).attributes('aria-label')).toBe('コピー');
+    const withText = mount(CopyButton, { props: { value: 'abc' }, slots: { default: 'Copy ID' } });
+    expect(withText.attributes('aria-label')).toBeUndefined();
+    expect(withText.text()).toBe('Copy ID');
+  });
+
   it('replaces the icon with the default slot', () => {
     const wrapper = mount(CopyButton, {
       props: { value: 'abc' },

@@ -54,6 +54,12 @@ describe('HelpButton', () => {
     expect(button.element.popoverTargetElement).toBe(panel.element);
   });
 
+  it('names the button with label, and lets an aria-label attribute take precedence', async () => {
+    expect(mount(HelpButton).find('button').attributes('aria-label')).toBe('Help');
+    expect(mount(HelpButton, { props: { label: 'ヘルプ' } }).find('button').attributes('aria-label')).toBe('ヘルプ');
+    expect(mount(HelpButton, { attrs: { 'aria-label': 'About keywords' } }).find('button').attributes('aria-label')).toBe('About keywords');
+  });
+
   it('passes attributes to the button, not to the panel', async () => {
     const { button, panel } = await mountHelp({ 'aria-label': 'Keywords help', class: 'ml4', disabled: true });
     expect(button.attributes('aria-label')).toBe('Keywords help');

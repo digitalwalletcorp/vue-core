@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { computeAnchoredPosition } from '@/internal/anchored-position';
-import type { AnchorRect, Placement, Size } from '@/internal/anchored-position';
+import type { AnchorRect, PopoverPlacement, Size } from '@/internal/anchored-position';
 
 describe('anchored-position', () => {
   describe('computeAnchoredPosition', () => {
@@ -11,10 +11,10 @@ describe('anchored-position', () => {
     const offset = 4;
     const margin = 8;
     const arrowMargin = 12;
-    const compute = (placement: Placement, a: AnchorRect = anchor, p: Size = panel, v: Size = viewport) =>
+    const compute = (placement: PopoverPlacement, a: AnchorRect = anchor, p: Size = panel, v: Size = viewport) =>
       computeAnchoredPosition(a, p, v, { placement, offset, margin, arrowMargin });
 
-    it.each<[Placement, number, number, number]>([
+    it.each<[PopoverPlacement, number, number, number]>([
       ['bottom-start', 424, 500, 12],
       ['bottom', 424, 410, 100],
       ['bottom-end', 424, 320, 188],

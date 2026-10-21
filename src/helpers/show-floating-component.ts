@@ -1,7 +1,8 @@
-import { defineComponent, getCurrentInstance, h, onBeforeUnmount, ref, render } from 'vue';
+import { h } from 'vue';
 import type { AppContext, ClassValue, Component, StyleValue, VNode } from 'vue';
 import FloatingComponent from '@/internal/floating-component.vue';
-import type { MovableWindowContentProps, MovableWindowHandle } from '@/types/movable-window';
+import { mountWindow, useWindowOwner } from '@/internal/mount-window';
+import type { MovableWindowContentProps, MovableWindowDragMode, MovableWindowHandle } from '@/types/movable-window';
 
 /** showFloatingComponent が中身のコンポーネントに props として渡す関数 */
 export type FloatingComponentContentProps = MovableWindowContentProps;
@@ -15,7 +16,7 @@ export interface ShowFloatingComponentOptions {
   /** この要素の下に開く。下に収まらなければ上に開く。未指定ならページの表示中の左上に開く */
   anchor?: HTMLElement;
   /** ドラッグで移動するときに掴む範囲 */
-  dragMode?: 'body' | 'header';
+  dragMode?: MovableWindowDragMode;
   /** 閉じるボタンの読み上げ名 */
   closeLabel?: string;
   /** 見出しにコピーボタンを置き、この値をコピーする。関数を渡すとクリック時に呼び出して値を得る */
@@ -64,51 +65,16 @@ const mountFloatingComponent = (
   onClosed?: () => void
 ): FloatingComponentHandle => {
   const { appContext, onClose, ...windowProps } = options ?? {};
-  const container = document.createElement('div');
-  document.body.appendChild(container);
-  const open = ref(true);
-  const loading = ref(false);
-
-  const handle: FloatingComponentHandle = {
-    close: () => {
-      open.value = false;
-    },
-    setLoading: (value: boolean) => {
-      loading.value = value;
-    }
-  };
-
-  const Host = defineComponent(() => {
-    return () => h(FloatingComponent, {
-      closeLabel: 'Close',
-      copyLabel: 'Copy',
-      closeOnDblClick: false,
-      lockScroll: false,
-      ...windowProps,
-      open: open.value,
-      loading: loading.value,
-      'onUpdate:open': (value: boolean) => {
-        open.value = value;
-      },
-      'onEmit:close': () => {
-        openedHandles.delete(handle);
-        render(null, container);
-        container.remove();
-        onClosed?.();
-        onClose?.();
-      }
-    }, {
-      default: () => renderContent(handle)
-    });
-  });
-
-  const vnode = h(Host);
-  if (appContext) {
-    vnode.appContext = appContext;
-  }
-  render(vnode, container);
-  openedHandles.add(handle);
-  return handle;
+  return mountWindow((stateProps, handle) => h(FloatingComponent, {
+    closeLabel: 'Close',
+    copyLabel: 'Copy',
+    closeOnDblClick: false,
+    lockScroll: false,
+    ...windowProps,
+    ...stateProps
+  }, {
+    default: () => renderContent(handle)
+  }), { appContext, onClose, onClosed }, openedHandles);
 };
 
 const renderComponent = (component: Component, props?: Record<string, unknown>) => (content: FloatingComponentContentProps): VNode => {
@@ -179,40 +145,22 @@ export function useFloatingComponent(): {
   showFloatingComponent: typeof showFloatingComponent;
   showFloatingMessage: typeof showFloatingMessage;
 } {
-  const instance = getCurrentInstance();
-  if (!instance) {
-    throw new Error('useFloatingComponent() must be called inside setup().');
-  }
-  const ownedHandles = new Set<FloatingComponentHandle>();
+  const owner = useWindowOwner('useFloatingComponent');
 
   const withOwner = (options?: ShowFloatingComponentOptions): ShowFloatingComponentOptions => {
     return {
-      appContext: instance.appContext,
+      appContext: owner.appContext,
       ...options
     };
   };
 
-  const own = (open: (onClosed: () => void) => FloatingComponentHandle): FloatingComponentHandle => {
-    const handle = open(() => {
-      ownedHandles.delete(handle);
-    });
-    ownedHandles.add(handle);
-    return handle;
-  };
-
-  onBeforeUnmount(() => {
-    for (const handle of ownedHandles) {
-      handle.close();
-    }
-  });
-
   return {
     showFloatingComponent: (component, props, options) => {
-      return own((onClosed) => mountFloatingComponent(renderComponent(component, props), withOwner(options), onClosed));
+      return owner.own((onClosed) => mountFloatingComponent(renderComponent(component, props), withOwner(options), onClosed));
     },
     showFloatingMessage: (message, options) => {
       const text = toMessageText(message);
-      return own((onClosed) => mountFloatingComponent(renderMessage(text), withOwner({
+      return owner.own((onClosed) => mountFloatingComponent(renderMessage(text), withOwner({
         copyValue: text,
         ...options
       }), onClosed));

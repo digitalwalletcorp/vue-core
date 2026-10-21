@@ -10,10 +10,10 @@
       <button
         type="button"
         class="dwui-accordion-toggle"
-        :aria-expanded="pageContext.expanded"
+        :aria-expanded="expanded"
         @click="onClickToggle"
       >
-        <SvgTriangleButton :direction="pageContext.expanded ? 'up' : 'down'" />
+        <SvgTriangleButton :direction="expanded ? 'up' : 'down'" />
         <LabelIcon v-if="props.legend != null || slots.legend != null || slots.icon != null">
           <!-- 渡されたスロットだけを中継する。空のラベルを渡すとアイコンの後ろに間隔が空くため -->
           <template
@@ -33,7 +33,7 @@
     </legend>
     <div
       ref="refContents"
-      :class="[ 'dwui-accordion-contents', shrinkable ? pageContext.expanded ? 'dwui-expanded' : 'dwui-shrunk' : '' ]"
+      :class="[ 'dwui-accordion-contents', shrinkable ? expanded ? 'dwui-expanded' : 'dwui-shrunk' : '' ]"
     >
       <slot />
     </div>
@@ -41,7 +41,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { SvgTriangleButton } from '@digitalwalletcorp/vue-svg-icons';
 import LabelIcon from '@/label-icon.vue';
 import { useShrinkable } from '@/internal/use-shrinkable';
@@ -51,7 +51,7 @@ export interface Props {
   legend?: string;
   /** trueの場合、fieldsetを無効にする */
   disabled?: boolean;
-  /** trueの場合、開いた状態で表示する デフォルト false */
+  /** trueの場合、開いた状態で表示する デフォルト false。v-model:expanded で束縛しないときの初期値 */
   initialExpand?: boolean;
 }
 const props = defineProps<Props>();
@@ -66,18 +66,23 @@ export interface Slots {
 const slots = defineSlots<Slots>();
 
 const refContents = ref<HTMLElement>();
-const pageContext = reactive({
-  expanded: true
+// 真偽値の prop は未指定だと false に変換されるため、未指定を undefined のまま受けるよう既定値を明示する
+/** 親が v-model:expanded で束縛したときの開閉状態。束縛しなければ undefined */
+const model = defineModel<boolean | undefined>('expanded', { default: undefined });
+/** 束縛しないときの開閉状態 */
+const localExpanded = ref(!!props.initialExpand);
+const expanded = computed({
+  get: (): boolean => model.value ?? localExpanded.value,
+  set: (value: boolean): void => {
+    localExpanded.value = value;
+    model.value = value;
+  }
 });
 const shrinkable = useShrinkable(refContents);
 
 const onClickToggle = () => {
-  pageContext.expanded = !pageContext.expanded;
+  expanded.value = !expanded.value;
 };
-
-onMounted(() => {
-  pageContext.expanded = !!props.initialExpand;
-});
 </script>
 
 <style>

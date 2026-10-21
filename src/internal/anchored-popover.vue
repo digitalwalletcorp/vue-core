@@ -22,13 +22,13 @@ popover 属性で最前面に描画するので、親の overflow や z-index �
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue';
 import { computeAnchoredPosition } from '@/internal/anchored-position';
-import type { Placement, Side } from '@/internal/anchored-position';
+import type { PopoverPlacement, Side } from '@/internal/anchored-position';
 
 interface Props {
   /** 基準要素 */
   anchor?: HTMLElement;
   /** 基準要素に対するパネルの表示位置。収まらないときは反対側に出す */
-  placement: Placement;
+  placement: PopoverPlacement;
   /** 基準要素を指す矢印を付ける */
   arrow: boolean;
   /** popover 属性の値。auto は外側のクリックや Esc で閉じ、manual は利用側が閉じる */

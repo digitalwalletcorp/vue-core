@@ -5,6 +5,7 @@
   <button
     type="button"
     class="dwui-copy-button"
+    :aria-label="slots.default ? undefined : props.label"
     @click="onClickCopy"
   >
     <slot>
@@ -19,8 +20,12 @@ import { SvgMemo } from '@digitalwalletcorp/vue-svg-icons';
 export interface Props {
   /** コピーする値。関数を渡すとクリック時に呼び出して値を得る */
   value: string | number | (() => string | number);
+  /** ボタンの読み上げ名。スロットで文字を渡したときは使わない */
+  label?: string;
 }
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+  label: 'Copy'
+});
 
 export interface Emits {
   /** コピーに成功したときに、コピーした文字列を発行する */
@@ -29,6 +34,12 @@ export interface Emits {
   (e: 'emit:error', error: unknown): void;
 }
 const emit = defineEmits<Emits>();
+
+export interface Slots {
+  /** ボタンの中身。未指定ならメモのアイコン */
+  default?(): unknown;
+}
+const slots = defineSlots<Slots>();
 
 const onClickCopy = async () => {
   const value = String(typeof props.value === 'function' ? props.value() : props.value);

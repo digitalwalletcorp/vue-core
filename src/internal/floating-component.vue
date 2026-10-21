@@ -51,6 +51,7 @@ import CopyButton from '@/copy-button.vue';
 import { computeAnchoredPosition } from '@/internal/anchored-position';
 import MovableWindow from '@/internal/movable-window.vue';
 import { nextWindowOrder } from '@/internal/window-order';
+import type { MovableWindowDragMode } from '@/types/movable-window';
 
 interface Props {
   /** 表示するか */
@@ -60,7 +61,7 @@ interface Props {
   /** この要素の下に開く。下に収まらなければ上に開く。未指定ならページの表示中の左上に開く */
   anchor?: HTMLElement;
   /** ドラッグで移動するときに掴む範囲。未指定なら移動できない */
-  dragMode?: 'body' | 'header';
+  dragMode?: MovableWindowDragMode;
   /** ウィンドウに暗幕とスピナーを重ね、中身を操作できなくする */
   loading: boolean;
   /** 閉じるボタンの読み上げ名 */

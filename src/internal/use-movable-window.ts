@@ -1,5 +1,6 @@
 import { onBeforeUnmount, reactive, ref } from 'vue';
 import type { Ref } from 'vue';
+import type { MovableWindowDragMode } from '@/types/movable-window';
 
 /** リサイズで掴んでいる角 */
 export type MovableWindowCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
@@ -8,7 +9,7 @@ interface MovableWindowOptions<T extends HTMLElement = HTMLElement> {
   /** ウィンドウ本体の要素。ドラッグ終了時に画面内へ戻す判定と、リサイズの起点の寸法に使う */
   target: Ref<T | undefined>;
   /** ドラッグモードを返す関数。'body' / 'header' のどちらでもない場合はドラッグできない */
-  dragMode: () => 'body' | 'header' | undefined;
+  dragMode: () => MovableWindowDragMode | undefined;
   /** リサイズ時の最小幅(px) */
   minWidth?: number;
   /** リサイズ時の最小高さ(px) */

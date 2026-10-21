@@ -8,14 +8,14 @@ import { mockResizeObserver } from '#/helpers/resize-observer';
 // mount()はpropsをreactiveで包むため、コンポーネントをmarkRawしておかないとVueが警告を出す
 const OpenIcon = markRaw(defineComponent({
   props: { size: { type: String, default: undefined } },
-  setup: props => () => h('svg', { 'data-open-icon': '', 'data-size': props.size })
+  setup: props => () => h('svg', { 'data-expand-icon': '', 'data-size': props.size })
 }));
 const CloseIcon = markRaw(defineComponent({
-  setup: () => () => h('svg', { 'data-close-icon': '' })
+  setup: () => () => h('svg', { 'data-collapse-icon': '' })
 }));
 
-const openPreset: LabelPreset = { icon: OpenIcon, iconProps: { size: '12px' }, label: () => 'OPEN' };
-const closePreset: LabelPreset = { icon: CloseIcon, label: 'CLOSE' };
+const expandPreset: LabelPreset = { icon: OpenIcon, iconProps: { size: '12px' }, label: () => 'OPEN' };
+const collapsePreset: LabelPreset = { icon: CloseIcon, label: 'CLOSE' };
 
 /**
  * 中身が縮められる高さのAccordionSectionをマウントする
@@ -38,6 +38,19 @@ describe('AccordionSection', () => {
   });
 
   describe('shrink', () => {
+    it('follows v-model:expanded and asks the parent to update it', async () => {
+      const onUpdate = vi.fn();
+      const wrapper = await mountShrinkable({ props: { expanded: false, 'onUpdate:expanded': onUpdate } });
+      expect(wrapper.find('button').attributes('aria-expanded')).toBe('false');
+      await wrapper.find('button').trigger('click');
+      expect(onUpdate).toHaveBeenCalledExactlyOnceWith(true);
+      expect(wrapper.find('button').attributes('aria-expanded')).toBe('false');
+
+      await wrapper.setProps({ expanded: true });
+      expect(wrapper.find('button').attributes('aria-expanded')).toBe('true');
+      expect(wrapper.find('.dwui-accordion-section-contents').classes()).toContain('dwui-expanded');
+    });
+
     it('is collapsed by default and expanded when initialExpand is true', async () => {
       const collapsed = await mountShrinkable();
       expect(collapsed.find('button').attributes('aria-expanded')).toBe('false');
@@ -98,7 +111,7 @@ describe('AccordionSection', () => {
 
     it('shows only the icons from the slots', async () => {
       const wrapper = await mountShrinkable({
-        slots: { 'open-icon': () => h('i', { 'data-slot-open': '' }), 'close-icon': () => h('i', { 'data-slot-close': '' }) }
+        slots: { 'expand-icon': () => h('i', { 'data-slot-open': '' }), 'collapse-icon': () => h('i', { 'data-slot-close': '' }) }
       });
       expect(wrapper.find('button [data-slot-open]').exists()).toBe(true);
       expect(wrapper.find('button .dwui-label').exists()).toBe(false);
@@ -109,7 +122,7 @@ describe('AccordionSection', () => {
     });
 
     it('shows only the labels', async () => {
-      const wrapper = await mountShrinkable({ props: { openLabel: 'More', closeLabel: 'Less' } });
+      const wrapper = await mountShrinkable({ props: { expandLabel: 'More', collapseLabel: 'Less' } });
       expect(wrapper.find('button .dwui-label').text()).toBe('More');
       expect(wrapper.find('button svg').exists()).toBe(false);
 
@@ -118,26 +131,26 @@ describe('AccordionSection', () => {
     });
 
     it('shows the icon and the label of the presets', async () => {
-      const wrapper = await mountShrinkable({ props: { openPreset, closePreset } });
-      expect(wrapper.find('button [data-open-icon]').attributes('data-size')).toBe('12px');
+      const wrapper = await mountShrinkable({ props: { expandPreset, collapsePreset } });
+      expect(wrapper.find('button [data-expand-icon]').attributes('data-size')).toBe('12px');
       expect(wrapper.find('button .dwui-label').text()).toBe('OPEN');
 
       await wrapper.find('button').trigger('click');
-      expect(wrapper.find('button [data-close-icon]').exists()).toBe(true);
+      expect(wrapper.find('button [data-collapse-icon]').exists()).toBe(true);
       expect(wrapper.find('button .dwui-label').text()).toBe('CLOSE');
     });
 
     it('prefers the slot and the label to the preset, separately', async () => {
       const iconOnly = await mountShrinkable({
-        props: { openPreset },
-        slots: { 'open-icon': () => h('i', { 'data-slot-open': '' }) }
+        props: { expandPreset },
+        slots: { 'expand-icon': () => h('i', { 'data-slot-open': '' }) }
       });
       expect(iconOnly.find('button [data-slot-open]').exists()).toBe(true);
-      expect(iconOnly.find('button [data-open-icon]').exists()).toBe(false);
+      expect(iconOnly.find('button [data-expand-icon]').exists()).toBe(false);
       expect(iconOnly.find('button .dwui-label').text()).toBe('OPEN');
 
-      const labelOnly = await mountShrinkable({ props: { openPreset, openLabel: 'More' } });
-      expect(labelOnly.find('button [data-open-icon]').exists()).toBe(true);
+      const labelOnly = await mountShrinkable({ props: { expandPreset, expandLabel: 'More' } });
+      expect(labelOnly.find('button [data-expand-icon]').exists()).toBe(true);
       expect(labelOnly.find('button .dwui-label').text()).toBe('More');
     });
   });

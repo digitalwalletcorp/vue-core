@@ -11,8 +11,8 @@ DataTable の上下に置くコントロール
       :limit="props.limit"
       :max-pagination="props.maxPagination"
       :show-page-select="props.showPageSelect"
-      :label="props.labels.pageNumber"
-      @emit:pagination="emit('emit:pagination', $event)"
+      :labels="props.labels"
+      @emit:change-page="emit('emit:changePage', $event)"
     />
     <div class="dwui-data-table-tools">
       <span
@@ -40,18 +40,20 @@ DataTable の上下に置くコントロール
         >
       </label>
       <button
-        v-if="props.download === 'both' || props.download === 'page'"
+        v-if="props.showDownloadPage"
         type="button"
         :title="props.labels.downloadPage"
+        :aria-label="props.labels.downloadPage"
         data-test-download-page
         @click="emit('emit:downloadPage')"
       >
         <SvgFolderDownload />
       </button>
       <button
-        v-if="props.download === 'both' || props.download === 'all'"
+        v-if="props.showDownloadAll"
         type="button"
         :title="props.labels.downloadAll"
+        :aria-label="props.labels.downloadAll"
         data-test-download-all
         @click="emit('emit:downloadAll')"
       >
@@ -65,7 +67,7 @@ DataTable の上下に置くコントロール
 import { computed } from 'vue';
 import { SvgCloudDownload, SvgFolderDownload } from '@digitalwalletcorp/vue-svg-icons';
 import Pagination from '@/internal/pagination.vue';
-import type { DataTableDownload, DataTableLabels } from '@/types/data-table';
+import type { DataTableResolvedLabels } from '@/types/data-table';
 
 interface Props {
   /** ページネーションを表示するか */
@@ -76,8 +78,10 @@ interface Props {
   showLimit: boolean;
   /** ページ番号の選択を表示するか */
   showPageSelect: boolean;
-  /** 表示するダウンロードボタン */
-  download: DataTableDownload;
+  /** ページダウンロードボタンを表示するか */
+  showDownloadPage: boolean;
+  /** 全件ダウンロードボタンを表示するか */
+  showDownloadAll: boolean;
   /** 現在ページ */
   current: number;
   /** 1ページあたりの表示件数 */
@@ -89,23 +93,25 @@ interface Props {
   /** 総件数 */
   totalCount: number;
   /** 表示する文言 */
-  labels: Required<DataTableLabels>;
+  labels: DataTableResolvedLabels;
+  /** 総件数の整形。未指定なら en-US の桁区切り */
+  formatTotalCount?: (count: number) => string;
 }
 const props = defineProps<Props>();
 
 interface Emits {
-  (e: 'emit:pagination', page: number): void;
+  (e: 'emit:changePage', page: number): void;
   (e: 'emit:changeLimit', limit: number): void;
   (e: 'emit:downloadPage'): void;
   (e: 'emit:downloadAll'): void;
 }
 const emit = defineEmits<Emits>();
 
-// SSR とクライアントで同じ文字列になるよう、ロケールは固定する
+// 既定の書式は SSR とクライアントで同じ文字列になるよう、ロケールを固定する
 const numberFormat = new Intl.NumberFormat('en-US');
 
 const formattedTotalCount = computed((): string => {
-  return numberFormat.format(props.totalCount);
+  return props.formatTotalCount ? props.formatTotalCount(props.totalCount) : numberFormat.format(props.totalCount);
 });
 
 /**

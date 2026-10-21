@@ -51,6 +51,7 @@ To prevent this, add the following inline script to the `<head>` of your HTML. I
 | Prop         | Type     | Default               | Description |
 | ------------ | -------- | --------------------- | ----------- |
 | `storageKey` | `string` | `'dwui-color-scheme'` | The `localStorage` key that holds the chosen mode. |
+| `label`      | `string` | `'Dark mode'`         | The accessible name of the switch. |
 
 ##### 📤 Events
 

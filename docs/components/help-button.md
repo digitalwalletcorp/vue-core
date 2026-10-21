@@ -7,7 +7,7 @@ Clicking the button opens the popover. Clicking the button again, clicking outsi
 <template>
   <label>
     Keywords
-    <HelpButton aria-label="About keywords">
+    <HelpButton label="About keywords">
       <p>Separate keywords with spaces.</p>
       <p>Prefix a keyword with <code>-</code> to exclude it.</p>
     </HelpButton>
@@ -21,33 +21,34 @@ It stays next to the button when the page is scrolled or the window is resized.
 
 > 💡 **Usage Notes**
 > * The button has `type="button"`, so it never submits a form.
-> * Attributes such as `class`, `style`, `aria-label`, and `disabled` are passed directly through to the `<button>` element. The button has no text, so Providing an `aria-label` is strongly recommended.
+> * Attributes such as `class`, `style`, and `disabled` are passed directly through to the `<button>` element.
 > * The popover uses the HTML `popover` attribute. Ensure your target browsers support the Popover API.
 
 ##### 🔧 Props
 
 | Prop        | Type        | Default          | Description |
 | ----------- | ----------- | ---------------- | ----------- |
-| `placement` | `Placement` | `'bottom-start'` | Where to show the popover relative to the button. |
-| `arrow`     | `boolean`   | `false`          | Adds an arrow pointing at the button to the popover. |
+| `placement` | `PopoverPlacement` | `'bottom-start'` | Where to show the popover relative to the button. |
+| `arrow`     | `boolean`          | `false`          | Adds an arrow pointing at the button to the popover. |
+| `label`     | `string`           | `'Help'`         | The accessible name of the button. An `aria-label` attribute takes precedence. |
 
 ```vue
 <!-- Below the button, left edges aligned (default) -->
-<HelpButton aria-label="Help">...</HelpButton>
+<HelpButton>...</HelpButton>
 
 <!-- To the right of the button, vertically centered -->
-<HelpButton placement="right" aria-label="Help">...</HelpButton>
+<HelpButton placement="right">...</HelpButton>
 
 <!-- Above the button, right edges aligned -->
-<HelpButton placement="top-end" aria-label="Help">...</HelpButton>
+<HelpButton placement="top-end">...</HelpButton>
 
 <!-- With an arrow pointing at the button -->
-<HelpButton arrow aria-label="Help">...</HelpButton>
+<HelpButton arrow>...</HelpButton>
 ```
 
 > 📐 **Placement Options**
-> The `Placement` type is exported directly from the package for TypeScript usage.
-> `Placement` specifies the side and alignment relative to the button:
+> The `PopoverPlacement` type is exported directly from the package for TypeScript usage.
+> `PopoverPlacement` specifies the side and alignment relative to the button:
 > * **Top:** 'top', 'top-start', 'top-end'
 > * **Bottom:** 'bottom', 'bottom-start', 'bottom-end'
 > * **Left:** 'left', 'left-start', 'left-end'

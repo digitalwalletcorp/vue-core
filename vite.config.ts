@@ -3,9 +3,34 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
+import { NodeTypes } from '@vue/compiler-core';
 import dts from 'vite-plugin-dts';
 
 const SRC = fileURLToPath(new URL('./src', import.meta.url));
+
+// 変換関数の型は plugin-vue の設定から取る。@vue/compiler-core の型を直接参照すると、vue が内包する版と食い違ったときに合わなくなるため
+type VueTemplateCompilerOptions = NonNullable<NonNullable<NonNullable<Parameters<typeof vue>[0]>['template']>['compilerOptions']>;
+type NodeTransform = NonNullable<VueTemplateCompilerOptions['nodeTransforms']>[number];
+
+/**
+ * テスト用の data-test-* 属性を配布物から取り除く。
+ * ライブラリのテストは vitest の設定でコンパイルするため、そちらには影響しない
+ */
+const removeDataTestAttributes: NodeTransform = (node) => {
+  if (node.type !== NodeTypes.ELEMENT) {
+    return;
+  }
+  node.props = node.props.filter((prop) => {
+    // data-test-xxx="..." と :data-test-xxx="..." の両方を落とす
+    if (prop.type === NodeTypes.ATTRIBUTE) {
+      return !prop.name.startsWith('data-test-');
+    }
+    if (prop.type === NodeTypes.DIRECTIVE && prop.name === 'bind' && prop.arg?.type === NodeTypes.SIMPLE_EXPRESSION && prop.arg.isStatic) {
+      return !prop.arg.content.startsWith('data-test-');
+    }
+    return true;
+  });
+};
 
 /**
  * package.json の exports で公開している入口。
@@ -52,7 +77,7 @@ export default defineConfig({
     alias: { '@': SRC }
   },
   plugins: [
-    vue(),
+    vue({ template: { compilerOptions: { nodeTransforms: [removeDataTestAttributes] } } }),
     // 型定義は`.vue`から起こす。`defineProps<Props>()`のリテラル型とJSDocを保つため
     dts({
       include: ['src'],

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { defineComponent, h, markRaw, nextTick } from 'vue';
+import { createSSRApp, defineComponent, h, markRaw, nextTick } from 'vue';
+import { renderToString } from 'vue/server-renderer';
 import { mount } from '@vue/test-utils';
 import AccordionFieldset from '@/accordion-fieldset.vue';
 import { mockResizeObserver } from '#/helpers/resize-observer';
@@ -60,14 +61,31 @@ describe('AccordionFieldset', () => {
   });
 
   describe('toggle', () => {
-    it('is collapsed by default and expanded when initialExpand is true', async () => {
+    it('is collapsed by default and expanded when initialExpand is true, from the first render', () => {
       const collapsed = mount(AccordionFieldset);
-      await nextTick();
       expect(collapsed.find('button').attributes('aria-expanded')).toBe('false');
 
       const expanded = mount(AccordionFieldset, { props: { initialExpand: true } });
-      await nextTick();
       expect(expanded.find('button').attributes('aria-expanded')).toBe('true');
+    });
+
+    it('renders the initial state on the server, so nothing changes after hydration', async () => {
+      const render = (props?: Record<string, unknown>) => renderToString(createSSRApp({ render: () => h(AccordionFieldset, props) }));
+      expect(await render()).toContain('aria-expanded="false"');
+      expect(await render({ initialExpand: true })).toContain('aria-expanded="true"');
+    });
+
+    it('follows v-model:expanded and asks the parent to update it', async () => {
+      const onUpdate = vi.fn();
+      const wrapper = mount(AccordionFieldset, { props: { expanded: false, 'onUpdate:expanded': onUpdate } });
+      expect(wrapper.find('button').attributes('aria-expanded')).toBe('false');
+      await wrapper.find('button').trigger('click');
+      expect(onUpdate).toHaveBeenCalledExactlyOnceWith(true);
+      // 親が値を書き戻すまでは開かない
+      expect(wrapper.find('button').attributes('aria-expanded')).toBe('false');
+
+      await wrapper.setProps({ expanded: true });
+      expect(wrapper.find('button').attributes('aria-expanded')).toBe('true');
     });
 
     it('shrinks the contents when they are taller than the shrunk height', async () => {

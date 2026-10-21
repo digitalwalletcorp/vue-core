@@ -1,7 +1,8 @@
-import { defineComponent, getCurrentInstance, h, onBeforeUnmount, ref, render } from 'vue';
+import { h } from 'vue';
 import type { AppContext, ClassValue, Component, StyleValue } from 'vue';
 import OverlayBox from '@/overlay-box.vue';
-import type { MovableWindowContentProps, MovableWindowHandle } from '@/types/movable-window';
+import { mountWindow, useWindowOwner } from '@/internal/mount-window';
+import type { MovableWindowContentProps, MovableWindowDragMode, MovableWindowHandle } from '@/types/movable-window';
 
 /** showOverlayBox が中身のコンポーネントに props として渡す関数 */
 export type OverlayBoxContentProps = MovableWindowContentProps;
@@ -13,9 +14,9 @@ export interface ShowOverlayBoxOptions {
   /** 見出し */
   title?: string;
   /** ドラッグで移動するときに掴む範囲 */
-  dragMode?: 'body' | 'header';
+  dragMode?: MovableWindowDragMode;
   /** 暗幕のクリックで閉じる */
-  backdropClosing?: boolean;
+  closeOnBackdrop?: boolean;
   /** 閉じるボタンの読み上げ名 */
   closeLabel?: string;
   /** ボックスのルート要素に付けるクラス */
@@ -49,51 +50,16 @@ const mountOverlayBox = (
   onClosed?: () => void
 ): OverlayBoxHandle => {
   const { appContext, onClose, ...boxProps } = options ?? {};
-  const container = document.createElement('div');
-  document.body.appendChild(container);
-  const open = ref(true);
-  const loading = ref(false);
-
-  const handle: OverlayBoxHandle = {
-    close: () => {
-      open.value = false;
-    },
-    setLoading: (value: boolean) => {
-      loading.value = value;
-    }
-  };
-
-  const Host = defineComponent(() => {
-    return () => h(OverlayBox, {
-      ...boxProps,
-      open: open.value,
-      loading: loading.value,
-      'onUpdate:open': (value: boolean) => {
-        open.value = value;
-      },
-      'onEmit:close': () => {
-        openedHandles.delete(handle);
-        render(null, container);
-        container.remove();
-        onClosed?.();
-        onClose?.();
-      }
-    }, {
-      default: () => h(component, {
-        ...props,
-        close: handle.close,
-        setLoading: handle.setLoading
-      })
-    });
-  });
-
-  const vnode = h(Host);
-  if (appContext) {
-    vnode.appContext = appContext;
-  }
-  render(vnode, container);
-  openedHandles.add(handle);
-  return handle;
+  return mountWindow((windowProps, handle) => h(OverlayBox, {
+    ...boxProps,
+    ...windowProps
+  }, {
+    default: () => h(component, {
+      ...props,
+      close: handle.close,
+      setLoading: handle.setLoading
+    })
+  }), { appContext, onClose, onClosed }, openedHandles);
 };
 
 /**
@@ -128,28 +94,13 @@ export function closeAllOverlayBoxes(): void {
  * @returns {{ showOverlayBox: typeof showOverlayBox }}
  */
 export function useOverlayBox(): { showOverlayBox: typeof showOverlayBox } {
-  const instance = getCurrentInstance();
-  if (!instance) {
-    throw new Error('useOverlayBox() must be called inside setup().');
-  }
-  const ownedHandles = new Set<OverlayBoxHandle>();
-
-  onBeforeUnmount(() => {
-    for (const handle of ownedHandles) {
-      handle.close();
-    }
-  });
-
+  const owner = useWindowOwner('useOverlayBox');
   return {
     showOverlayBox: (component, props, options) => {
-      const handle = mountOverlayBox(component, props, {
-        appContext: instance.appContext,
+      return owner.own((onClosed) => mountOverlayBox(component, props, {
+        appContext: owner.appContext,
         ...options
-      }, () => {
-        ownedHandles.delete(handle);
-      });
-      ownedHandles.add(handle);
-      return handle;
+      }, onClosed));
     }
   };
 }

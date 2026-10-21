@@ -9,6 +9,8 @@
         <button
           type="button"
           :disabled="current <= 1"
+          :aria-label="props.labels.firstPage"
+          :title="props.labels.firstPage"
           data-test-pagination-btn-head
           @click="onClickPage(1)"
         >
@@ -23,6 +25,8 @@
         <button
           type="button"
           :disabled="current <= 1"
+          :aria-label="props.labels.previousPage"
+          :title="props.labels.previousPage"
           data-test-pagination-btn-previous
           @click="onClickPage(current - 1)"
         >
@@ -37,6 +41,8 @@
         <button
           type="button"
           :disabled="pages.length === 0 || pages[0] === 1"
+          :aria-label="props.labels.previousPages"
+          :title="props.labels.previousPages"
           data-test-pagination-btn-previous-block
           @click="onClickBlock(-1)"
         >
@@ -65,6 +71,8 @@
         <button
           type="button"
           :disabled="pages.length === 0 || pages[pages.length - 1] === last"
+          :aria-label="props.labels.nextPages"
+          :title="props.labels.nextPages"
           data-test-pagination-btn-next-block
           @click="onClickBlock(1)"
         >
@@ -78,6 +86,8 @@
         <button
           type="button"
           :disabled="last <= current"
+          :aria-label="props.labels.nextPage"
+          :title="props.labels.nextPage"
           data-test-pagination-btn-next
           @click="onClickPage(current + 1)"
         >
@@ -92,6 +102,8 @@
         <button
           type="button"
           :disabled="last <= current"
+          :aria-label="props.labels.lastPage"
+          :title="props.labels.lastPage"
           data-test-pagination-btn-last
           @click="onClickPage(last)"
         >
@@ -107,7 +119,7 @@
       v-if="props.showPageSelect"
       class="dwui-pagination-select"
     >
-      <span>{{ props.label }}</span>
+      <span>{{ props.labels.pageNumber }}</span>
       <select
         :value="current"
         :disabled="last <= 1"
@@ -132,6 +144,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import type { DataTableResolvedLabels } from '@/types/data-table';
 import { SvgBlackArrow, SvgChevron, SvgChevronDouble } from '@digitalwalletcorp/vue-svg-icons';
 
 interface Props {
@@ -145,13 +158,13 @@ interface Props {
   maxPagination: number;
   /** ページ番号の選択を表示するか */
   showPageSelect: boolean;
-  /** ページ番号の選択の見出し */
-  label: string;
+  /** 表示する文言 */
+  labels: DataTableResolvedLabels;
 }
 const props = defineProps<Props>();
 
 interface Emits {
-  (e: 'emit:pagination', page: number): void;
+  (e: 'emit:changePage', page: number): void;
 }
 const emit = defineEmits<Emits>();
 
@@ -193,7 +206,7 @@ const pages = computed((): number[] => {
 
 const onClickPage = (page: number): void => {
   if (page !== props.current) {
-    emit('emit:pagination', page);
+    emit('emit:changePage', page);
   }
 };
 

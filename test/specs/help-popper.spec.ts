@@ -56,6 +56,12 @@ describe('HelpPopper', () => {
     expect(panel.text()).toBe('help text');
   });
 
+  it('names the icon with label, and lets an aria-label attribute take precedence', async () => {
+    expect((await mountPopper()).trigger.attributes('aria-label')).toBe('Help');
+    expect((await mountPopper({ label: 'ヘルプ' })).trigger.attributes('aria-label')).toBe('ヘルプ');
+    expect((await mountPopper({ 'aria-label': 'About keywords' })).trigger.attributes('aria-label')).toBe('About keywords');
+  });
+
   it('passes attributes to the icon, not to the panel', async () => {
     const { trigger, panel } = await mountPopper({ class: 'ml4' });
     expect(trigger.classes()).toContain('ml4');
@@ -174,6 +180,7 @@ describe('HelpPopper', () => {
       expect(wrapper.find('.dwui-warning-popper svg').exists()).toBe(true);
       expect(wrapper.find('.dwui-warning-popper-popover').text()).toBe('warning text');
       expect(wrapper.find('.dwui-warning-popper-popover').attributes('popover')).toBe('manual');
+      expect(wrapper.find('.dwui-warning-popper').attributes('aria-label')).toBe('Warning');
     });
   });
 });

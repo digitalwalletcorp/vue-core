@@ -6,9 +6,6 @@ export type DataTableValueType = 'boolean' | 'string' | 'number' | 'object';
 /** コントロール(ページネーション・総件数・表示件数・ダウンロードボタン)を出す位置 */
 export type DataTableControlsPlacement = 'both' | 'top' | 'bottom' | 'none';
 
-/** ダウンロードボタンの種類 */
-export type DataTableDownload = 'both' | 'page' | 'all' | 'none';
-
 /**
  * CSV に出力する列の定義
  */
@@ -56,24 +53,39 @@ export interface DataTableHeader<T = unknown> {
 }
 
 /**
- * 表示する文言
+ * 表示する文言。言語切替に追従させる場合は関数で渡す
  */
 export interface DataTableLabels {
   /** 総件数の見出し */
-  totalCount?: string;
+  totalCount?: string | (() => string);
   /** 総件数の後ろに付ける単位 */
-  totalUnit?: string;
+  totalUnit?: string | (() => string);
   /** 1ページあたりの表示件数の見出し */
-  limit?: string;
+  limit?: string | (() => string);
   /** データが無いときの表示 */
-  noData?: string;
+  noData?: string | (() => string);
   /** ページ番号の選択の見出し。showPageSelect のときに表示する */
-  pageNumber?: string;
+  pageNumber?: string | (() => string);
   /** ページダウンロードボタンの title */
-  downloadPage?: string;
+  downloadPage?: string | (() => string);
   /** 全件ダウンロードボタンの title */
-  downloadAll?: string;
+  downloadAll?: string | (() => string);
+  /** 先頭ページへ移動するボタンの読み上げ名 */
+  firstPage?: string | (() => string);
+  /** 前のページへ移動するボタンの読み上げ名 */
+  previousPage?: string | (() => string);
+  /** 前のページ番号の組へ移動するボタンの読み上げ名 */
+  previousPages?: string | (() => string);
+  /** 次のページ番号の組へ移動するボタンの読み上げ名 */
+  nextPages?: string | (() => string);
+  /** 次のページへ移動するボタンの読み上げ名 */
+  nextPage?: string | (() => string);
+  /** 末尾ページへ移動するボタンの読み上げ名 */
+  lastPage?: string | (() => string);
 }
+
+/** 関数を評価した後の文言 */
+export type DataTableResolvedLabels = Record<keyof DataTableLabels, string>;
 
 /**
  * DataTable の props
@@ -101,8 +113,10 @@ export interface DataTableProps<T = unknown> {
   controls?: DataTableControlsPlacement;
   /** ページネーションを出す位置。controls が無い側には出ない */
   pagination?: DataTableControlsPlacement;
-  /** 表示するダウンロードボタン */
-  download?: DataTableDownload;
+  /** ページダウンロードボタンを表示するか */
+  showDownloadPage?: boolean;
+  /** 全件ダウンロードボタンを表示するか */
+  showDownloadAll?: boolean;
   /** 総件数を表示するか */
   showTotal?: boolean;
   /** 1ページあたりの表示件数の入力を表示するか */
@@ -127,6 +141,8 @@ export interface DataTableProps<T = unknown> {
   tableStyle?: StyleValue;
   /** 表示する文言。未指定の項目は英語 */
   labels?: DataTableLabels;
+  /** 総件数の整形。未指定なら en-US の桁区切り。SSR とクライアントで同じ文字列を返すこと */
+  formatTotalCount?: (count: number) => string;
 }
 
 /**
@@ -139,7 +155,7 @@ export interface DataTableEmits<T = unknown> {
   (e: 'emit:updateHeader', headers: DataTableHeader<T>[]): void;
   (e: 'emit:dblclickRow', value: T, index: number): void;
   (e: 'emit:changeLimit', limit: number): void;
-  (e: 'emit:pagination', page: number): void;
+  (e: 'emit:changePage', page: number): void;
   (e: 'emit:downloadPage'): void;
   (e: 'emit:downloadAll'): void;
 }

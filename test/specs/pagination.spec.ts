@@ -12,7 +12,21 @@ const mountPagination = (props: Partial<InstanceType<typeof Pagination>['$props'
       limit: 10,
       maxPagination: 7,
       showPageSelect: true,
-      label: 'Page',
+      labels: {
+        totalCount: 'Total',
+        totalUnit: '',
+        limit: 'Rows per page',
+        noData: 'No data found',
+        pageNumber: 'Page',
+        downloadPage: 'Download this page',
+        downloadAll: 'Download all',
+        firstPage: 'First page',
+        previousPage: 'Previous page',
+        previousPages: 'Previous pages',
+        nextPages: 'Next pages',
+        nextPage: 'Next page',
+        lastPage: 'Last page'
+      },
       ...props
     }
   });
@@ -48,7 +62,7 @@ describe('Pagination', () => {
     expect(current.text()).toBe('3');
     expect(current.attributes('aria-current')).toBe('page');
     await current.trigger('click');
-    expect(wrapper.emitted('emit:pagination')).toBeUndefined();
+    expect(wrapper.emitted('emit:changePage')).toBeUndefined();
   });
 
   it('emits the page of the buttons', async () => {
@@ -58,24 +72,31 @@ describe('Pagination', () => {
     await wrapper.find('[data-test-pagination-btn-next]').trigger('click');
     await wrapper.find('[data-test-pagination-btn-last]').trigger('click');
     await wrapper.findAll('[data-test-pagination-anchor]')[0].trigger('click');
-    expect(wrapper.emitted('emit:pagination')).toEqual([[1], [4], [6], [20], [2]]);
+    expect(wrapper.emitted('emit:changePage')).toEqual([[1], [4], [6], [20], [2]]);
   });
 
   it('moves to the middle of the next and previous block', async () => {
     const next = mountPagination({ current: 4 });
     expect(next.find('[data-test-pagination-btn-previous-block]').attributes('disabled')).toBeDefined();
     await next.find('[data-test-pagination-btn-next-block]').trigger('click');
-    expect(next.emitted('emit:pagination')).toEqual([[11]]);
+    expect(next.emitted('emit:changePage')).toEqual([[11]]);
 
     const previous = mountPagination({ current: 11 });
     await previous.find('[data-test-pagination-btn-previous-block]').trigger('click');
-    expect(previous.emitted('emit:pagination')).toEqual([[4]]);
+    expect(previous.emitted('emit:changePage')).toEqual([[4]]);
   });
 
   it('clips the block at the last page', async () => {
     const wrapper = mountPagination({ current: 11, totalCount: 160 });
     await wrapper.find('[data-test-pagination-btn-next-block]').trigger('click');
-    expect(wrapper.emitted('emit:pagination')).toEqual([[13]]);
+    expect(wrapper.emitted('emit:changePage')).toEqual([[13]]);
+  });
+
+  it('names the navigation buttons with the labels', () => {
+    const wrapper = mountPagination();
+    const names = ['head', 'previous', 'previous-block', 'next-block', 'next', 'last'].map(name => wrapper.find(`[data-test-pagination-btn-${name}]`));
+    expect(names.map(button => button.attributes('aria-label'))).toEqual(['First page', 'Previous page', 'Previous pages', 'Next pages', 'Next page', 'Last page']);
+    expect(names.map(button => button.attributes('title'))).toEqual(['First page', 'Previous page', 'Previous pages', 'Next pages', 'Next page', 'Last page']);
   });
 
   it('shows the select only with showPageSelect', () => {
@@ -102,7 +123,7 @@ describe('Pagination', () => {
     expect(options()).toHaveLength(3);
     (select.element as HTMLSelectElement).value = '3';
     await select.trigger('change');
-    expect(wrapper.emitted('emit:pagination')).toEqual([[3]]);
+    expect(wrapper.emitted('emit:changePage')).toEqual([[3]]);
 
     await select.trigger('blur');
     expect(options()).toEqual(['1 (1 - 10)']);

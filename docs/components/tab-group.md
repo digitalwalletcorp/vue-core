@@ -7,12 +7,12 @@ All `TabContent` components are rendered at once and only the selected one is sh
 
 ```vue
 <template>
-  <TabGroup v-model:selected-tab-label-id="selectedTab">
+  <TabGroup v-model:selected-tab-id="selectedTab">
     <!-- Optional: replaces the default loading indicator -->
     <template #loading><SvgHourglass size="48px" /></template>
 
     <!-- Header with an icon -->
-    <TabContent label-id="basic" description="Basic">
+    <TabContent tab-id="basic" label="Basic">
       <template #icon><SvgBustInSilhouette /></template>
       <BasicTab />
     </TabContent>
@@ -20,8 +20,8 @@ All `TabContent` components are rendered at once and only the selected one is sh
     <!-- Receive the slot props to load data when the tab is selected -->
     <TabContent
       v-slot="{ activated, setLoading }"
-      label-id="history"
-      description="History"
+      tab-id="history"
+      label="History"
       :status="hasError ? 'error' : undefined"
     >
       <HistoryTab :activated="activated" :set-loading="setLoading" />
@@ -49,8 +49,8 @@ watch(() => props.activated, async (activated) => {
 
 | Prop                 | Type         | Default | Description |
 | -------------------- | ------------ | ------- | ----------- |
-| `selectedTabLabelId` | `string`     |         | The `labelId` of the selected tab. Bind it with `v-model:selected-tab-label-id`. The first tab is selected when omitted. |
-| `selectFirstEnabled` | `boolean`    | `false` | When `selectedTabLabelId` is omitted, selects the first tab that is not disabled. With `false`, the first tab is selected even if it is disabled (its contents are then empty). |
+| `selectedTabId`      | `string`     |         | The `tabId` of the selected tab. Bind it with `v-model:selected-tab-id`. The first tab is selected when omitted. |
+| `selectFirstEnabled` | `boolean`    | `false` | When `selectedTabId` is omitted, selects the first tab that is not disabled. With `false`, the first tab is selected even if it is disabled (its contents are then empty). |
 | `tabGroupName`       | `string`     |         | The `name` of the radio buttons behind the headers. Generated automatically when omitted. |
 | `headerClass`        | `ClassValue` |         | Class for the element containing the headers. |
 | `headerStyle`        | `StyleValue` |         | Style for the element containing the headers. |
@@ -60,10 +60,9 @@ watch(() => props.activated, async (activated) => {
 
 | Event                       | Payload           | Description                                            |
 | --------------------------- | ----------------- | ------------------------------------------------------ |
-| `update:selectedTabLabelId` | `labelId: string` | Emitted when a header is selected (used by `v-model`). |
-| `emit:changeSelectedTab`    | `labelId: string` | Emitted when a header is selected.                     |
+| `update:selectedTabId` | `tabId: string` | Emitted when a header is selected (used by `v-model`). |
 
-> ⚠️ When you pass `selectedTabLabelId`, bind it with `v-model`. The selected tab is owned by the parent, so a one-way binding (`:selected-tab-label-id` without updating the value) keeps the tab from switching on click. Binding with `v-model` also lets the parent reselect a tab at any time, e.g. back to the first tab after saving.
+> ⚠️ When you pass `selectedTabId`, bind it with `v-model`. The selected tab is owned by the parent, so a one-way binding (`:selected-tab-id` without updating the value) keeps the tab from switching on click. Binding with `v-model` also lets the parent reselect a tab at any time, e.g. back to the first tab after saving.
 
 ##### 🧩 Slots (TabGroup)
 
@@ -76,8 +75,8 @@ watch(() => props.activated, async (activated) => {
 
 | Prop          | Type                | Default | Description |
 | ------------- | ------------------- | ------- | ----------- |
-| `labelId`     | `string`            |         | Identifies the tab. Required. |
-| `description` | `string`            |         | The header text. Required. |
+| `tabId`       | `string`            |         | Identifies the tab. Required. |
+| `label`       | `string`            |         | The header text. Required. |
 | `disabled`    | `boolean`           |         | Makes the tab unselectable and does not render its contents. |
 | `status`      | `'warn' \| 'error'` |         | Changes the header color. |
 | `headerClass` | `ClassValue`        |         | Class for the header of this tab. |
@@ -98,8 +97,8 @@ watch(() => props.activated, async (activated) => {
 | ------------------- | ----------- | ----------- |
 | `--dwui-overlay-color-loading`                | `rgba(0, 0, 0, 0.25)` (light)<br>`rgba(0, 0, 0, 0.45)` (dark)                                                          | Overlay laid over the contents while loading. |
 | `--dwui-size-loading-spinner`                 | `40px`                                                                                                                 | Size of the default loading spinner. |
-| `--dwui-border-color-loading-spinner`         | `#ffffff`                                                                                                              | Color of the moving part of the default spinner. |
-| `--dwui-border-color-loading-spinner-track`   | `rgba(255, 255, 255, 0.4)`                                                                                             | Color of the track of the default spinner. |
+| `--dwui-border-color-loading-spinner`         | `rgba(255, 255, 255, 0.4)`                                                                                             | Color of the track of the default spinner. |
+| `--dwui-border-color-loading-spinner-accent`  | `#ffffff`                                                                                                              | Color of the moving part of the default spinner. |
 | `--dwui-border-color-tab`                     | `#565656` (light)<br>`#8a8a8a` (dark)                                                                                  | Border of the headers and the contents. |
 | `--dwui-border-color-tab-header-accent`       | `#5ab4bd`                                                                                                              | Bottom border of the headers. |
 | `--dwui-background-tab-header`                | `linear-gradient(#1313c7, navy)` (light)<br>`linear-gradient(#2a3a8f, #141c4d)` (dark)                                 | Header background. |

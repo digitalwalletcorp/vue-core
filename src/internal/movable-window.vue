@@ -80,12 +80,13 @@ import type { ClassValue, StyleValue } from 'vue';
 import { SvgCornerDiagonal, SvgNegativeSquaredCrossMark } from '@digitalwalletcorp/vue-svg-icons';
 import { useMovableWindow } from '@/internal/use-movable-window';
 import type { MovableWindowCorner } from '@/internal/use-movable-window';
+import type { MovableWindowDragMode } from '@/types/movable-window';
 
 interface Props {
   /** 各部位のクラスの接頭辞。利用側のコンポーネントのクラス名(dwui-overlay-box など) */
   name: string;
   /** ドラッグで移動するときに掴む範囲。未指定なら移動できない */
-  dragMode?: 'body' | 'header';
+  dragMode?: MovableWindowDragMode;
   /** ウィンドウに暗幕とスピナーを重ね、中身を操作できなくする */
   loading: boolean;
   /** 閉じるボタンの読み上げ名 */

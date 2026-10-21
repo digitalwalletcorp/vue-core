@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { createSSRApp, defineComponent, h, nextTick } from 'vue';
+import { createSSRApp, defineComponent, h, nextTick, ref } from 'vue';
 import { mount, enableAutoUnmount } from '@vue/test-utils';
 import type { VueWrapper } from '@vue/test-utils';
 import { renderToString } from 'vue/server-renderer';
@@ -118,17 +118,45 @@ describe('DataTable', () => {
       expect(wrapper.find('.dwui-data-table-limit span').text()).toBe('表示件数');
     });
 
+    it('formats the total count with formatTotalCount when given, and names the navigation buttons with the labels', () => {
+      const { wrapper } = mountHost({
+        options: { totalCount: 12345, formatTotalCount: (count: number) => `${count}`, labels: { nextPage: '次へ' } }
+      });
+      expect(wrapper.find('[data-test-total-count]').text()).toBe('Total12345');
+      expect(wrapper.find('[data-test-pagination-btn-next]').attributes('aria-label')).toBe('次へ');
+      expect(wrapper.find('[data-test-pagination-btn-head]').attributes('aria-label')).toBe('First page');
+    });
+
+    it('calls label functions again when what they read changes', async () => {
+      const language = ref('en');
+      const { wrapper } = mountHost({
+        options: { labels: { limit: () => language.value === 'en' ? 'Rows per page' : '表示件数' } }
+      });
+      expect(wrapper.find('.dwui-data-table-limit span').text()).toBe('Rows per page');
+      language.value = 'ja';
+      await nextTick();
+      expect(wrapper.find('.dwui-data-table-limit span').text()).toBe('表示件数');
+    });
+
     it('places the controls and the pagination as told', () => {
       const top = mountHost({ options: { controls: 'top', pagination: 'bottom' } });
       expect(top.wrapper.findAll('.dwui-data-table-controls')).toHaveLength(1);
       expect(top.wrapper.find('.dwui-pagination').exists()).toBe(false);
       const none = mountHost({ options: { controls: 'none' } });
       expect(none.wrapper.find('.dwui-data-table-controls').exists()).toBe(false);
-      const bottom = mountHost({ options: { controls: 'bottom', showTotal: false, showLimit: false, download: 'page' } });
+      const bottom = mountHost({ options: { controls: 'bottom', showTotal: false, showLimit: false, showDownloadAll: false } });
       expect(bottom.wrapper.find('[data-test-total-count]').exists()).toBe(false);
       expect(bottom.wrapper.find('[data-test-view-count]').exists()).toBe(false);
       expect(bottom.wrapper.find('[data-test-download-page]').exists()).toBe(true);
       expect(bottom.wrapper.find('[data-test-download-all]').exists()).toBe(false);
+    });
+
+    it('names the download buttons with the labels', () => {
+      const { wrapper } = mountHost({ options: { labels: { downloadPage: 'このページ', downloadAll: '全件' } } });
+      const page = wrapper.find('[data-test-download-page]');
+      expect(page.attributes('aria-label')).toBe('このページ');
+      expect(page.attributes('title')).toBe('このページ');
+      expect(wrapper.find('[data-test-download-all]').attributes('aria-label')).toBe('全件');
     });
 
     it('renders a header label as HTML only with html=true', () => {
@@ -182,7 +210,7 @@ describe('DataTable', () => {
       const input = wrapper.find<HTMLInputElement>('[data-test-view-count]');
       input.element.value = '25';
       await input.trigger('change');
-      expect(table.emitted('emit:pagination')).toEqual([[2]]);
+      expect(table.emitted('emit:changePage')).toEqual([[2]]);
       expect(table.emitted('emit:downloadPage')).toHaveLength(1);
       expect(table.emitted('emit:downloadAll')).toHaveLength(1);
       expect(table.emitted('emit:changeLimit')).toEqual([[25]]);

@@ -8,6 +8,7 @@
     popover-class="dwui-help-popper-popover"
     :placement="props.placement"
     :arrow="props.arrow"
+    :label="props.label"
     @emit:open="emit('emit:open')"
     @emit:close="emit('emit:close')"
   >
@@ -23,17 +24,20 @@
 <script setup lang="ts">
 import { SvgQuestion } from '@digitalwalletcorp/vue-svg-icons';
 import IconPopper from '@/internal/icon-popper.vue';
-import type { Placement } from '@/internal/anchored-position';
+import type { PopoverPlacement } from '@/internal/anchored-position';
 
 export interface Props {
   /** アイコンに対するパネルの表示位置。収まらないときは反対側に出す */
-  placement?: Placement;
+  placement?: PopoverPlacement;
   /** アイコンを指す矢印をパネルに付ける */
   arrow?: boolean;
+  /** アイコンの読み上げ名 */
+  label?: string;
 }
 const props = withDefaults(defineProps<Props>(), {
   placement: 'right',
-  arrow: true
+  arrow: true,
+  label: 'Help'
 });
 
 export interface Emits {

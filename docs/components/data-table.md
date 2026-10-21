@@ -13,7 +13,7 @@ A table component for displaying record lists. Renders headers and page controls
     :current="page"
     :limit="limit"
     :labels="{ totalCount: 'Total', totalUnit: 'records' }"
-    @emit:pagination="onPagination"
+    @emit:change-page="onChangePage"
     @emit:change-limit="onChangeLimit"
     @emit:sort-data="rows = $event"
     @emit:select-row="selected = $event"
@@ -50,7 +50,7 @@ const page = ref(1);
 const limit = ref(100);
 
 // Handlers update state and trigger data re-fetching
-const onPagination = async (newPage: number) => {
+const onChangePage = async (newPage: number) => {
   page.value = newPage;
   await search();
 };
@@ -63,7 +63,7 @@ const onChangeLimit = async (newLimit: number) => {
 ```
 
 > 💡 **Usage Notes**
-> `DataTable` is a controlled component. It does not mutate your data directly, handle emitted events (`@emit:sort-data`, `@emit:pagination`, etc.) to update your application state.
+> `DataTable` is a controlled component. It does not mutate your data directly, handle emitted events (`@emit:sort-data`, `@emit:changePage`, etc.) to update your application state.
 
 > * **Row Selection:** Call `clickRow(row, index)` in your row's `@click` handler. Clicking a row focuses the table, and the `↑` / `↓` keys move the selection while the table has focus. Selection persists across re-fetches if row content is identical. Selection and sorting are automatically reset when `loading` changes from `true` to `false`.
 > * **Column Dragging:** Headers can be dragged to reorder columns. This requires row cell counts to match header counts (headers with `colspan` are not supported).
@@ -74,30 +74,32 @@ const onChangeLimit = async (newLimit: number) => {
 
 | Prop            | Type                                    | Default              | Description |
 | --------------- | --------------------------------------- | -------------------- | ----------- |
-| `dataList`      | `T[]`                                   |                      | The rows shown on the current page. Required. |
-| `headers`       | `DataTableHeader<T>[]`                  |                      | The column headers. Required. See below. |
-| `loading`       | `boolean`                               | `false`              | Shows the loading indicator instead of the rows. |
-| `totalCount`    | `number`                                | length of `dataList` | The total number of records over all pages. |
-| `current`       | `number`                                | `1`                  | The current page, starting at 1. |
-| `limit`         | `number`                                | `100`                | The number of rows per page. |
-| `maxLimit`      | `number`                                | `9999`               | The largest value the user can enter for rows per page. |
-| `maxPagination` | `number`                                | `7`                  | The number of page links shown. |
-| `selectable`    | `boolean`                               | `true`               | Lets the user select a row by clicking it. |
-| `controls`      | `'both' \| 'top' \| 'bottom' \| 'none'` | `'both'`             | Where to show the controls (pagination, total count, rows per page, download buttons). |
-| `pagination`    | `'both' \| 'top' \| 'bottom' \| 'none'` | `'both'`             | Where to show the pagination. It is only shown where the controls are. |
-| `download`      | `'both' \| 'page' \| 'all' \| 'none'`   | `'both'`             | Which download buttons to show. |
-| `showTotal`     | `boolean`                               | `true`               | Shows the total count. |
-| `showLimit`     | `boolean`                               | `true`               | Shows the rows-per-page input. |
-| `showPageSelect` | `boolean`                              | `false`              | Shows a dropdown in the pagination that lists every page with its row range. |
-| `showNoData`    | `boolean`                               | `true`               | Shows a row with `labels.noData` when `dataList` is empty. |
-| `reorderable`   | `boolean`                               | `true`               | Lets the user reorder the columns by dragging the headers. |
-| `resizable`     | `boolean`                               | `true`               | Lets the user resize the columns by dragging the border between headers. |
-| `sortable`      | `boolean`                               | `true`               | Lets the user sort by clicking a header. |
-| `contentClass`  | `ClassValue`                            |                      | Class for the scrolling area around the table. |
-| `contentStyle`  | `StyleValue`                            |                      | Style for the scrolling area around the table, e.g. `{ maxHeight: '600px' }`. |
-| `tableClass`    | `ClassValue`                            |                      | Class for the `<table>`. |
-| `tableStyle`    | `StyleValue`                            |                      | Style for the `<table>`. |
-| `labels`        | `DataTableLabels`                       |                      | The texts shown by the component. See below. |
+| `dataList`         | `T[]`                                   |                      | The rows shown on the current page. Required. |
+| `headers`          | `DataTableHeader<T>[]`                  |                      | The column headers. Required. See below. |
+| `loading`          | `boolean`                               | `false`              | Shows the loading indicator instead of the rows. |
+| `totalCount`       | `number`                                | length of `dataList` | The total number of records over all pages. |
+| `current`          | `number`                                | `1`                  | The current page, starting at 1. |
+| `limit`            | `number`                                | `100`                | The number of rows per page. |
+| `maxLimit`         | `number`                                | `9999`               | The largest value the user can enter for rows per page. |
+| `maxPagination`    | `number`                                | `7`                  | The number of page links shown. |
+| `selectable`       | `boolean`                               | `true`               | Lets the user select a row by clicking it. |
+| `controls`         | `'both' \| 'top' \| 'bottom' \| 'none'` | `'both'`             | Where to show the controls (pagination, total count, rows per page, download buttons). |
+| `pagination`       | `'both' \| 'top' \| 'bottom' \| 'none'` | `'both'`             | Where to show the pagination. It is only shown where the controls are. |
+| `showDownloadPage` | `boolean`                               | `true`               | Shows the button that downloads the current page. |
+| `showDownloadAll`  | `boolean`                               | `true`               | Shows the button that downloads all the records. |
+| `showTotal`        | `boolean`                               | `true`               | Shows the total count. |
+| `showLimit`        | `boolean`                               | `true`               | Shows the rows-per-page input. |
+| `showPageSelect`   | `boolean`                               | `false`              | Shows a dropdown in the pagination that lists every page with its row range. |
+| `showNoData`       | `boolean`                               | `true`               | Shows a row with `labels.noData` when `dataList` is empty. |
+| `reorderable`      | `boolean`                               | `true`               | Lets the user reorder the columns by dragging the headers. |
+| `resizable`        | `boolean`                               | `true`               | Lets the user resize the columns by dragging the border between headers. |
+| `sortable`         | `boolean`                               | `true`               | Lets the user sort by clicking a header. |
+| `contentClass`     | `ClassValue`                            |                      | Class for the scrolling area around the table. |
+| `contentStyle`     | `StyleValue`                            |                      | Style for the scrolling area around the table, e.g. `{ maxHeight: '600px' }`. |
+| `tableClass`       | `ClassValue`                            |                      | Class for the `<table>`. |
+| `tableStyle`       | `StyleValue`                            |                      | Style for the `<table>`. |
+| `labels`           | `DataTableLabels`                       |                      | The texts shown by the component. See below. |
+| `formatTotalCount` | `(count: number) => string`             | `en-US` grouping     | Formats the total count. |
 
 `T` represents the row type inferred from `dataList`.
 
@@ -130,15 +132,23 @@ const onChangeLimit = async (newLimit: number) => {
 
 **`DataTableLabels`**
 
+Each property takes a `string | (() => string)`.
+
 | Property       | Default                | Description |
 | -------------- | ---------------------- | ----------- |
-| `totalCount`   | `'Total'`              | Label before total count. |
-| `totalUnit`    | `''`                   | Label after total count. |
-| `limit`        | `'Rows per page'`      | Rows-per-page input label. |
-| `noData`       | `'No data found'`      | Empty state message. |
-| `pageNumber`   | `'Page'`               | Label of the page dropdown shown with `showPageSelect`. |
-| `downloadPage` | `'Download this page'` | Page download button tooltip title. |
-| `downloadAll`  | `'Download all'`       | All records download button tooltip title. |
+| `totalCount`    | `'Total'`              | Label before total count. |
+| `totalUnit`     | `''`                   | Label after total count. |
+| `limit`         | `'Rows per page'`      | Rows-per-page input label. |
+| `noData`        | `'No data found'`      | Empty state message. |
+| `pageNumber`    | `'Page'`               | Label of the page dropdown shown with `showPageSelect`. |
+| `downloadPage`  | `'Download this page'` | Page download button tooltip title. |
+| `downloadAll`   | `'Download all'`       | All records download button tooltip title. |
+| `firstPage`     | `'First page'`         | Accessible name of the button that goes to the first page. |
+| `previousPage`  | `'Previous page'`      | Accessible name of the button that goes to the previous page. |
+| `previousPages` | `'Previous pages'`     | Accessible name of the button that goes to the previous group of page numbers. |
+| `nextPages`     | `'Next pages'`         | Accessible name of the button that goes to the next group of page numbers. |
+| `nextPage`      | `'Next page'`          | Accessible name of the button that goes to the next page. |
+| `lastPage`      | `'Last page'`          | Accessible name of the button that goes to the last page. |
 
 ##### 📤 Events
 
@@ -148,7 +158,7 @@ const onChangeLimit = async (newLimit: number) => {
 | `emit:dblclickRow`  | `row: T`, `index: number`                 | Emitted on row double-click (selects row first). |
 | `emit:sortData`     | `dataList: T[]`                           | Emitted on header click with a sorted copy of `dataList`. Toggles asc/desc. |
 | `emit:updateHeader` | `headers: DataTableHeader<T>[]`           | Emitted when columns are reordered or resized with updated headers and pixel widths. |
-| `emit:pagination`   | `page: number`                            | Emitted when page is changed. |
+| `emit:changePage`   | `page: number`                            | Emitted when page is changed. |
 | `emit:changeLimit`  | `limit: number`                           | Emitted when rows-per-page value changes (clamped between 1 and `maxLimit`). |
 | `emit:downloadPage` | -                                         | Emitted when page download button is clicked. |
 | `emit:downloadAll`  | -                                         | Emitted when all records download button is clicked. |
@@ -158,7 +168,7 @@ const onChangeLimit = async (newLimit: number) => {
 | Slot      | Slot props | Description |
 | --------- | ---------- | ----------- |
 | `default` | `clickRow: (row: T, index: number) => void`<br>`dblclickRow: (row: T, index: number) => void`<br>`rowNumber: (index: number) => number`<br>`selectedIndex: number` | The rows. `clickRow` selects the row, or clears the selection when it is already selected. `rowNumber` returns the 1-based number of the row over all pages. `selectedIndex` is `-1` when nothing is selected. |
-| `loading` | —          | Shown over the table while `loading` is `true`. Defaults to a spinner. |
+| `loading` | —                                                                                                                                                                  | Shown over the table while `loading` is `true`. Defaults to a spinner. |
 
 ##### 🔌 Exposed
 
@@ -218,8 +228,8 @@ Header cells are sticky, so they stay visible while the rows scroll inside the a
 | `--dwui-color-text-pagination-button-current` | `inherit`                                                           | Text of the current page link. |
 | `--dwui-overlay-color-loading`                | `rgba(0, 0, 0, 0.25)` (light)<br>`rgba(0, 0, 0, 0.45)` (dark)       | Overlay laid over the table while loading. |
 | `--dwui-size-loading-spinner`                 | `40px`                                                              | Size of the default loading spinner. |
-| `--dwui-border-color-loading-spinner`         | `#ffffff`                                                           | Color of the moving part of the default spinner. |
-| `--dwui-border-color-loading-spinner-track`   | `rgba(255, 255, 255, 0.4)`                                          | Color of the track of the default spinner. |
+| `--dwui-border-color-loading-spinner`         | `rgba(255, 255, 255, 0.4)`                                          | Color of the track of the default spinner. |
+| `--dwui-border-color-loading-spinner-accent`  | `#ffffff`                                                           | Color of the moving part of the default spinner. |
 | `--dwui-outline-width-focus-ring`             | `2px`                                                               | Width of the focus ring. |
 | `--dwui-outline-color-focus-ring`             | `Highlight`                                                         | Color of the focus ring. |
 | `--dwui-outline-offset-focus-ring`            | `2px`                                                               | Offset of the focus ring. |

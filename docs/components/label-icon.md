@@ -4,12 +4,20 @@ Displays an icon and a text label side by side, centered vertically.
 Since the root element is a `<span>`, it can be safely used inside inline contexts such as `<label>` or `<a>` without breaking the layout.
 
 ```vue
+<script setup lang="ts">
+import { LabelIcon } from '@digitalwalletcorp/vue-core';
+import type { LabelPreset } from '@digitalwalletcorp/vue-core';
+import { SvgMagnifyingGlass } from '@digitalwalletcorp/vue-svg-icons';
+
+const searchPreset: LabelPreset = { icon: SvgMagnifyingGlass, label: 'Search' };
+</script>
+
 <template>
   <!-- Display icon and label from a preset -->
-  <LabelIcon :preset="labelPresets.search" />
+  <LabelIcon :preset="searchPreset" />
 
   <!-- Override the label text only -->
-  <LabelIcon :preset="labelPresets.search">DUPLICATE DETAIL</LabelIcon>
+  <LabelIcon :preset="searchPreset">DUPLICATE DETAIL</LabelIcon>
 
   <!-- Specify both via slots without using a preset -->
   <LabelIcon>

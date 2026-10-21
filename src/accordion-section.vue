@@ -7,7 +7,7 @@
       ref="refContents"
       class="dwui-accordion-section-contents"
       :class="[
-        shrinkable ? pageContext.expanded ? 'dwui-expanded' : 'dwui-shrunk' : '',
+        shrinkable ? expanded ? 'dwui-expanded' : 'dwui-shrunk' : '',
         { 'dwui-no-gradient': props.noGradient }
       ]"
     >
@@ -21,7 +21,7 @@
         type="button"
         class="dwui-accordion-section-toggle"
         :disabled="props.disabled"
-        :aria-expanded="pageContext.expanded"
+        :aria-expanded="expanded"
         @click.stop="onClickToggle"
       >
         <LabelIcon v-if="toggleIcon() != null || toggleLabel != null">
@@ -43,7 +43,7 @@
         </LabelIcon>
         <SvgTriangleButton
           v-else
-          :direction="pageContext.expanded ? 'up' : 'down'"
+          :direction="expanded ? 'up' : 'down'"
         />
       </button>
     </div>
@@ -51,7 +51,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, ref } from 'vue';
 import type { Component, Slot } from 'vue';
 import { SvgTriangleButton } from '@digitalwalletcorp/vue-svg-icons';
 import LabelIcon from '@/label-icon.vue';
@@ -63,37 +63,46 @@ import type { LabelPreset } from '@/types/label-preset';
 export interface Props {
   /** trueの場合、開閉ボタンを無効にする */
   disabled?: boolean;
-  /** trueの場合、開いた状態で表示する デフォルト false */
+  /** trueの場合、開いた状態で表示する デフォルト false。v-model:expanded で束縛しないときの初期値 */
   initialExpand?: boolean;
   /** trueの場合、縮めたときに中身の下側をぼかさない */
   noGradient?: boolean;
   /** 縮めているときの開閉ボタン(開く)のラベル */
-  openLabel?: string;
+  expandLabel?: string;
   /** 開いているときの開閉ボタン(閉じる)のラベル */
-  closeLabel?: string;
+  collapseLabel?: string;
   /** 縮めているときの開閉ボタン(開く)のアイコンとラベル */
-  openPreset?: LabelPreset;
+  expandPreset?: LabelPreset;
   /** 開いているときの開閉ボタン(閉じる)のアイコンとラベル */
-  closePreset?: LabelPreset;
+  collapsePreset?: LabelPreset;
 }
 const props = defineProps<Props>();
 
 export interface Slots {
   /** 縮めているときの開閉ボタン(開く)のアイコン */
-  'open-icon'?(): unknown;
+  'expand-icon'?(): unknown;
   /** 開いているときの開閉ボタン(閉じる)のアイコン */
-  'close-icon'?(): unknown;
+  'collapse-icon'?(): unknown;
   default?(): unknown;
 }
 const slots = defineSlots<Slots>();
 
 const refContents = ref<HTMLElement>();
-const pageContext = reactive({
-  expanded: true
+// 真偽値の prop は未指定だと false に変換されるため、未指定を undefined のまま受けるよう既定値を明示する
+/** 親が v-model:expanded で束縛したときの開閉状態。束縛しなければ undefined */
+const model = defineModel<boolean | undefined>('expanded', { default: undefined });
+/** 束縛しないときの開閉状態 */
+const localExpanded = ref(!!props.initialExpand);
+const expanded = computed({
+  get: (): boolean => model.value ?? localExpanded.value,
+  set: (value: boolean): void => {
+    localExpanded.value = value;
+    model.value = value;
+  }
 });
 const shrinkable = useShrinkable(refContents);
 
-const togglePreset = computed((): LabelPreset | undefined => pageContext.expanded ? props.closePreset : props.openPreset);
+const togglePreset = computed((): LabelPreset | undefined => expanded.value ? props.collapsePreset : props.expandPreset);
 
 /**
  * 開閉ボタンに表示するアイコン。スロットは関数のままコンポーネントとして描画する
@@ -102,7 +111,7 @@ const togglePreset = computed((): LabelPreset | undefined => pageContext.expande
  * @returns {Slot | Component | undefined}
  */
 const toggleIcon = (): Slot | Component | undefined => {
-  const slot = pageContext.expanded ? slots['close-icon'] : slots['open-icon'];
+  const slot = expanded.value ? slots['collapse-icon'] : slots['expand-icon'];
   return (slot as Slot | undefined) ?? togglePreset.value?.icon;
 };
 
@@ -112,12 +121,12 @@ const toggleIcon = (): Slot | Component | undefined => {
  * @returns {Record<string, unknown> | undefined}
  */
 const toggleIconProps = (): Record<string, unknown> | undefined => {
-  const slot = pageContext.expanded ? slots['close-icon'] : slots['open-icon'];
+  const slot = expanded.value ? slots['collapse-icon'] : slots['expand-icon'];
   return slot == null ? togglePreset.value?.iconProps : undefined;
 };
 
 const toggleLabel = computed((): string | undefined => {
-  const label = pageContext.expanded ? props.closeLabel : props.openLabel;
+  const label = expanded.value ? props.collapseLabel : props.expandLabel;
   if (label != null) {
     return label;
   }
@@ -126,12 +135,8 @@ const toggleLabel = computed((): string | undefined => {
 });
 
 const onClickToggle = () => {
-  pageContext.expanded = !pageContext.expanded;
+  expanded.value = !expanded.value;
 };
-
-onMounted(() => {
-  pageContext.expanded = !!props.initialExpand;
-});
 </script>
 
 <style>

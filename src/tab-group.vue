@@ -10,28 +10,32 @@ TabContentを並べてタブで切り替える
     >
       <div
         class="dwui-tab-headers"
+        role="tablist"
         :class="props.headerClass"
         :style="props.headerStyle"
       >
         <template
           v-for="tab in tabs"
-          :key="tab.labelId"
+          :key="tab.tabId"
         >
           <input
-            :id="`${groupName}-${tab.labelId}`"
+            :id="`${groupName}-${tab.tabId}`"
             type="radio"
             class="dwui-tab-radio"
+            role="tab"
             :name="groupName"
             :disabled="tab.disabled"
-            :checked="tab.labelId === activeLabelId"
-            @change="onChangeTab(tab.labelId)"
+            :checked="tab.tabId === activeTabId"
+            :aria-selected="tab.tabId === activeTabId ? 'true' : 'false'"
+            :aria-controls="`${groupName}-${tab.tabId}-panel`"
+            @change="onChangeTab(tab.tabId)"
           >
           <label
-            :for="`${groupName}-${tab.labelId}`"
+            :for="`${groupName}-${tab.tabId}`"
             class="dwui-tab-item"
             :class="[tab.status != null ? `dwui-tab-${tab.status}` : undefined, tab.headerClass]"
             :style="tab.headerStyle"
-            :data-test-tab-content-control="tab.labelId"
+            :data-test-tab-content-control="tab.tabId"
           >
             <LabelIcon>
               <template
@@ -40,7 +44,7 @@ TabContentを並べてタブで切り替える
               >
                 <component :is="tab.icon" />
               </template>
-              {{ tab.description }}
+              {{ tab.label }}
             </LabelIcon>
           </label>
         </template>
@@ -63,7 +67,7 @@ import type { TabContentStatus } from '@/internal/tab-group-context';
 export interface Props {
   /** ラジオボタンのname。未指定なら自動で採番する */
   tabGroupName?: string;
-  /** selectedTabLabelIdが未指定のとき、trueならdisabledでない最初のタブを選ぶ。falseなら先頭のタブ(disabledなら中身は空になる) */
+  /** selectedTabIdが未指定のとき、trueならdisabledでない最初のタブを選ぶ。falseなら先頭のタブ(disabledなら中身は空になる) */
   selectFirstEnabled?: boolean;
   /** タブの見出しを並べる部分に付けるclass */
   headerClass?: ClassValue;
@@ -74,16 +78,11 @@ export interface Props {
 }
 const props = defineProps<Props>();
 
-export interface Emits {
-  (e: 'emit:changeSelectedTab', labelId: string): void;
-}
-const emit = defineEmits<Emits>();
-
 /**
  * 選択するタブのlabelId。未指定なら先頭のタブ
- * 親がいつ代入しても選び直せるよう、v-model:selected-tab-label-idで同期する前提とする
+ * 親がいつ代入しても選び直せるよう、v-model:selected-tab-idで同期する前提とする
  */
-const selectedLabelId = defineModel<string>('selectedTabLabelId');
+const selectedTabId = defineModel<string>('selectedTabId');
 
 export interface Slots {
   default?(): VNode[];
@@ -94,8 +93,8 @@ const slots = defineSlots<Slots>();
 
 /** タブの見出しの描画に使う、TabContentの指定 */
 interface TabHeader {
-  labelId: string;
-  description: string;
+  tabId: string;
+  label: string;
   disabled: boolean;
   status?: TabContentStatus;
   headerClass?: ClassValue;
@@ -107,7 +106,7 @@ const groupName = props.tabGroupName ?? useId();
 
 /**
  * TabContentのVNodeから見出しの指定を取り出す
- * propsのキーはテンプレートの書き方(label-id / labelId)のまま入っているため、両方を見る
+ * propsのキーはテンプレートの書き方(tab-id / tabId)のまま入っているため、両方を見る
  *
  * @param {VNode} vnode
  * @returns {TabHeader | undefined}
@@ -120,8 +119,8 @@ const toTabHeader = (vnode: VNode): TabHeader | undefined => {
   const vnodeProps = vnode.props ?? {};
   const disabled = vnodeProps.disabled;
   return {
-    labelId: String(vnodeProps['label-id'] ?? vnodeProps.labelId),
-    description: vnodeProps.description,
+    tabId: String(vnodeProps['tab-id'] ?? vnodeProps.tabId),
+    label: vnodeProps.label,
     // 属性だけを書いた場合(<TabContent disabled>)は空文字になる
     disabled: disabled === '' || !!disabled,
     status: vnodeProps.status,
@@ -148,24 +147,23 @@ const tabs = computed((): TabHeader[] => {
 });
 
 // 選ばれるまでは先頭のタブを選択中とする。スロットは描画中に読む必要があるため、setupの時点では先頭を確定しない
-const activeLabelId = computed((): string | undefined => {
-  if (selectedLabelId.value != null) {
-    return selectedLabelId.value;
+const activeTabId = computed((): string | undefined => {
+  if (selectedTabId.value != null) {
+    return selectedTabId.value;
   }
   const first = props.selectFirstEnabled ? tabs.value.find(tab => !tab.disabled) : tabs.value[0];
-  return first?.labelId;
+  return first?.tabId;
 });
 // タブの中身はactivatedを契機にAPIを呼ぶため、親の画面のonMountedで検索条件が整う前に通知しないよう、マウント後に通知を始める
 const mounted = ref(false);
-provide(tabGroupContextKey, { activeLabelId, mounted, loadingSlot: () => slots.loading });
+provide(tabGroupContextKey, { groupName, activeTabId, mounted, loadingSlot: () => slots.loading });
 
 onMounted(() => {
   mounted.value = true;
 });
 
-const onChangeTab = (labelId: string) => {
-  selectedLabelId.value = labelId;
-  emit('emit:changeSelectedTab', labelId);
+const onChangeTab = (tabId: string) => {
+  selectedTabId.value = tabId;
 };
 </script>
 

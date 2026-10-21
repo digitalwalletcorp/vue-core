@@ -2,7 +2,7 @@
  * 基準要素(アンカー)に対するパネルの配置。向きと揃えをハイフンでつなぐ
  * 向きだけを指定したときは中央揃え
  */
-export type Placement =
+export type PopoverPlacement =
   | 'top' | 'top-start' | 'top-end'
   | 'bottom' | 'bottom-start' | 'bottom-end'
   | 'left' | 'left-start' | 'left-end'
@@ -26,7 +26,7 @@ export interface Size {
 
 export interface AnchoredPositionOptions {
   /** 配置 */
-  placement: Placement;
+  placement: PopoverPlacement;
   /** アンカーとパネルの間隔 */
   offset: number;
   /** ビューポートの端との最小の余白 */

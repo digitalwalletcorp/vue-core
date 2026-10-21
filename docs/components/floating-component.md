@@ -2,7 +2,7 @@
 
 A window that floats over the page, with a title and a close button.
 Unlike `OverlayBox`, it has no backdrop, so the page behind it stays usable and several windows can be open at once.
-The window can be moved by dragging it and resized by dragging any of its corners. The resize grip is shown in the bottom-right corner only.
+The window can be resized by dragging any of its corners, and moved by dragging it when `dragMode` is set. The resize grip is shown in the bottom-right corner only.
 Clicking a window brings it to the front.
 
 Open it from code with `showFloatingComponent()` or `showFloatingMessage()`.

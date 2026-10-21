@@ -1,7 +1,7 @@
 <!--
 オーバーレイボックス
 画面全体に暗幕を掛け、その上に見出しと閉じるボタンの付いたウィンドウを表示する。
-閉じるボタン・Esc・暗幕のクリック(backdropClosing)で閉じる。ウィンドウはドラッグで移動でき、右下のつまみでリサイズできる。
+閉じるボタン・Esc・暗幕のクリック(closeOnBackdrop)で閉じる。ウィンドウはドラッグで移動でき、右下のつまみでリサイズできる。
 中に置いた要素が body 直下に描画するツールチップやドロップダウンを隠さないよう、<dialog> の最前面表示ではなく z-index で前面に出す。
 FloatingComponent とは開いた順に重なり、後から開いたものが前面に出る。
 -->
@@ -47,14 +47,15 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import MovableWindow from '@/internal/movable-window.vue';
 import { openedOverlayBoxes } from '@/internal/opened-overlay-boxes';
 import { nextWindowOrder } from '@/internal/window-order';
+import type { MovableWindowDragMode } from '@/types/movable-window';
 
 export interface Props {
   /** 見出し。title スロットで差し替えられる */
   title?: string;
   /** ドラッグで移動するときに掴む範囲。body はウィンドウ全体、header は見出しだけ。未指定なら移動できない */
-  dragMode?: 'body' | 'header';
+  dragMode?: MovableWindowDragMode;
   /** 暗幕のクリックで閉じる */
-  backdropClosing?: boolean;
+  closeOnBackdrop?: boolean;
   /** ウィンドウに暗幕とスピナーを重ね、中身を操作できなくする */
   loading?: boolean;
   /** 閉じるボタンの読み上げ名 */
@@ -63,7 +64,7 @@ export interface Props {
 const props = withDefaults(defineProps<Props>(), {
   title: undefined,
   dragMode: undefined,
-  backdropClosing: false,
+  closeOnBackdrop: false,
   loading: false,
   closeLabel: 'Close'
 });
@@ -92,7 +93,7 @@ const boxKey = Symbol('dwui-overlay-box');
 let previousFocus: HTMLElement | null = null;
 
 const onClickBackdrop = (): void => {
-  if (props.backdropClosing) {
+  if (props.closeOnBackdrop) {
     open.value = false;
   }
 };

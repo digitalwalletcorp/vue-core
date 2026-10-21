@@ -126,12 +126,12 @@ describe('OverlayBox', () => {
       expect(wrapper.emitted('emit:close')).toHaveLength(1);
     });
 
-    it('closes by clicking the backdrop only with backdropClosing', async () => {
+    it('closes by clicking the backdrop only with closeOnBackdrop', async () => {
       const wrapper = mountBox();
       await wrapper.find('.dwui-overlay-box-backdrop').trigger('click');
       expect(wrapper.emitted('update:open')).toBeUndefined();
 
-      await wrapper.setProps({ backdropClosing: true });
+      await wrapper.setProps({ closeOnBackdrop: true });
       await wrapper.find('.dwui-overlay-box-backdrop').trigger('click');
       expect(wrapper.emitted('update:open')).toEqual([[false]]);
     });

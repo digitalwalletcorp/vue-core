@@ -10,6 +10,7 @@ SSRではライトの状態で描画されるため、一瞬ちらつきが発�
     type="button"
     role="switch"
     class="dwui-dark-mode-selector"
+    :aria-label="props.label"
     :aria-checked="isDark"
     @click="onClickToggle"
   >
@@ -30,9 +31,12 @@ type ColorScheme = 'light' | 'dark';
 export interface Props {
   /** 選んだモードを保存する localStorage のキー */
   storageKey?: string;
+  /** スイッチの読み上げ名 */
+  label?: string;
 }
 const props = withDefaults(defineProps<Props>(), {
-  storageKey: 'dwui-color-scheme'
+  storageKey: 'dwui-color-scheme',
+  label: 'Dark mode'
 });
 
 export interface Emits {

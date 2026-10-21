@@ -8,6 +8,7 @@
     ref="refTrigger"
     class="dwui-icon-popper"
     tabindex="0"
+    :aria-label="props.label"
     :aria-describedby="panelId"
     v-bind="attrs"
     @pointerenter="onPointerEnter"
@@ -41,18 +42,20 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, useAttrs, useId } from 'vue';
 import AnchoredPopover from '@/internal/anchored-popover.vue';
-import type { Placement } from '@/internal/anchored-position';
+import type { PopoverPlacement } from '@/internal/anchored-position';
 
 // ルートがトリガーとパネルの2つなので、属性はトリガーに明示的に渡す
 defineOptions({ inheritAttrs: false });
 
 interface Props {
   /** アイコンに対するパネルの表示位置。収まらないときは反対側に出す */
-  placement: Placement;
+  placement: PopoverPlacement;
   /** アイコンを指す矢印をパネルに付ける */
   arrow: boolean;
   /** パネルに付けるクラス。利用側のコンポーネントがパネルのスタイル変数を割り当てるのに使う */
   popoverClass: string;
+  /** アイコンの読み上げ名。利用側が aria-label 属性を渡したときはそちらが優先される */
+  label: string;
 }
 const props = defineProps<Props>();
 

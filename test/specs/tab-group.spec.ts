@@ -30,13 +30,37 @@ describe('TabGroup / TabContent', () => {
         components: { TabGroup, TabContent },
         template: `
           <TabGroup>
-            <TabContent label-id="a" description="Basic">A</TabContent>
-            <TabContent label-id="b" description="History">B</TabContent>
+            <TabContent tab-id="a" label="Basic">A</TabContent>
+            <TabContent tab-id="b" label="History">B</TabContent>
           </TabGroup>
         `
       });
       expect(wrapper.findAll('.dwui-tab-item').map(item => item.text())).toEqual(['Basic', 'History']);
       expect(wrapper.find('.dwui-tab-radio:checked + .dwui-tab-item').text()).toBe('Basic');
+    });
+
+    it('links the headers and the panels with the tabs pattern roles', () => {
+      const wrapper = mount({
+        components: { TabGroup, TabContent },
+        template: `
+          <TabGroup tab-group-name="g">
+            <TabContent tab-id="a" label="Basic">A</TabContent>
+            <TabContent tab-id="b" label="History">B</TabContent>
+          </TabGroup>
+        `
+      });
+      expect(wrapper.find('.dwui-tab-headers').attributes('role')).toBe('tablist');
+      const [first, second] = wrapper.findAll('.dwui-tab-radio');
+      expect(first.attributes('role')).toBe('tab');
+      expect(first.attributes('aria-selected')).toBe('true');
+      expect(second.attributes('aria-selected')).toBe('false');
+      expect(first.attributes('aria-controls')).toBe('g-a-panel');
+      const panel = wrapper.find('[data-test-tab-content="a"]');
+      expect(panel.attributes('role')).toBe('tabpanel');
+      expect(panel.attributes('id')).toBe('g-a-panel');
+      expect(panel.attributes('aria-labelledby')).toBe(first.attributes('id'));
+      expect(panel.attributes('aria-checked')).toBeUndefined();
+      expect(panel.attributes('aria-label')).toBeUndefined();
     });
 
     it('renders headers of TabContents rendered by v-for', () => {
@@ -45,7 +69,7 @@ describe('TabGroup / TabContent', () => {
         setup: () => ({ items: ['x', 'y', 'z'] }),
         template: `
           <TabGroup>
-            <TabContent v-for="item in items" :key="item" :label-id="item" :description="item.toUpperCase()">{{ item }}</TabContent>
+            <TabContent v-for="item in items" :key="item" :tab-id="item" :label="item.toUpperCase()">{{ item }}</TabContent>
           </TabGroup>
         `
       });
@@ -54,15 +78,15 @@ describe('TabGroup / TabContent', () => {
 
     it('recognizes TabContent by its component type, not by its props', () => {
       const Other = markRaw(defineComponent({
-        props: { labelId: String, description: String },
+        props: { tabId: String, label: String },
         setup: () => () => h('div')
       }));
       const wrapper = mount({
         components: { TabGroup, TabContent, Other },
         template: `
           <TabGroup>
-            <Other label-id="x" description="Other" />
-            <TabContent label-id="a" description="">A</TabContent>
+            <Other tab-id="x" label="Other" />
+            <TabContent tab-id="a" label="">A</TabContent>
           </TabGroup>
         `
       });
@@ -76,11 +100,11 @@ describe('TabGroup / TabContent', () => {
         setup: () => ({ DummyIcon }),
         template: `
           <TabGroup>
-            <TabContent label-id="a" description="Basic">
+            <TabContent tab-id="a" label="Basic">
               <template #icon><component :is="DummyIcon" /></template>
               contents
             </TabContent>
-            <TabContent label-id="b" description="History">B</TabContent>
+            <TabContent tab-id="b" label="History">B</TabContent>
           </TabGroup>
         `
       });
@@ -96,8 +120,8 @@ describe('TabGroup / TabContent', () => {
         components: { TabGroup, TabContent },
         template: `
           <TabGroup>
-            <TabContent label-id="a" description="Basic" status="error" header-class="custom">A</TabContent>
-            <TabContent label-id="b" description="History" status="warn">B</TabContent>
+            <TabContent tab-id="a" label="Basic" status="error" header-class="custom">A</TabContent>
+            <TabContent tab-id="b" label="History" status="warn">B</TabContent>
           </TabGroup>
         `
       });
@@ -111,8 +135,8 @@ describe('TabGroup / TabContent', () => {
         components: { TabGroup, TabContent },
         template: `
           <TabGroup>
-            <TabContent label-id="a" description="Basic">A</TabContent>
-            <TabContent label-id="b" description="History" disabled>B</TabContent>
+            <TabContent tab-id="a" label="Basic">A</TabContent>
+            <TabContent tab-id="b" label="History" disabled>B</TabContent>
           </TabGroup>
         `
       });
@@ -126,45 +150,45 @@ describe('TabGroup / TabContent', () => {
       const wrapper = mount({
         components: { TabGroup, TabContent },
         template: `
-          <TabGroup selected-tab-label-id="b">
-            <TabContent label-id="a" description="Basic">A</TabContent>
-            <TabContent label-id="b" description="History">B</TabContent>
+          <TabGroup selected-tab-id="b">
+            <TabContent tab-id="a" label="Basic">A</TabContent>
+            <TabContent tab-id="b" label="History">B</TabContent>
           </TabGroup>
         `
       });
-      expect(wrapper.find('[data-test-tab-content="a"]').attributes('aria-checked')).toBe('false');
-      expect(wrapper.find('[data-test-tab-content="b"]').attributes('aria-checked')).toBe('true');
+      expect(wrapper.find('[data-test-tab-content=\"a\"]').attributes('hidden')).toBeDefined();
+      expect(wrapper.find('[data-test-tab-content=\"b\"]').attributes('hidden')).toBeUndefined();
     });
 
-    it('switches the tab and emits emit:changeSelectedTab when a header is selected', async () => {
+    it('switches the tab and emits update:selectedTabId when a header is selected', async () => {
       const wrapper = mount(TabGroup, {
         slots: {
           default: () => [
-            h(TabContent, { labelId: 'a', description: 'Basic' }, () => 'A'),
-            h(TabContent, { labelId: 'b', description: 'History' }, () => 'B')
+            h(TabContent, { tabId: 'a', label: 'Basic' }, () => 'A'),
+            h(TabContent, { tabId: 'b', label: 'History' }, () => 'B')
           ]
         }
       });
       await wrapper.findAll('.dwui-tab-radio')[1].trigger('change');
-      expect(wrapper.emitted('emit:changeSelectedTab')).toEqual([['b']]);
-      expect(wrapper.find('[data-test-tab-content="b"]').attributes('aria-checked')).toBe('true');
+      expect(wrapper.emitted('update:selectedTabId')).toEqual([['b']]);
+      expect(wrapper.find('[data-test-tab-content=\"b\"]').attributes('hidden')).toBeUndefined();
     });
 
-    it('follows changes of selectedTabLabelId', async () => {
+    it('follows changes of selectedTabId', async () => {
       const selected = ref('a');
       const wrapper = mount({
         components: { TabGroup, TabContent },
         setup: () => ({ selected }),
         template: `
-          <TabGroup :selected-tab-label-id="selected">
-            <TabContent label-id="a" description="Basic">A</TabContent>
-            <TabContent label-id="b" description="History">B</TabContent>
+          <TabGroup :selected-tab-id="selected">
+            <TabContent tab-id="a" label="Basic">A</TabContent>
+            <TabContent tab-id="b" label="History">B</TabContent>
           </TabGroup>
         `
       });
       selected.value = 'b';
       await nextTick();
-      expect(wrapper.find('[data-test-tab-content="b"]').attributes('aria-checked')).toBe('true');
+      expect(wrapper.find('[data-test-tab-content=\"b\"]').attributes('hidden')).toBeUndefined();
     });
   });
 
@@ -175,9 +199,9 @@ describe('TabGroup / TabContent', () => {
         components: { TabGroup, TabContent },
         setup: () => ({ selected }),
         template: `
-          <TabGroup v-model:selected-tab-label-id="selected">
-            <TabContent label-id="a" description="Basic">A</TabContent>
-            <TabContent label-id="b" description="History">B</TabContent>
+          <TabGroup v-model:selected-tab-id="selected">
+            <TabContent tab-id="a" label="Basic">A</TabContent>
+            <TabContent tab-id="b" label="History">B</TabContent>
           </TabGroup>
         `
       });
@@ -187,7 +211,7 @@ describe('TabGroup / TabContent', () => {
       // 保存後に先頭へ戻すなど、親から選び直す
       selected.value = 'a';
       await nextTick();
-      expect(wrapper.find('[data-test-tab-content="a"]').attributes('aria-checked')).toBe('true');
+      expect(wrapper.find('[data-test-tab-content=\"a\"]').attributes('hidden')).toBeUndefined();
     });
 
     it('selects the first tab even if it is disabled by default', () => {
@@ -195,13 +219,13 @@ describe('TabGroup / TabContent', () => {
         components: { TabGroup, TabContent },
         template: `
           <TabGroup>
-            <TabContent label-id="a" description="Basic" disabled>A</TabContent>
-            <TabContent label-id="b" description="History">B</TabContent>
+            <TabContent tab-id="a" label="Basic" disabled>A</TabContent>
+            <TabContent tab-id="b" label="History">B</TabContent>
           </TabGroup>
         `
       });
       expect(wrapper.find('.dwui-tab-radio:checked + .dwui-tab-item').text()).toBe('Basic');
-      expect(wrapper.find('[data-test-tab-content="b"]').attributes('aria-checked')).toBe('false');
+      expect(wrapper.find('[data-test-tab-content=\"b\"]').attributes('hidden')).toBeDefined();
     });
 
     it('selects the first enabled tab with selectFirstEnabled', () => {
@@ -209,12 +233,12 @@ describe('TabGroup / TabContent', () => {
         components: { TabGroup, TabContent },
         template: `
           <TabGroup select-first-enabled>
-            <TabContent label-id="a" description="Basic" disabled>A</TabContent>
-            <TabContent label-id="b" description="History">B</TabContent>
+            <TabContent tab-id="a" label="Basic" disabled>A</TabContent>
+            <TabContent tab-id="b" label="History">B</TabContent>
           </TabGroup>
         `
       });
-      expect(wrapper.find('[data-test-tab-content="b"]').attributes('aria-checked')).toBe('true');
+      expect(wrapper.find('[data-test-tab-content=\"b\"]').attributes('hidden')).toBeUndefined();
     });
   });
 
@@ -224,8 +248,8 @@ describe('TabGroup / TabContent', () => {
         components: { TabGroup, TabContent, Probe },
         template: `
           <TabGroup>
-            <TabContent v-slot="{ activated }" label-id="a" description="Basic"><Probe :activated="activated" /></TabContent>
-            <TabContent v-slot="{ activated }" label-id="b" description="History"><Probe :activated="activated" /></TabContent>
+            <TabContent v-slot="{ activated }" tab-id="a" label="Basic"><Probe :activated="activated" /></TabContent>
+            <TabContent v-slot="{ activated }" tab-id="b" label="History"><Probe :activated="activated" /></TabContent>
           </TabGroup>
         `
       });
@@ -249,7 +273,7 @@ describe('TabGroup / TabContent', () => {
         components: { TabGroup, TabContent, Recorder },
         template: `
           <TabGroup>
-            <TabContent v-slot="{ activated }" label-id="a" description="Basic"><Recorder :activated="activated" /></TabContent>
+            <TabContent v-slot="{ activated }" tab-id="a" label="Basic"><Recorder :activated="activated" /></TabContent>
           </TabGroup>
         `
       });
@@ -261,7 +285,7 @@ describe('TabGroup / TabContent', () => {
         components: { TabGroup, TabContent },
         template: `
           <TabGroup>
-            <TabContent v-slot="{ setLoading }" label-id="a" description="Basic">
+            <TabContent v-slot="{ setLoading }" tab-id="a" label="Basic">
               <button class="start" @click="setLoading(true)" />
               <button class="stop" @click="setLoading(false)" />
             </TabContent>
@@ -283,7 +307,7 @@ describe('TabGroup / TabContent', () => {
         template: `
           <TabGroup>
             <template #loading><span class="custom-loading" /></template>
-            <TabContent v-slot="{ setLoading }" label-id="a" description="Basic">
+            <TabContent v-slot="{ setLoading }" tab-id="a" label="Basic">
               <button class="start" @click="setLoading(true)" />
             </TabContent>
           </TabGroup>
@@ -299,7 +323,7 @@ describe('TabGroup / TabContent', () => {
     it('renders the headers on the server when teleport is not given', async () => {
       const app = createSSRApp({
         render: () => h(TabGroup, null, {
-          default: () => [h(TabContent, { labelId: 'a', description: 'Basic' }, () => 'A')]
+          default: () => [h(TabContent, { tabId: 'a', label: 'Basic' }, () => 'A')]
         })
       });
       const html = await renderToString(app);

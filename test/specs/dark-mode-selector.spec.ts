@@ -55,6 +55,11 @@ describe('DarkModeSelector', () => {
     expect(wrapper.find('.dwui-dark-mode-selector-icon-dark svg').exists()).toBe(true);
   });
 
+  it('names the switch with label', () => {
+    expect(mount(DarkModeSelector).attributes('aria-label')).toBe('Dark mode');
+    expect(mount(DarkModeSelector, { props: { label: 'ダークモード' } }).attributes('aria-label')).toBe('ダークモード');
+  });
+
   it('follows the OS setting when nothing is stored', async () => {
     osDark = true;
     const wrapper = mount(DarkModeSelector);

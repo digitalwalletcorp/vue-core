@@ -8,6 +8,7 @@
     ref="refButton"
     type="button"
     class="dwui-help-button"
+    :aria-label="props.label"
     v-bind="attrs"
   >
     <slot name="icon">
@@ -32,20 +33,23 @@
 import { onMounted, ref, useAttrs } from 'vue';
 import { SvgQuestion } from '@digitalwalletcorp/vue-svg-icons';
 import AnchoredPopover from '@/internal/anchored-popover.vue';
-import type { Placement } from '@/internal/anchored-position';
+import type { PopoverPlacement } from '@/internal/anchored-position';
 
 // ルートが button と パネルの2つなので、属性は button に明示的に渡す
 defineOptions({ inheritAttrs: false });
 
 export interface Props {
   /** ボタンに対するパネルの表示位置。収まらないときは反対側に出す */
-  placement?: Placement;
+  placement?: PopoverPlacement;
   /** ボタンを指す矢印をパネルに付ける */
   arrow?: boolean;
+  /** ボタンの読み上げ名。aria-label 属性を渡したときはそちらが優先される */
+  label?: string;
 }
 const props = withDefaults(defineProps<Props>(), {
   placement: 'bottom-start',
-  arrow: false
+  arrow: false,
+  label: 'Help'
 });
 
 export interface Emits {

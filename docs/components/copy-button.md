@@ -44,7 +44,8 @@ The component only handles copying the value. You can use the `emit:copy` handle
 
 | Prop    | Type                                           | Default | Description |
 | ------- | ---------------------------------------------- | ------- | ----------- |
-| `value` | `string \| number \| (() => string \| number)` |         | Required. The value to copy. Passing a function defers evaluation until clicked (lazy evaluation), ensuring dynamic data is generated at the exact moment of click without rendering overhead. |
+| `value` | `string \| number \| (() => string \| number)` |          | Required. The value to copy. Passing a function defers evaluation until clicked (lazy evaluation), ensuring dynamic data is generated at the exact moment of click without rendering overhead. |
+| `label` | `string`                                       | `'Copy'` | The accessible name of the button. Not used when the default slot gives the button text. |
 
 ```vue
 <!-- Static Value: Evaluated on component render -->
