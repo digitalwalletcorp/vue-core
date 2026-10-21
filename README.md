@@ -181,7 +181,7 @@ const onClickDelete = async () => {
 | [`AccordionSection`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/accordion-section.md) | An area whose contents can be collapsed and expanded with a toggle button below them. |
 | [`CopyButton`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/copy-button.md) | A button that copies a value to the clipboard. |
 | [`DarkModeSelector`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/dark-mode-selector.md) | A switch that toggles between light and dark mode and remembers the choice. |
-| [`DataTable`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/data-table.md) | A table for a list of records, with sortable, reorderable and resizable headers, row selection, and paging controls. |
+| [`DataTable`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/data-table.md) | A table for a list of records, with sortable and resizable headers, row selection, and paging controls. |
 | [`HelpButton`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/help-button.md) | A question-mark button that shows its contents in a popover next to the button. |
 | [`HelpPopper`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/help-popper.md) | A question-mark icon that shows its contents in a tooltip while hovered or focused. |
 | [`HourglassLoading`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/hourglass-loading.md) | Shows an hourglass in place of a value while it is loading. |

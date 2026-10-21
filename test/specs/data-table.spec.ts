@@ -314,115 +314,83 @@ describe('DataTable', () => {
   });
 
   describe('sorting', () => {
-    it('emits the rows sorted ascending, then descending, and shows the caret', async () => {
-      const { wrapper, table } = mountHost();
-      const amount = wrapper.findAll('.dwui-data-table-sort')[2];
-      await amount.trigger('click');
-      expect((table.emitted('emit:sortData')?.[0][0] as Row[]).map(row => row.id)).toEqual([2, 1, 3]);
-      expect(wrapper.findAll('th')[2].attributes('aria-sort')).toBe('ascending');
-      expect(wrapper.findAll('th')[2].find('svg').exists()).toBe(true);
-      expect(wrapper.findAll('th')[0].find('svg').exists()).toBe(false);
-      await amount.trigger('click');
-      expect((table.emitted('emit:sortData')?.[1][0] as Row[]).map(row => row.id)).toEqual([3, 1, 2]);
-      expect(wrapper.findAll('th')[2].attributes('aria-sort')).toBe('descending');
-      expect(exposed(wrapper).getSortContext()).toEqual({ sortKey: 'amount', descending: true });
-    });
-
-    it('does not change the given list', async () => {
-      const list = [...rows];
-      const { wrapper } = mountHost({ dataList: list });
-      await wrapper.findAll('.dwui-data-table-sort')[0].trigger('click');
-      expect(list.map(row => row.id)).toEqual([1, 2, 3]);
-    });
-
-    it('uses the compare function of the header when given', async () => {
-      const { wrapper, table } = mountHost({
-        headers: [{ id: 'name', label: 'Name', compare: (a: Row, b: Row) => a.name.length - b.name.length }]
+    describe('page mode', () => {
+      it('emits the rows sorted ascending, then descending, and shows the caret', async () => {
+        const { wrapper, table } = mountHost({ options: { sortMode: 'page' } });
+        const amount = wrapper.findAll('.dwui-data-table-sort')[2];
+        await amount.trigger('click');
+        expect((table.emitted('emit:sortData')?.[0][0] as Row[]).map(row => row.id)).toEqual([2, 1, 3]);
+        expect(wrapper.findAll('th')[2].attributes('aria-sort')).toBe('ascending');
+        expect(wrapper.findAll('th')[2].find('svg').exists()).toBe(true);
+        expect(wrapper.findAll('th')[0].find('svg').exists()).toBe(false);
+        await amount.trigger('click');
+        expect((table.emitted('emit:sortData')?.[1][0] as Row[]).map(row => row.id)).toEqual([3, 1, 2]);
+        expect(wrapper.findAll('th')[2].attributes('aria-sort')).toBe('descending');
+        expect(exposed(wrapper).getSortContext()).toEqual({ sortKey: 'amount', descending: true });
       });
-      await wrapper.find('.dwui-data-table-sort').trigger('click');
-      expect((table.emitted('emit:sortData')?.[0][0] as Row[]).map(row => row.name)).toEqual(['Taro', 'Jiro', 'Hanako']);
+
+      it('does not change the given list', async () => {
+        const list = [...rows];
+        const { wrapper } = mountHost({ dataList: list, options: { sortMode: 'page' } });
+        await wrapper.findAll('.dwui-data-table-sort')[0].trigger('click');
+        expect(list.map(row => row.id)).toEqual([1, 2, 3]);
+      });
+
+      it('uses the compare function of the header when given', async () => {
+        const { wrapper, table } = mountHost({
+          headers: [{ id: 'name', label: 'Name', compare: (a: Row, b: Row) => a.name.length - b.name.length }],
+          options: { sortMode: 'page' }
+        });
+        await wrapper.find('.dwui-data-table-sort').trigger('click');
+        expect((table.emitted('emit:sortData')?.[0][0] as Row[]).map(row => row.name)).toEqual(['Taro', 'Jiro', 'Hanako']);
+      });
+
+      it('sorts with Enter on the focused header', async () => {
+        const { wrapper, table } = mountHost({ options: { sortMode: 'page' } });
+        const sort = wrapper.find('.dwui-data-table-sort');
+        expect(sort.attributes('role')).toBe('button');
+        expect(sort.attributes('tabindex')).toBe('0');
+        await sort.trigger('keydown', { key: 'Enter' });
+        expect(table.emitted('emit:sortData')).toHaveLength(1);
+      });
+
+      it('does nothing with sortable=false or without rows', async () => {
+        const off = mountHost({ options: { sortMode: 'page', sortable: false } });
+        expect(off.wrapper.find('.dwui-data-table-sort').attributes('role')).toBeUndefined();
+        await off.wrapper.find('.dwui-data-table-sort').trigger('click');
+        expect(off.table.emitted('emit:sortData')).toBeUndefined();
+        const empty = mountHost({ dataList: [], options: { sortMode: 'page' } });
+        await empty.wrapper.find('.dwui-data-table-sort').trigger('click');
+        expect(empty.table.emitted('emit:sortData')).toBeUndefined();
+      });
+
+      it('forgets the sort when loading finishes', async () => {
+        const { wrapper, table } = mountHost({ options: { sortMode: 'page' } });
+        await wrapper.find('.dwui-data-table-sort').trigger('click');
+        await wrapper.setProps({ options: { sortMode: 'page', loading: true } });
+        await wrapper.setProps({ options: { sortMode: 'page', loading: false } });
+        expect(exposed(wrapper).getSortContext()).toEqual({ sortKey: '', descending: false });
+        expect(wrapper.find('th svg').exists()).toBe(false);
+      });
     });
 
-    it('sorts with Enter on the focused header', async () => {
-      const { wrapper, table } = mountHost();
-      const sort = wrapper.find('.dwui-data-table-sort');
-      expect(sort.attributes('role')).toBe('button');
-      expect(sort.attributes('tabindex')).toBe('0');
-      await sort.trigger('keydown', { key: 'Enter' });
-      expect(table.emitted('emit:sortData')).toHaveLength(1);
-    });
+    describe('remote mode', () => {
+      it('notifies the sort condition without sorting the rows, and keeps it after loading', async () => {
+        const { wrapper, table } = mountHost();
+        const amount = wrapper.findAll('.dwui-data-table-sort')[2];
+        await amount.trigger('click');
+        expect(table.emitted('emit:changeSort')).toEqual([[{ sortKey: 'amount', descending: false }]]);
+        expect(table.emitted('emit:sortData')).toBeUndefined();
+        expect(wrapper.findAll('th')[2].attributes('aria-sort')).toBe('ascending');
 
-    it('does nothing with sortable=false or without rows', async () => {
-      const off = mountHost({ options: { sortable: false } });
-      expect(off.wrapper.find('.dwui-data-table-sort').attributes('role')).toBeUndefined();
-      await off.wrapper.find('.dwui-data-table-sort').trigger('click');
-      expect(off.table.emitted('emit:sortData')).toBeUndefined();
-      const empty = mountHost({ dataList: [] });
-      await empty.wrapper.find('.dwui-data-table-sort').trigger('click');
-      expect(empty.table.emitted('emit:sortData')).toBeUndefined();
-    });
+        await wrapper.setProps({ options: { loading: true } });
+        await wrapper.setProps({ options: { loading: false } });
+        expect(wrapper.findAll('th')[2].attributes('aria-sort')).toBe('ascending');
+        expect(exposed(wrapper).getSortContext()).toEqual({ sortKey: 'amount', descending: false });
 
-    it('forgets the sort when loading finishes', async () => {
-      const { wrapper, table } = mountHost();
-      await wrapper.find('.dwui-data-table-sort').trigger('click');
-      await wrapper.setProps({ options: { loading: true } });
-      await wrapper.setProps({ options: { loading: false } });
-      expect(exposed(wrapper).getSortContext()).toEqual({ sortKey: '', descending: false });
-      expect(wrapper.find('th svg').exists()).toBe(false);
-    });
-  });
-
-  describe('reordering', () => {
-    const drop = async (wrapper: ReturnType<typeof mountHost>['wrapper'], from: number, to: number, side: 'left' | 'right') => {
-      const ths = wrapper.findAll('th');
-      await ths[from].find('.dwui-data-table-header').trigger('dragstart', { dataTransfer: { setData: vi.fn() } });
-      const th = ths[to].element as HTMLElement;
-      vi.spyOn(th, 'getBoundingClientRect').mockReturnValue({ left: 100, width: 100 } as DOMRect);
-      await ths[to].trigger('drop', { clientX: side === 'left' ? 120 : 180 });
-    };
-
-    it('moves the header and the cells of every row, and emits the headers in the new order', async () => {
-      const { wrapper, table } = mountHost();
-      await drop(wrapper, 0, 2, 'right');
-      expect(wrapper.findAll('th').map(th => th.text())).toEqual(['Name', 'Amount', 'ID']);
-      expect(bodyRows(wrapper)[0].findAll('td').map(td => td.classes()[0])).toEqual(['name', 'amount', 'no']);
-      const emitted = table.emitted('emit:updateHeader')?.[0][0] as DataTableHeader<Row>[];
-      expect(emitted.map(header => header.id)).toEqual(['name', 'amount', 'id']);
-    });
-
-    it('drops before the target when dropped on its left half', async () => {
-      const { wrapper } = mountHost();
-      await drop(wrapper, 2, 0, 'left');
-      expect(wrapper.findAll('th').map(th => th.text())).toEqual(['Amount', 'ID', 'Name']);
-      expect(bodyRows(wrapper)[2].findAll('td').map(td => td.classes()[0])).toEqual(['amount', 'no', 'name']);
-    });
-
-    it('reorders the cells of rows rendered later', async () => {
-      const { wrapper } = mountHost();
-      await drop(wrapper, 0, 2, 'right');
-      await wrapper.setProps({ dataList: [...rows, { id: 4, name: 'Saburo', amount: '1' }] });
-      await nextTick();
-      expect(bodyRows(wrapper)[3].findAll('td').map(td => td.classes()[0])).toEqual(['name', 'amount', 'no']);
-    });
-
-    it('keeps the order when the emitted headers are written back, and resets when the columns change', async () => {
-      const { wrapper, table } = mountHost();
-      await drop(wrapper, 0, 2, 'right');
-      const emitted = table.emitted('emit:updateHeader')?.[0][0] as DataTableHeader<Row>[];
-      await wrapper.setProps({ headers: emitted });
-      expect(wrapper.findAll('th').map(th => th.text())).toEqual(['Name', 'Amount', 'ID']);
-      expect(bodyRows(wrapper)[0].findAll('td').map(td => td.classes()[0])).toEqual(['name', 'amount', 'no']);
-
-      await wrapper.setProps({ headers: [{ id: 'id', label: 'ID' }, { id: 'name', label: 'Name' }, { id: 'amount', label: 'Amount' }, { id: 'x', label: 'X' }] });
-      expect(wrapper.findAll('th').map(th => th.text())).toEqual(['ID', 'Name', 'Amount', 'X']);
-    });
-
-    it('does not reorder with reorderable=false', async () => {
-      const { wrapper, table } = mountHost({ options: { reorderable: false } });
-      expect(wrapper.find('.dwui-data-table-header').attributes('draggable')).toBe('false');
-      await drop(wrapper, 0, 2, 'right');
-      expect(wrapper.findAll('th').map(th => th.text())).toEqual(['ID', 'Name', 'Amount']);
-      expect(table.emitted('emit:updateHeader')).toBeUndefined();
+        await amount.trigger('click');
+        expect(table.emitted('emit:changeSort')?.[1]).toEqual([{ sortKey: 'amount', descending: true }]);
+      });
     });
   });
 

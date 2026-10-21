@@ -53,15 +53,8 @@
               :style="headerStyle(header)"
               :aria-sort="ariaSort(header.id)"
               scope="col"
-              @dragover.prevent
-              @drop="onDrop($event, index)"
             >
-              <div
-                class="dwui-data-table-header"
-                :draggable="props.reorderable"
-                @dragstart="onDragStart($event, index)"
-                @dragend="onDragEnd"
-              >
+              <div class="dwui-data-table-header">
                 <span
                   class="dwui-data-table-sort"
                   :role="props.sortable ? 'button' : undefined"
@@ -157,9 +150,9 @@ const props = withDefaults(defineProps<DataTableProps<T>>(), {
   showLimit: true,
   showPageSelect: false,
   showNoData: true,
-  reorderable: true,
   resizable: true,
   sortable: true,
+  sortMode: 'remote',
   formatTotalCount: undefined,
   contentClass: undefined,
   contentStyle: undefined,
@@ -172,49 +165,24 @@ const emit = defineEmits<DataTableEmits<T>>();
 
 defineSlots<DataTableSlots<T>>();
 
-/** 列の入れ替えで td に付ける、テンプレートでの元の位置 */
-const COLUMN_ATTRIBUTE = 'data-dwui-column';
-
 const refContent = ref<HTMLDivElement>();
 const refThead = ref<HTMLTableSectionElement>();
 const refTbody = ref<HTMLTableSectionElement>();
 
-/** headers の id の並び。スロットの td はこの順に並んでいる前提 */
-const originalIds = ref<string[]>(props.headers.map(header => header.id));
-/** 表示している列の id の並び */
-const displayIds = ref<string[]>([...originalIds.value]);
 /** 列幅の変更で決めた幅(px)。id をキーにする */
 const widths = ref<Record<string, number>>({});
 /** ソートしているヘッダの id */
 const sortKey = ref('');
 /** 降順でソートしているか */
 const descending = ref(false);
-/** ドラッグ中のヘッダの表示位置 */
-const dragIndex = ref<number>();
 /** 列幅の変更中の、対象の表示位置とポインタの X 座標 */
 const resizing = ref<{ index: number; x: number }>();
 
 let rowObserver: MutationObserver | undefined;
 
-const headerById = computed((): Map<string, DataTableHeader<T>> => {
-  return new Map(props.headers.map(header => [header.id, header]));
-});
-
-/** 表示順に並べ、列幅の変更を反映したヘッダ */
+/** 列幅の変更を反映したヘッダ */
 const innerHeaders = computed((): DataTableHeader<T>[] => {
-  const headers: DataTableHeader<T>[] = [];
-  for (const id of displayIds.value) {
-    const header = headerById.value.get(id);
-    if (header) {
-      headers.push(widths.value[id] == null ? header : { ...header, width: widths.value[id] });
-    }
-  }
-  return headers;
-});
-
-/** 表示位置ごとの、テンプレートでの元の列の位置 */
-const columnOrder = computed((): number[] => {
-  return displayIds.value.map(id => originalIds.value.indexOf(id));
+  return props.headers.map(header => widths.value[header.id] == null ? header : { ...header, width: widths.value[header.id] });
 });
 
 const labels = computed((): DataTableResolvedLabels => {
@@ -336,39 +304,11 @@ const emitHeaders = (): void => {
 };
 
 /**
- * 行に選択状態の class を付け、td を表示順に並べ替える。
+ * 行に選択状態の class を付ける。
  * 行はスロットで描画されるため、描画後の DOM に対してここで反映する
  */
-const syncRow = (tr: HTMLTableRowElement, index: number): void => {
-  tr.classList.toggle('dwui-selected', index === selectedIndex.value);
-  const cells = cellsOf(tr);
-  // ヘッダと td が 1対1 の行だけ並べ替える
-  if (cells.length !== originalIds.value.length) {
-    return;
-  }
-  const tagged = cells[0].hasAttribute(COLUMN_ATTRIBUTE);
-  const reordered = columnOrder.value.some((original, index) => original !== index);
-  if (!tagged && !reordered) {
-    return;
-  }
-  if (!tagged) {
-    // 初めて見る行の td はテンプレートの順に並んでいるので、その位置を元の列の位置として覚える
-    cells.forEach((cell, i) => cell.setAttribute(COLUMN_ATTRIBUTE, String(i)));
-  }
-  const byColumn = new Map(cells.map(cell => [Number(cell.getAttribute(COLUMN_ATTRIBUTE)), cell]));
-  for (const original of columnOrder.value) {
-    const cell = byColumn.get(original);
-    if (cell) {
-      tr.appendChild(cell);
-    }
-  }
-  if (!reordered) {
-    cells.forEach(cell => cell.removeAttribute(COLUMN_ATTRIBUTE));
-  }
-};
-
 const syncRows = (): void => {
-  rows().forEach((tr, index) => syncRow(tr, index));
+  rows().forEach((tr, index) => tr.classList.toggle('dwui-selected', index === selectedIndex.value));
 };
 
 /**
@@ -446,47 +386,19 @@ const onClickSort = (header: DataTableHeader<T>): void => {
   }
   descending.value = sortKey.value === header.id ? !descending.value : false;
   sortKey.value = header.id;
+  emit('emit:changeSort', {
+    sortKey: sortKey.value,
+    descending: descending.value
+  });
+  if (props.sortMode !== 'page') {
+    return;
+  }
   const compare = header.compare ?? ((a: T, b: T): number => {
     const key = header.sortKey ?? header.id;
     return compareValues(getValueByPath(a, key), getValueByPath(b, key), header.type ?? 'string');
   });
   const sorted = [...props.dataList].sort((a, b) => descending.value ? compare(b, a) : compare(a, b));
   emit('emit:sortData', sorted);
-};
-
-const onDragStart = (event: DragEvent, index: number): void => {
-  if (!props.reorderable) {
-    event.preventDefault();
-    return;
-  }
-  // Firefox はデータを設定しないとドラッグが始まらない
-  event.dataTransfer?.setData('text/plain', String(index));
-  dragIndex.value = index;
-};
-
-const onDragEnd = (): void => {
-  dragIndex.value = undefined;
-};
-
-/**
- * ドロップした th の左半分なら th の前、右半分なら th の後ろにドラッグ中の列を移す
- */
-const onDrop = (event: DragEvent, index: number): void => {
-  const source = dragIndex.value;
-  dragIndex.value = undefined;
-  if (!props.reorderable || source == null) {
-    return;
-  }
-  event.preventDefault();
-  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-  const target = event.clientX < rect.left + rect.width / 2 ? index : index + 1;
-  const ids = [...displayIds.value];
-  const [id] = ids.splice(source, 1);
-  ids.splice(source < target ? target - 1 : target, 0, id);
-  if (ids.some((value, i) => value !== displayIds.value[i])) {
-    displayIds.value = ids;
-    emitHeaders();
-  }
 };
 
 /**
@@ -500,7 +412,7 @@ const onResizeStart = (event: PointerEvent, index: number): void => {
   const headerRow = refThead.value?.firstElementChild as HTMLTableRowElement | null;
   const cells = headerRow ? cellsOf(headerRow) : [];
   for (const [i, cell] of cells.entries()) {
-    widths.value[displayIds.value[i]] = cell.getBoundingClientRect().width;
+    widths.value[props.headers[i].id] = cell.getBoundingClientRect().width;
   }
   resizing.value = { index, x: event.clientX };
   (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
@@ -520,7 +432,7 @@ const onResizing = (event: PointerEvent): void => {
   }
   resizing.value.x = event.clientX;
   const index = resizing.value.index;
-  const ids = displayIds.value;
+  const ids = props.headers.map(header => header.id);
   widths.value[ids[index]] += moved;
   const share = moved / (ids.length - index - 1);
   for (const id of ids.slice(index + 1)) {
@@ -549,23 +461,22 @@ onBeforeUnmount(() => {
 });
 
 watch(() => props.headers, (newValue, oldValue) => {
+  // 列が入れ替わったときは、変更した列幅を引き継がない
   const newIds = newValue.map(header => header.id);
   const oldIds = oldValue.map(header => header.id);
-  if (newIds.length === oldIds.length && newIds.every(id => oldIds.includes(id))) {
-    // 同じ列の並び替えは、利用側が emit:updateHeader の結果を書き戻したか、並びを指定し直したものとして表示順に採る
-    displayIds.value = newIds;
-  } else {
-    originalIds.value = newIds;
-    displayIds.value = [...newIds];
+  if (newIds.length !== oldIds.length || newIds.some(id => !oldIds.includes(id))) {
     widths.value = {};
   }
 });
 
 watch(() => props.loading, (newValue, oldValue) => {
-  // 読み込みが終わったら、前のデータに対するソートと選択は引き継がない
+  // 読み込みが終わったら、前のデータに対する選択は引き継がない。
+  // ページ内ソートも同様だが、remote のソート条件は再取得後も有効なので保つ
   if (oldValue && !newValue) {
-    sortKey.value = '';
-    descending.value = false;
+    if (props.sortMode === 'page') {
+      sortKey.value = '';
+      descending.value = false;
+    }
     if (selectedRow.value != null) {
       select(undefined, -1);
     }
@@ -578,7 +489,7 @@ watch(selectedIndex, (newValue) => {
   }
 }, { flush: 'post' });
 
-watch([selectedIndex, columnOrder], syncRows, { flush: 'post' });
+watch(selectedIndex, syncRows, { flush: 'post' });
 
 defineExpose({
   /** ソートの状態を返す */
@@ -629,10 +540,6 @@ defineExpose({
 
 :where(.dwui-data-table th:last-child) {
   border-right: 1px solid var(--dwui-border-color-data-table, light-dark(#818181, #5a5a5a));
-}
-
-:where(.dwui-data-table-header[draggable='true']) {
-  cursor: move;
 }
 
 :where(.dwui-data-table-sort) {

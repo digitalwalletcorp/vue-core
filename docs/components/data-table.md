@@ -66,7 +66,6 @@ const onChangeLimit = async (newLimit: number) => {
 > `DataTable` is a controlled component. It does not mutate your data directly, handle emitted events (`@emit:sort-data`, `@emit:changePage`, etc.) to update your application state.
 
 > * **Row Selection:** Call `clickRow(row, index)` in your row's `@click` handler. Clicking a row focuses the table, and the `↑` / `↓` keys move the selection while the table has focus. Selection persists across re-fetches if row content is identical. Selection and sorting are automatically reset when `loading` changes from `true` to `false`.
-> * **Column Dragging:** Headers can be dragged to reorder columns. This requires row cell counts to match header counts (headers with `colspan` are not supported).
 > * **Localization:** Pass strings or reactive getter functions to `labels` and header `label` properties to handle runtime language switches.
 > * **Attributes:** Non-prop attributes (`class`, `style`, etc.) fall through to the root `<section>` element.
 
@@ -91,7 +90,6 @@ const onChangeLimit = async (newLimit: number) => {
 | `showLimit`        | `boolean`                               | `true`               | Shows the rows-per-page input. |
 | `showPageSelect`   | `boolean`                               | `false`              | Shows a dropdown in the pagination that lists every page with its row range. |
 | `showNoData`       | `boolean`                               | `true`               | Shows a row with `labels.noData` when `dataList` is empty. |
-| `reorderable`      | `boolean`                               | `true`               | Lets the user reorder the columns by dragging the headers. |
 | `resizable`        | `boolean`                               | `true`               | Lets the user resize the columns by dragging the border between headers. |
 | `sortable`         | `boolean`                               | `true`               | Lets the user sort by clicking a header. |
 | `contentClass`     | `ClassValue`                            |                      | Class for the scrolling area around the table. |
@@ -157,7 +155,7 @@ Each property takes a `string | (() => string)`.
 | `emit:selectRow`    | `row: T \| undefined`, `index: number`    | Emitted on selection change (click, arrow keys, or clear). Payload is `undefined` and `-1` when cleared. |
 | `emit:dblclickRow`  | `row: T`, `index: number`                 | Emitted on row double-click (selects row first). |
 | `emit:sortData`     | `dataList: T[]`                           | Emitted on header click with a sorted copy of `dataList`. Toggles asc/desc. |
-| `emit:updateHeader` | `headers: DataTableHeader<T>[]`           | Emitted when columns are reordered or resized with updated headers and pixel widths. |
+| `emit:updateHeader` | `headers: DataTableHeader<T>[]`           | Emitted when columns are resized with updated headers and pixel widths. |
 | `emit:changePage`   | `page: number`                            | Emitted when page is changed. |
 | `emit:changeLimit`  | `limit: number`                           | Emitted when rows-per-page value changes (clamped between 1 and `maxLimit`). |
 | `emit:downloadPage` | -                                         | Emitted when page download button is clicked. |

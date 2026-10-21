@@ -3,6 +3,9 @@ import type { ClassValue, StyleValue } from 'vue';
 /** 列の値の型。ソートの比較方法を決める */
 export type DataTableValueType = 'boolean' | 'string' | 'number' | 'object';
 
+/** ソートの方式。page は表示中の行を並べ替えて返し、remote はソート条件を通知するだけで利用側が再取得する */
+export type DataTableSortMode = 'page' | 'remote';
+
 /** コントロール(ページネーション・総件数・表示件数・ダウンロードボタン)を出す位置 */
 export type DataTableControlsPlacement = 'both' | 'top' | 'bottom' | 'none';
 
@@ -125,12 +128,12 @@ export interface DataTableProps<T = unknown> {
   showPageSelect?: boolean;
   /** dataList が空のときにデータが無い旨の行を表示するか */
   showNoData?: boolean;
-  /** ヘッダのドラッグで列を入れ替えられるか */
-  reorderable?: boolean;
   /** ヘッダの境界のドラッグで列幅を変えられるか */
   resizable?: boolean;
   /** ヘッダのクリックでソートできるか */
   sortable?: boolean;
+  /** ソートの方式。未指定なら remote */
+  sortMode?: DataTableSortMode;
   /** テーブルをスクロールする領域に付ける class */
   contentClass?: ClassValue;
   /** テーブルをスクロールする領域に付ける style */
@@ -151,6 +154,9 @@ export interface DataTableProps<T = unknown> {
 export interface DataTableEmits<T = unknown> {
   /** 選択が変わった。クリックでの選択・解除、カーソルキーでの移動、読み込み完了時の解除で発行する。解除は undefined と -1 */
   (e: 'emit:selectRow', value: T | undefined, index: number): void;
+  /** ソートの条件が変わった。sortMode に関わらず発行する */
+  (e: 'emit:changeSort', context: DataTableSortContext): void;
+  /** sortMode が page のとき、表示中の行を並べ替えた配列を発行する */
   (e: 'emit:sortData', dataList: T[]): void;
   (e: 'emit:updateHeader', headers: DataTableHeader<T>[]): void;
   (e: 'emit:dblclickRow', value: T, index: number): void;
