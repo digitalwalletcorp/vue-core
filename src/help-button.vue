@@ -86,7 +86,7 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   vertical-align: middle;
-  padding: 2px;
+  padding: 0.17em;
   border: none;
   border-radius: 4px;
   background-color: transparent;
@@ -117,7 +117,7 @@ onMounted(() => {
 :where(.dwui-help-button-popover) {
   --dwui-max-width-anchored-popover: var(--dwui-max-width-help-button-popover, calc(100vw - 16px));
   --dwui-max-height-anchored-popover: var(--dwui-max-height-help-button-popover, calc(100vh - 16px));
-  --dwui-padding-anchored-popover: var(--dwui-padding-help-button-popover, 8px 12px);
+  --dwui-padding-anchored-popover: var(--dwui-padding-help-button-popover, 0.67em 1em);
   --dwui-border-color-anchored-popover: var(--dwui-border-color-help-button-popover, light-dark(#8f8f8f, #6b6f76));
   --dwui-radius-anchored-popover: var(--dwui-radius-help-button-popover, 4px);
   --dwui-background-anchored-popover: var(--dwui-background-help-button-popover, Canvas);

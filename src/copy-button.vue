@@ -58,7 +58,7 @@ const onClickCopy = async () => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 2px;
+  padding: 0.17em;
   border: none;
   border-radius: 4px;
   background-color: transparent;

@@ -180,8 +180,8 @@ defineExpose({
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 4px;
-  padding: var(--dwui-padding-movable-window-header, 2px 4px);
+  gap: 0.33em;
+  padding: var(--dwui-padding-movable-window-header, 0.17em 0.33em);
   border-bottom: 1px solid var(--dwui-border-color-movable-window, light-dark(#8f8f8f, #6b6f76));
   background: var(--dwui-background-movable-window-header, transparent);
   color: var(--dwui-color-text-movable-window-header, inherit);
@@ -199,7 +199,7 @@ defineExpose({
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 2px;
+  padding: 0.17em;
   border: none;
   border-radius: 4px;
   background-color: transparent;
@@ -222,7 +222,7 @@ defineExpose({
   flex: 1 1 auto;
   box-sizing: border-box;
   min-height: 0;
-  padding: var(--dwui-padding-movable-window-body, 5px);
+  padding: var(--dwui-padding-movable-window-body, 0.4em);
   overflow: auto;
 }
 

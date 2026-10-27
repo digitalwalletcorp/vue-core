@@ -78,7 +78,7 @@ The popover has the `dwui-help-button-popover` class. The popover's text and bac
 | `--dwui-background-help-button-hover`         | `rgba(0, 0, 0, 0.08)` (light)<br>`rgba(255, 255, 255, 0.12)` (dark) | Background of the button when hovered. |
 | `--dwui-max-width-help-button-popover`        | `calc(100vw - 16px)`                                                | Maximum width of the popover. |
 | `--dwui-max-height-help-button-popover`       | `calc(100vh - 16px)`                                                | Maximum height of the popover. Contents taller than this scroll inside it. |
-| `--dwui-padding-help-button-popover`          | `8px 12px`                                                          | Padding of the popover. |
+| `--dwui-padding-help-button-popover`          | `0.67em 1em`                                                        | Padding of the popover. |
 | `--dwui-background-help-button-popover`       | `Canvas`                                                            | Background of the popover. |
 | `--dwui-background-help-button-popover-arrow` | The popover background                                              | Background of the arrow. Set it to a solid color when the popover background is a gradient. |
 | `--dwui-color-text-help-button-popover`       | `CanvasText`                                                        | Text color of the popover. |

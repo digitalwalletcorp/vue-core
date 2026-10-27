@@ -85,19 +85,19 @@ const presetIcon = computed((): { component: Component; props: Record<string, un
 <style>
 :where(.dwui-page-section) {
   display: block;
-  margin: 4px 0 8px;
-  padding-top: 2px;
-  font-size: var(--dwui-font-size-page-section, 12px);
+  margin: 0.33em 0 0.67em;
+  padding-top: 0.17em;
+  font-size: var(--dwui-font-size-page-section, inherit);
   font-weight: 500;
 }
 
 :where(.dwui-page-section-title) {
   display: flex;
   align-items: center;
-  font-size: var(--dwui-font-size-page-section-title, 14px);
+  font-size: var(--dwui-font-size-page-section-title, 1.17em);
 }
 
 :where(.dwui-page-section-content) {
-  margin: 8px 0 8px 16px;
+  margin: 0.67em 0 0.67em 1.33em;
 }
 </style>

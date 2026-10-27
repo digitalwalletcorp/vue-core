@@ -529,7 +529,7 @@ defineExpose({
   position: sticky;
   top: 0;
   z-index: 1;
-  padding: 4px 0;
+  padding: 0.33em 0;
   border: 1px solid var(--dwui-border-color-data-table, light-dark(#818181, #5a5a5a));
   border-right: none;
   background: var(--dwui-background-data-table-header, light-dark(#e8e8e8, #3a3a3a));
@@ -545,7 +545,7 @@ defineExpose({
 :where(.dwui-data-table-sort) {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 0.17em;
 }
 
 :where(.dwui-data-table-sort[role='button']) {
@@ -568,7 +568,7 @@ defineExpose({
 }
 
 :where(.dwui-data-table td) {
-  padding: 3px;
+  padding: 0.25em;
   border-top: 1px dotted var(--dwui-border-color-data-table, light-dark(#818181, #5a5a5a));
   border-left: 1px dotted var(--dwui-border-color-data-table, light-dark(#818181, #5a5a5a));
   line-height: 1.2em;
@@ -610,7 +610,7 @@ defineExpose({
 }
 
 :where(.dwui-data-table-no-data td) {
-  padding: 10px 0;
+  padding: 0.83em 0;
   color: var(--dwui-color-text-data-table-no-data, light-dark(#808080, #a0a0a0));
   text-align: center;
   cursor: default;

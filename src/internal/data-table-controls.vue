@@ -134,21 +134,21 @@ const onChangeLimit = (event: Event): void => {
   /* ページネーションとツールを同じ高さにし、中のボタンをその高さまで伸ばす */
   align-items: stretch;
   justify-content: space-between;
-  gap: 4px 8px;
-  margin: 4px 0;
+  gap: 0.33em 0.67em;
+  margin: 0.33em 0;
 }
 
 :where(.dwui-data-table-tools) {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 4px;
+  gap: 0.33em;
   margin-left: auto;
   white-space: nowrap;
 }
 
 :where(.dwui-data-table-total) {
-  margin-right: 8px;
+  margin-right: 0.67em;
 }
 
 :where(.dwui-data-table-total-count) {
@@ -161,7 +161,7 @@ const onChangeLimit = (event: Event): void => {
   display: inline-flex;
   align-self: stretch;
   align-items: center;
-  gap: 4px;
+  gap: 0.33em;
 }
 
 :where(.dwui-data-table-limit input) {

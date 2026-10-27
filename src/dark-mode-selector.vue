@@ -127,11 +127,11 @@ onBeforeUnmount(() => {
   position: relative;
   display: inline-block;
   vertical-align: top;
-  width: 46px;
-  height: 20px;
+  width: 3.85em;
+  height: 1.65em;
   padding: 0;
   border: none;
-  border-radius: 12px;
+  border-radius: 0.85em;
   background-color: transparent;
   background-image: none;
   color: inherit;
@@ -147,7 +147,7 @@ onBeforeUnmount(() => {
   border-radius: inherit;
   background: var(--dwui-background-dark-mode-selector, azure);
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12), inset 0 0 2px rgba(0, 0, 0, 0.15);
-  font-size: 10px;
+  font-size: 0.85em;
   transition: background 0.15s ease-out;
 }
 
@@ -167,11 +167,11 @@ onBeforeUnmount(() => {
 }
 
 :where(.dwui-dark-mode-selector-icon-light) {
-  right: 7px;
+  right: 0.6em;
 }
 
 :where(.dwui-dark-mode-selector-icon-dark) {
-  left: 7px;
+  left: 0.6em;
   opacity: 0;
 }
 
@@ -185,18 +185,18 @@ onBeforeUnmount(() => {
 
 :where(.dwui-dark-mode-selector-handle) {
   position: absolute;
-  top: 1px;
+  top: 0.075em;
   left: 0;
-  width: 18px;
-  height: 18px;
-  border-radius: 10px;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 0.75em;
   background: var(--dwui-background-dark-mode-selector-handle, linear-gradient(0.25turn, #888484 0%, #b4abab 50%, #888484 100%));
   box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.2);
   transition: left 0.15s ease-out;
 }
 
 :where(.dwui-dark-mode-selector[aria-checked='true'] > .dwui-dark-mode-selector-handle) {
-  left: 27px;
+  left: calc(3.85em - 1.5em - 0.075em);
   box-shadow: -1px 1px 5px rgba(0, 0, 0, 0.2);
 }
 

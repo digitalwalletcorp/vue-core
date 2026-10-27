@@ -77,7 +77,13 @@
   ],
   "peerDependencies": {
     "@digitalwalletcorp/vue-svg-icons": "^1.15.3",
+    "@nuxt/kit": "^3.17.5",
     "vue": "^3.5.29"
+  },
+  "peerDependenciesMeta": {
+    "@nuxt/kit": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@digitalwalletcorp/vue-svg-icons": "^1.15.3",

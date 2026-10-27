@@ -59,7 +59,7 @@ defineSlots<Slots>();
 :where(.dwui-help-popper-popover) {
   --dwui-max-width-anchored-popover: var(--dwui-max-width-help-popper, calc(100vw - 16px));
   --dwui-max-height-anchored-popover: var(--dwui-max-height-help-popper, calc(100vh - 16px));
-  --dwui-padding-anchored-popover: var(--dwui-padding-help-popper, 8px 12px);
+  --dwui-padding-anchored-popover: var(--dwui-padding-help-popper, 0.67em 1em);
   --dwui-border-color-anchored-popover: var(--dwui-border-color-help-popper, light-dark(#8f8f8f, #6b6f76));
   --dwui-radius-anchored-popover: var(--dwui-radius-help-popper, 4px);
   --dwui-background-anchored-popover: var(--dwui-background-help-popper, Canvas);

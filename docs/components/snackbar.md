@@ -100,10 +100,10 @@ The snackbar is dark in both light and dark modes.
 | CSS variable        | Default     | Description |
 | ------------------- | ----------- | ----------- |
 | `--dwui-z-index-snackbar`                 | `7000`                              | Stacking order of the areas. |
-| `--dwui-padding-snackbar-container`       | `4px`                               | Space between the edge of the screen and the snackbars. |
-| `--dwui-gap-snackbar-container`           | `4px`                               | Space between the snackbars, and between the clear button and the snackbars. |
+| `--dwui-padding-snackbar-container`       | `0.33em`                            | Space between the edge of the screen and the snackbars. |
+| `--dwui-gap-snackbar-container`           | `0.33em`                            | Space between the snackbars, and between the clear button and the snackbars. |
 | `--dwui-width-snackbar`                   | `300px`                             | Width of the snackbar. |
-| `--dwui-padding-snackbar`                 | `6px 8px`                           | Padding of the snackbar. |
+| `--dwui-padding-snackbar`                 | `0.5em 0.67em`                      | Padding of the snackbar. |
 | `--dwui-radius-snackbar`                  | `0`                                 | Corner radius of the snackbar. |
 | `--dwui-background-snackbar`              | `#323232`                           | Background of the snackbar. |
 | `--dwui-color-text-snackbar`              | `#ffffff`                           | Text color of the message. |

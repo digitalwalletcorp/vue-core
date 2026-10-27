@@ -255,7 +255,7 @@ const onBlurSelect = (): void => {
 :where(.dwui-pagination) {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.67em;
   white-space: nowrap;
 }
 
@@ -264,7 +264,7 @@ const onBlurSelect = (): void => {
   /* ボタンをコントロール行の高さまで伸ばす */
   align-self: stretch;
   align-items: stretch;
-  gap: 3px;
+  gap: 0.25em;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -316,7 +316,7 @@ const onBlurSelect = (): void => {
   display: inline-flex;
   align-self: stretch;
   align-items: center;
-  gap: 4px;
+  gap: 0.33em;
 }
 
 :where(.dwui-pagination-select select) {

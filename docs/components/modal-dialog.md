@@ -148,14 +148,14 @@ The colors automatically adapt to the page's `color-scheme`, supporting light an
 | CSS variable        | Default     | Description |
 | ------------------- | ----------- | ----------- |
 | `--dwui-width-modal-dialog`               | `50vw`                                | Width of the dialog. |
-| `--dwui-padding-modal-dialog`             | `20px 30px`                           | Padding of the dialog. |
+| `--dwui-padding-modal-dialog`             | `1.67em 2.5em`                        | Padding of the dialog. |
 | `--dwui-background-modal-dialog`          | `Canvas`                              | Background of the dialog. |
 | `--dwui-color-text-modal-dialog`          | `CanvasText`                          | Text color of the dialog. |
 | `--dwui-border-color-modal-dialog`        | `#8f8f8f` (light)<br>`#6b6f76` (dark) | Border color of the dialog. |
 | `--dwui-radius-modal-dialog`              | `4px`                                 | Corner radius of the dialog. |
 | `--dwui-box-shadow-modal-dialog`          | `0 2px 8px rgba(0, 0, 0, 0.33)`       | Shadow of the dialog. |
 | `--dwui-background-modal-dialog-backdrop` | `rgba(0, 0, 0, 0.5)`                  | Background of the backdrop. |
-| `--dwui-font-size-modal-dialog-icon`      | `22px`                                | Font size that sets the size of the icon. |
+| `--dwui-font-size-modal-dialog-icon`      | `1.83em`                              | Font size that sets the size of the icon. |
 | `--dwui-width-modal-dialog-image`         | `200px`                               | Width of each image. |
 | `--dwui-min-width-modal-dialog-button`    | `80px`                                | Minimum width of each button. |
 

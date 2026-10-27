@@ -199,11 +199,11 @@ const onClickToggle = () => {
 }
 
 :where(.dwui-accordion-section-toggle[aria-expanded='true']) {
-  margin-top: 8px;
+  margin-top: 0.67em;
 }
 
 /* 縮めたときはボタンを中身のぼかしに少し重ね、中身とボタンの間を詰める */
 :where(.dwui-accordion-section-toggle[aria-expanded='false']) {
-  margin-top: -10px;
+  margin-top: -0.83em;
 }
 </style>

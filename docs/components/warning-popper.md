@@ -63,7 +63,7 @@ The tooltip's text and background colors automatically adapt to the page's `colo
 | ------------------- | ----------- | ----------- |
 | `--dwui-max-width-warning-popper`        | `calc(100vw - 16px)`                  | Maximum width of the tooltip. |
 | `--dwui-max-height-warning-popper`       | `calc(100vh - 16px)`                  | Maximum height of the tooltip. Contents taller than this scroll inside it. |
-| `--dwui-padding-warning-popper`          | `8px 12px`                            | Padding of the tooltip. |
+| `--dwui-padding-warning-popper`          | `0.67em 1em`                          | Padding of the tooltip. |
 | `--dwui-background-warning-popper`       | `Canvas`                              | Background of the tooltip. |
 | `--dwui-background-warning-popper-arrow` | The tooltip background                | Background of the arrow. Set it to a solid color when the tooltip background is a gradient. |
 | `--dwui-color-text-warning-popper`       | `CanvasText`                          | Text color of the tooltip. |

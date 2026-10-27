@@ -228,7 +228,7 @@ watch(open, (newValue) => {
   box-sizing: border-box;
   width: var(--dwui-width-modal-dialog, 50vw);
   min-width: min(320px, 100%);
-  padding: var(--dwui-padding-modal-dialog, 20px 30px);
+  padding: var(--dwui-padding-modal-dialog, 1.67em 2.5em);
   border: 1px solid var(--dwui-border-color-modal-dialog, light-dark(#8f8f8f, #6b6f76));
   border-radius: var(--dwui-radius-modal-dialog, 4px);
   background: var(--dwui-background-modal-dialog, Canvas);
@@ -243,17 +243,17 @@ watch(open, (newValue) => {
 :where(.dwui-modal-dialog-header) {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 0.33em;
 }
 
 :where(.dwui-modal-dialog-icon) {
   display: flex;
   flex: none;
-  font-size: var(--dwui-font-size-modal-dialog-icon, 22px);
+  font-size: var(--dwui-font-size-modal-dialog-icon, 1.83em);
 }
 
 :where(.dwui-modal-dialog-body) {
-  padding: 10px;
+  padding: 0.83em;
   overflow-wrap: anywhere;
 }
 
@@ -265,8 +265,8 @@ watch(open, (newValue) => {
 :where(.dwui-modal-dialog-images) {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 8px;
+  gap: 0.33em;
+  margin-top: 0.67em;
 }
 
 :where(.dwui-modal-dialog-images img) {
@@ -278,7 +278,7 @@ watch(open, (newValue) => {
 :where(.dwui-modal-dialog-buttons) {
   display: flex;
   justify-content: space-evenly;
-  padding: 10px;
+  padding: 0.83em;
 }
 
 :where(.dwui-modal-dialog-button) {

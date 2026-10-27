@@ -196,11 +196,11 @@ watch(open, (newValue) => {
   --dwui-background-movable-window: var(--dwui-background-overlay-box, Canvas);
   --dwui-color-text-movable-window: var(--dwui-color-text-overlay-box, CanvasText);
   --dwui-box-shadow-movable-window: var(--dwui-box-shadow-overlay-box, 0 2px 8px rgba(0, 0, 0, 0.33));
-  --dwui-padding-movable-window-header: var(--dwui-padding-overlay-box-header, 2px 4px);
+  --dwui-padding-movable-window-header: var(--dwui-padding-overlay-box-header, 0.17em 0.33em);
   --dwui-background-movable-window-header: var(--dwui-background-overlay-box-header, transparent);
   --dwui-color-text-movable-window-header: var(--dwui-color-text-overlay-box-header, inherit);
   --dwui-background-movable-window-close-button-hover: var(--dwui-background-overlay-box-close-button-hover, light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.12)));
-  --dwui-padding-movable-window-body: var(--dwui-padding-overlay-box-body, 5px);
+  --dwui-padding-movable-window-body: var(--dwui-padding-overlay-box-body, 0.4em);
   --dwui-color-text-movable-window-resizer: var(--dwui-color-text-overlay-box-resizer, GrayText);
   --dwui-background-movable-window-loading: var(--dwui-background-overlay-box-loading, light-dark(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.4)));
   --dwui-size-movable-window-spinner: var(--dwui-size-overlay-box-spinner, 48px);

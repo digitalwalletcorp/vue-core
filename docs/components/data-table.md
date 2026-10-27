@@ -15,7 +15,7 @@ A table component for displaying record lists. Renders headers and page controls
     :labels="{ totalCount: 'Total', totalUnit: 'records' }"
     @emit:change-page="onChangePage"
     @emit:change-limit="onChangeLimit"
-    @emit:sort-data="rows = $event"
+    @emit:change-sort="onChangeSort"
     @emit:select-row="selected = $event"
     @emit:download-page="downloadCsv(rows)"
   >
@@ -33,7 +33,7 @@ A table component for displaying record lists. Renders headers and page controls
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import type { DataTableHeader } from '@digitalwalletcorp/vue-core';
+import type { DataTableHeader, DataTableSortContext } from '@digitalwalletcorp/vue-core';
 
 interface Member { id: number; name: string; amount: string; }
 
@@ -48,6 +48,7 @@ const loading = ref(false);
 const totalCount = ref(0);
 const page = ref(1);
 const limit = ref(100);
+const sort = ref<DataTableSortContext>();
 
 // Handlers update state and trigger data re-fetching
 const onChangePage = async (newPage: number) => {
@@ -59,13 +60,18 @@ const onChangeLimit = async (newLimit: number) => {
   page.value = 1;
   await search();
 };
+const onChangeSort = async (context: DataTableSortContext) => {
+  sort.value = context;
+  page.value = 1;
+  await search();
+};
 </script>
 ```
 
 > 💡 **Usage Notes**
-> `DataTable` is a controlled component. It does not mutate your data directly, handle emitted events (`@emit:sort-data`, `@emit:changePage`, etc.) to update your application state.
+> `DataTable` is a controlled component. It does not mutate your data directly, handle emitted events (`@emit:change-sort`, `@emit:change-page`, etc.) to update your application state.
 
-> * **Row Selection:** Call `clickRow(row, index)` in your row's `@click` handler. Clicking a row focuses the table, and the `↑` / `↓` keys move the selection while the table has focus. Selection persists across re-fetches if row content is identical. Selection and sorting are automatically reset when `loading` changes from `true` to `false`.
+> * **Row Selection:** Call `clickRow(row, index)` in your row's `@click` handler. Clicking a row focuses the table, and the `↑` / `↓` keys move the selection while the table has focus. Selection persists across re-fetches if row content is identical. Selection is automatically reset when `loading` changes from `true` to `false`.
 > * **Localization:** Pass strings or reactive getter functions to `labels` and header `label` properties to handle runtime language switches.
 > * **Attributes:** Non-prop attributes (`class`, `style`, etc.) fall through to the root `<section>` element.
 
@@ -92,6 +98,7 @@ const onChangeLimit = async (newLimit: number) => {
 | `showNoData`       | `boolean`                               | `true`               | Shows a row with `labels.noData` when `dataList` is empty. |
 | `resizable`        | `boolean`                               | `true`               | Lets the user resize the columns by dragging the border between headers. |
 | `sortable`         | `boolean`                               | `true`               | Lets the user sort by clicking a header. |
+| `sortMode`         | `'page' \| 'remote'`                    | `'remote'`           | How sorting works. `remote` only emits the sort condition with `emit:changeSort`, so that you fetch the rows sorted on the server, and the condition is kept when `loading` finishes. `page` sorts the rows shown and emits them with `emit:sortData`, and the sort is reset when `loading` finishes. |
 | `contentClass`     | `ClassValue`                            |                      | Class for the scrolling area around the table. |
 | `contentStyle`     | `StyleValue`                            |                      | Style for the scrolling area around the table, e.g. `{ maxHeight: '600px' }`. |
 | `tableClass`       | `ClassValue`                            |                      | Class for the `<table>`. |
@@ -152,14 +159,15 @@ Each property takes a `string | (() => string)`.
 
 | Event               | Payload                                   | Description |
 | ------------------- | ----------------------------------------- | ----------- |
-| `emit:selectRow`    | `row: T \| undefined`, `index: number`    | Emitted on selection change (click, arrow keys, or clear). Payload is `undefined` and `-1` when cleared. |
-| `emit:dblclickRow`  | `row: T`, `index: number`                 | Emitted on row double-click (selects row first). |
-| `emit:sortData`     | `dataList: T[]`                           | Emitted on header click with a sorted copy of `dataList`. Toggles asc/desc. |
-| `emit:updateHeader` | `headers: DataTableHeader<T>[]`           | Emitted when columns are resized with updated headers and pixel widths. |
-| `emit:changePage`   | `page: number`                            | Emitted when page is changed. |
-| `emit:changeLimit`  | `limit: number`                           | Emitted when rows-per-page value changes (clamped between 1 and `maxLimit`). |
-| `emit:downloadPage` | -                                         | Emitted when page download button is clicked. |
-| `emit:downloadAll`  | -                                         | Emitted when all records download button is clicked. |
+| `emit:selectRow`    | `row: T \| undefined`, `index: number` | Emitted on selection change (click, arrow keys, or clear). Payload is `undefined` and `-1` when cleared. |
+| `emit:dblclickRow`  | `row: T`, `index: number`              | Emitted on row double-click (selects row first). |
+| `emit:changeSort`   | `context: DataTableSortContext`        | Emitted on header click with `{ sortKey, descending }`. Toggles asc/desc. |
+| `emit:sortData`     | `dataList: T[]`                        | Emitted on header click with a sorted copy of `dataList` when `sortMode` is `page`. |
+| `emit:updateHeader` | `headers: DataTableHeader<T>[]`        | Emitted when columns are resized with updated headers and pixel widths. |
+| `emit:changePage`   | `page: number`                         | Emitted when page is changed. |
+| `emit:changeLimit`  | `limit: number`                        | Emitted when rows-per-page value changes (clamped between 1 and `maxLimit`). |
+| `emit:downloadPage` | -                                      | Emitted when page download button is clicked. |
+| `emit:downloadAll`  | -                                      | Emitted when all records download button is clicked. |
 
 ##### 🧩 Slots
 

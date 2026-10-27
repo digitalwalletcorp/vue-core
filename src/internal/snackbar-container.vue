@@ -110,9 +110,9 @@ const clearLabel = computed(() => props.items.filter((item) => item.clearable).a
   left: 0;
   z-index: var(--dwui-z-index-snackbar, 7000);
   display: flex;
-  gap: var(--dwui-gap-snackbar-container, 4px);
+  gap: var(--dwui-gap-snackbar-container, 0.33em);
   box-sizing: border-box;
-  padding: var(--dwui-padding-snackbar-container, 4px);
+  padding: var(--dwui-padding-snackbar-container, 0.33em);
   /* 領域は画面の幅いっぱいに広がるため、snackbar の無いところでは背面のページを操作できるようにする */
   pointer-events: none;
 }
@@ -152,7 +152,7 @@ const clearLabel = computed(() => props.items.filter((item) => item.clearable).a
 
 :where(.dwui-snackbar-container-overlap > .dwui-snackbar-clear-button) {
   grid-area: 1 / 1;
-  margin-right: var(--dwui-gap-snackbar-container, 4px);
+  margin-right: var(--dwui-gap-snackbar-container, 0.33em);
 }
 
 :where(.dwui-snackbar-container-column) {
@@ -187,7 +187,7 @@ const clearLabel = computed(() => props.items.filter((item) => item.clearable).a
   box-sizing: border-box;
   width: var(--dwui-width-snackbar, 300px);
   max-width: 100%;
-  padding: var(--dwui-padding-snackbar, 6px 8px);
+  padding: var(--dwui-padding-snackbar, 0.5em 0.67em);
   border: none;
   border-radius: var(--dwui-radius-snackbar, 0);
   background: var(--dwui-background-snackbar, #323232);
@@ -205,7 +205,7 @@ const clearLabel = computed(() => props.items.filter((item) => item.clearable).a
 
 :where(.dwui-snackbar-header) {
   display: flex;
-  gap: 8px;
+  gap: 0.67em;
   color: var(--dwui-color-text-snackbar-header, #d3d3d3);
   font-size: 0.8em;
 }
@@ -216,7 +216,7 @@ const clearLabel = computed(() => props.items.filter((item) => item.clearable).a
 
 :where(.dwui-snackbar-message) {
   display: block;
-  padding-left: 4px;
+  padding-left: 0.33em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -233,7 +233,7 @@ const clearLabel = computed(() => props.items.filter((item) => item.clearable).a
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 2px;
+  padding: 0.17em;
   border: none;
   border-radius: 4px;
   background-color: transparent;

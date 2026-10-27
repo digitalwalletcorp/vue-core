@@ -94,8 +94,8 @@ const onClickToggle = () => {
 :where(.dwui-accordion-toggle) {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  margin-left: 4px;
+  gap: 0.33em;
+  margin-left: 0.33em;
   padding: 0;
   border: none;
   background: none;
@@ -116,7 +116,7 @@ const onClickToggle = () => {
 :where(.dwui-accordion-contents) {
   position: relative;
   width: fit-content;
-  padding: 2px;
+  padding: 0.17em;
   overflow: hidden;
   opacity: 1;
 }

@@ -172,11 +172,11 @@ The colors automatically adapt to the page's `color-scheme`, supporting light an
 | `--dwui-border-color-floating-component`                  | `#8f8f8f` (light)<br>`#6b6f76` (dark)                                | Border color of the window and the header. |
 | `--dwui-radius-floating-component`                        | `4px`                                                                | Corner radius of the window. |
 | `--dwui-box-shadow-floating-component`                    | `0 2px 8px rgba(0, 0, 0, 0.33)`                                      | Shadow of the window. |
-| `--dwui-padding-floating-component-header`                | `2px 4px`                                                            | Padding of the header. |
+| `--dwui-padding-floating-component-header`                | `0.17em 0.33em`                                                      | Padding of the header. |
 | `--dwui-background-floating-component-header`             | `transparent`                                                        | Background of the header. |
 | `--dwui-color-text-floating-component-header`             | Inherited from the window                                            | Text color of the header. |
 | `--dwui-background-floating-component-close-button-hover` | `rgba(0, 0, 0, 0.08)` (light)<br>`rgba(255, 255, 255, 0.12)` (dark)  | Background of the close button when hovered. |
-| `--dwui-padding-floating-component-body`                  | `5px`                                                                | Padding of the area for the contents. |
+| `--dwui-padding-floating-component-body`                  | `0.4em`                                                              | Padding of the area for the contents. |
 | `--dwui-color-text-floating-component-resizer`            | `GrayText`                                                           | Color of the resize grip. |
 | `--dwui-background-floating-component-loading`            | `rgba(0, 0, 0, 0.15)` (light)<br>`rgba(0, 0, 0, 0.4)` (dark)         | Background of the layer shown while loading. |
 | `--dwui-size-floating-component-spinner`                  | `48px`                                                               | Size of the spinner. |

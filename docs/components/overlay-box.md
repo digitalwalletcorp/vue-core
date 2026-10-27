@@ -177,11 +177,11 @@ The colors automatically adapt to the page's `color-scheme`, supporting light an
 | `--dwui-border-color-overlay-box`                  | `#8f8f8f` (light)<br>`#6b6f76` (dark)                                | Border color of the window and the header. |
 | `--dwui-radius-overlay-box`                        | `4px`                                                                | Corner radius of the window. |
 | `--dwui-box-shadow-overlay-box`                    | `0 2px 8px rgba(0, 0, 0, 0.33)`                                      | Shadow of the window. |
-| `--dwui-padding-overlay-box-header`                | `2px 4px`                                                            | Padding of the header. |
+| `--dwui-padding-overlay-box-header`                | `0.17em 0.33em`                                                      | Padding of the header. |
 | `--dwui-background-overlay-box-header`             | `transparent`                                                        | Background of the header. |
 | `--dwui-color-text-overlay-box-header`             | Inherited from the window                                            | Text color of the header. |
 | `--dwui-background-overlay-box-close-button-hover` | `rgba(0, 0, 0, 0.08)` (light)<br>`rgba(255, 255, 255, 0.12)` (dark)  | Background of the close button when hovered. |
-| `--dwui-padding-overlay-box-body`                  | `5px`                                                                | Padding of the area for the contents. |
+| `--dwui-padding-overlay-box-body`                  | `0.4em`                                                              | Padding of the area for the contents. |
 | `--dwui-color-text-overlay-box-resizer`            | `GrayText`                                                           | Color of the resize grip. |
 | `--dwui-background-overlay-box-loading`            | `rgba(0, 0, 0, 0.15)` (light)<br>`rgba(0, 0, 0, 0.4)` (dark)         | Background of the layer shown while loading. |
 | `--dwui-size-overlay-box-spinner`                  | `48px`                                                               | Size of the spinner. |

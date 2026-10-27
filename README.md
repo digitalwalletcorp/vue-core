@@ -110,6 +110,30 @@ export default defineNuxtConfig({
 >
 > Components such as `AccordionFieldset` rely on [@digitalwalletcorp/vue-svg-icons](https://www.npmjs.com/package/@digitalwalletcorp/vue-svg-icons). Importing its stylesheet ensures icons align properly with text.
 
+##### 📏 Sizes
+
+The spaces around the texts, such as paddings, gaps, and margins, are set in `em`, so that they follow the font size of your application.
+The defaults are the `em` values that give the pixel sizes below at a font size of `12px`.
+Line elements (borders, outlines, shadows) and non-text component sizes are set in `px`.
+
+| px | em |
+| -- | ------ |
+| 2  | 0.17   |
+| 3  | 0.25   |
+| 4  | 0.33   |
+| 5  | 0.4    |
+| 6  | 0.5    |
+| 8  | 0.67   |
+| 10 | 0.83   |
+| 12 | 1      |
+| 14 | 1.17   |
+| 16 | 1.33   |
+| 18 | 1.5    |
+| 20 | 1.67   |
+| 22 | 1.83   |
+| 28 | 2.33   |
+| 30 | 2.5    |
+
 ##### ⚙️ Adapting to your application
 
 **🎨 Dark Mode & Theme Support**

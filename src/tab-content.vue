@@ -104,7 +104,7 @@ const setLoading = (value: boolean) => {
   display: block;
   /* 読み込み中の覆いを中身の範囲に重ねる基準にする */
   position: relative;
-  padding: 4px 8px;
+  padding: 0.33em 0.67em;
   overflow: hidden;
   /* 全幅を横断すると速度が出てカクつくため、既定は固定の移動量とease-outとフェードでスライドインする */
   animation: dwui-tab-slide-in var(--dwui-duration-tab-slide, 0.35s) var(--dwui-easing-tab-slide, cubic-bezier(0.22, 1, 0.36, 1));

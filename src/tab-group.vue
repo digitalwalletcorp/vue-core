@@ -169,7 +169,7 @@ const onChangeTab = (tabId: string) => {
 
 <style>
 :where(.dwui-tab-group) {
-  margin-bottom: 8px;
+  margin-bottom: 0.67em;
 }
 
 :where(.dwui-tab-headers) {
@@ -177,8 +177,8 @@ const onChangeTab = (tabId: string) => {
   flex-direction: row;
   flex-wrap: wrap;
   position: relative;
-  margin-top: 5px;
-  padding-bottom: 4px;
+  margin-top: 0.4em;
+  padding-bottom: 0.33em;
 }
 
 :where(.dwui-tab-radio) {
@@ -193,7 +193,7 @@ const onChangeTab = (tabId: string) => {
 :where(.dwui-tab-item) {
   display: block;
   min-width: 100px;
-  padding: 0 4px;
+  padding: 0 0.33em;
   border: 1px solid var(--dwui-border-color-tab, light-dark(#565656, #8a8a8a));
   border-bottom: 1px solid var(--dwui-border-color-tab-header-accent, #5ab4bd);
   background: var(--dwui-background-tab-header, linear-gradient(light-dark(#1313c7, #2a3a8f), light-dark(navy, #141c4d)));

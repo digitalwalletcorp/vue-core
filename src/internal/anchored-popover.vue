@@ -146,7 +146,7 @@ defineExpose({
 
 :where(.dwui-anchored-popover-content) {
   min-height: 0;
-  padding: var(--dwui-padding-anchored-popover, 8px 12px);
+  padding: var(--dwui-padding-anchored-popover, 0.67em 1em);
   overflow: auto;
 }
 

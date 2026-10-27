@@ -62,7 +62,7 @@ const slots = defineSlots<Slots>();
 <style>
 :where(.dwui-label-button) {
   display: inline-block;
-  padding: 2px 6px;
+  padding: 0.17em 0.5em;
   border: 1px solid var(--dwui-border-color-label-button, light-dark(#8f8f8f, #6b6f76));
   border-radius: 3px;
   background: var(--dwui-background-label-button, light-dark(#f4f4f4, #3a3c40));
