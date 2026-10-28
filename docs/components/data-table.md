@@ -5,8 +5,8 @@ A table component for displaying record lists. Renders headers and page controls
 ```vue
 <template>
   <DataTable
-    v-slot="{ clickRow, rowNumber }"
-    :data-list="rows"
+    v-slot="{ rows, clickRow, rowNumber }"
+    :data-list="dataList"
     :headers="headers"
     :loading="loading"
     :total-count="totalCount"
@@ -17,7 +17,7 @@ A table component for displaying record lists. Renders headers and page controls
     @emit:change-limit="onChangeLimit"
     @emit:change-sort="onChangeSort"
     @emit:select-row="selected = $event"
-    @emit:download-page="downloadCsv(rows)"
+    @emit:download-page="downloadCsv(dataList)"
   >
     <tr
       v-for="(row, index) in rows"
@@ -42,7 +42,7 @@ const headers: DataTableHeader<Member>[] = [
   { id: 'name', label: 'Name', csv: true },
   { id: 'amount', label: 'Amount', type: 'number', width: 120, csv: [{ format: (row) => row.amount.replace(/,/g, '') }] }
 ];
-const rows = ref<Member[]>([]);
+const dataList = ref<Member[]>([]);
 const selected = ref<Member>();
 const loading = ref(false);
 const totalCount = ref(0);
@@ -98,7 +98,7 @@ const onChangeSort = async (context: DataTableSortContext) => {
 | `showNoData`       | `boolean`                               | `true`               | Shows a row with `labels.noData` when `dataList` is empty. |
 | `resizable`        | `boolean`                               | `true`               | Lets the user resize the columns by dragging the border between headers. |
 | `sortable`         | `boolean`                               | `true`               | Lets the user sort by clicking a header. |
-| `sortMode`         | `'page' \| 'remote'`                    | `'remote'`           | How sorting works. `remote` only emits the sort condition with `emit:changeSort`, so that you fetch the rows sorted on the server, and the condition is kept when `loading` finishes. `page` sorts the rows shown and emits them with `emit:sortData`, and the sort is reset when `loading` finishes. |
+| `sortMode`         | `'page' \| 'remote'`                    | `'remote'`           | How sorting works. `remote` only emits the sort condition with `emit:changeSort`, so that you fetch the rows sorted on the server, and the condition is kept when `loading` finishes. `page` sorts the rows shown and passes them to the default slot as `rows`, and the sort is reset when `loading` finishes. |
 | `contentClass`     | `ClassValue`                            |                      | Class for the scrolling area around the table. |
 | `contentStyle`     | `StyleValue`                            |                      | Style for the scrolling area around the table, e.g. `{ maxHeight: '600px' }`. |
 | `tableClass`       | `ClassValue`                            |                      | Class for the `<table>`. |
@@ -162,7 +162,6 @@ Each property takes a `string | (() => string)`.
 | `emit:selectRow`    | `row: T \| undefined`, `index: number` | Emitted on selection change (click, arrow keys, or clear). Payload is `undefined` and `-1` when cleared. |
 | `emit:dblclickRow`  | `row: T`, `index: number`              | Emitted on row double-click (selects row first). |
 | `emit:changeSort`   | `context: DataTableSortContext`        | Emitted on header click with `{ sortKey, descending }`. Toggles asc/desc. |
-| `emit:sortData`     | `dataList: T[]`                        | Emitted on header click with a sorted copy of `dataList` when `sortMode` is `page`. |
 | `emit:updateHeader` | `headers: DataTableHeader<T>[]`        | Emitted when columns are resized with updated headers and pixel widths. |
 | `emit:changePage`   | `page: number`                         | Emitted when page is changed. |
 | `emit:changeLimit`  | `limit: number`                        | Emitted when rows-per-page value changes (clamped between 1 and `maxLimit`). |
@@ -173,7 +172,7 @@ Each property takes a `string | (() => string)`.
 
 | Slot      | Slot props | Description |
 | --------- | ---------- | ----------- |
-| `default` | `clickRow: (row: T, index: number) => void`<br>`dblclickRow: (row: T, index: number) => void`<br>`rowNumber: (index: number) => number`<br>`selectedIndex: number` | The rows. `clickRow` selects the row, or clears the selection when it is already selected. `rowNumber` returns the 1-based number of the row over all pages. `selectedIndex` is `-1` when nothing is selected. |
+| `default` | `rows: T[]`<br>`clickRow: (row: T, index: number) => void`<br>`dblclickRow: (row: T, index: number) => void`<br>`rowNumber: (index: number) => number`<br>`selectedIndex: number` | The rows. Render `rows`, which is `dataList` in the sorted order when `sortMode` is `page`, and `dataList` itself otherwise. `clickRow` selects the row, or clears the selection when it is already selected. `rowNumber` returns the 1-based number of the row over all pages. `selectedIndex` is `-1` when nothing is selected. |
 | `loading` | —                                                                                                                                                                  | Shown over the table while `loading` is `true`. Defaults to a spinner. |
 
 ##### 🔌 Exposed
@@ -193,7 +192,7 @@ import { headersToCsvColumns, rowToCsvColumns } from '@digitalwalletcorp/vue-cor
 const headerRow = headersToCsvColumns(headers);
 
 // Map table rows to CSV data rows
-const dataRows = rows.value.map((row, index) =>
+const dataRows = dataList.value.map((row, index) =>
   rowToCsvColumns(headers, row, (page.value - 1) * limit.value + index + 1)
 );
 ```

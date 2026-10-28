@@ -3,7 +3,7 @@ import type { ClassValue, StyleValue } from 'vue';
 /** 列の値の型。ソートの比較方法を決める */
 export type DataTableValueType = 'boolean' | 'string' | 'number' | 'object';
 
-/** ソートの方式。page は表示中の行を並べ替えて返し、remote はソート条件を通知するだけで利用側が再取得する */
+/** ソートの方式。page は表示中の行を並べ替えて表示し、remote はソート条件を通知するだけで利用側が再取得する */
 export type DataTableSortMode = 'page' | 'remote';
 
 /** コントロール(ページネーション・総件数・表示件数・ダウンロードボタン)を出す位置 */
@@ -156,8 +156,6 @@ export interface DataTableEmits<T = unknown> {
   (e: 'emit:selectRow', value: T | undefined, index: number): void;
   /** ソートの条件が変わった。sortMode に関わらず発行する */
   (e: 'emit:changeSort', context: DataTableSortContext): void;
-  /** sortMode が page のとき、表示中の行を並べ替えた配列を発行する */
-  (e: 'emit:sortData', dataList: T[]): void;
   (e: 'emit:updateHeader', headers: DataTableHeader<T>[]): void;
   (e: 'emit:dblclickRow', value: T, index: number): void;
   (e: 'emit:changeLimit', limit: number): void;
@@ -170,8 +168,10 @@ export interface DataTableEmits<T = unknown> {
  * DataTable のスロット
  */
 export interface DataTableSlots<T = unknown> {
-  /** 行。tr を dataList と同じ順に並べ、tr の click で clickRow(row, index) を呼ぶ */
+  /** 行。tr を rows と同じ順に並べ、tr の click で clickRow(row, index) を呼ぶ */
   default?(props: {
+    /** 表示する行。sortMode が page のときはソートした順、それ以外は dataList そのもの */
+    rows: T[];
     /** 行を選択する。選択している行なら選択を解除する */
     clickRow: (row: T, index: number) => void;
     /** 行を選択してダブルクリックを通知する */

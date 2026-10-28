@@ -89,6 +89,7 @@
         <tbody ref="refTbody">
           <template v-if="!props.loading">
             <slot
+              :rows="rows"
               :click-row="clickRow"
               :dblclick-row="dblclickRow"
               :row-number="rowNumber"
@@ -234,13 +235,26 @@ const controlProps = computed(() => {
 /** 選択している行。行のオブジェクトが差し替わっても内容が同じなら選択を保てるよう、行そのものを持つ */
 const selectedRow = shallowRef<T | undefined>(undefined);
 
-/** 選択している行のインデックス。同じ参照が無ければ内容で探す */
+/** 表示する行。ページ内ソート中は dataList を並べ替えたコピー、それ以外は dataList そのもの */
+const rows = computed((): T[] => {
+  const header = props.sortMode === 'page' ? props.headers.find(header => header.id === sortKey.value) : undefined;
+  if (!header) {
+    return props.dataList;
+  }
+  const compare = header.compare ?? ((a: T, b: T): number => {
+    const key = header.sortKey ?? header.id;
+    return compareValues(getValueByPath(a, key), getValueByPath(b, key), header.type ?? 'string');
+  });
+  return [...props.dataList].sort((a, b) => descending.value ? compare(b, a) : compare(a, b));
+});
+
+/** 選択している行の、表示順でのインデックス。同じ参照が無ければ内容で探す */
 const selectedIndex = computed((): number => {
   const selected = selectedRow.value;
   if (selected == null) {
     return -1;
   }
-  const index = props.dataList.indexOf(selected);
+  const index = rows.value.indexOf(selected);
   if (index !== -1) {
     return index;
   }
@@ -248,7 +262,7 @@ const selectedIndex = computed((): number => {
   if (json === '') {
     return -1;
   }
-  return props.dataList.findIndex(row => stringifyValue(row) === json);
+  return rows.value.findIndex(row => stringifyValue(row) === json);
 });
 
 /** データが無い行の colspan。colspan を持つヘッダはその数で数える */
@@ -289,8 +303,8 @@ const rowNumber = (index: number): number => {
   return (props.current - 1) * limit.value + index + 1;
 };
 
-/** スロットが描画した行。データが無い行は含めない */
-const rows = (): HTMLTableRowElement[] => {
+/** スロットが描画した行の要素。データが無い行は含めない */
+const rowElements = (): HTMLTableRowElement[] => {
   return Array.from(refTbody.value?.children ?? [])
     .filter((el): el is HTMLTableRowElement => el.tagName === 'TR' && !el.classList.contains('dwui-data-table-no-data'));
 };
@@ -308,7 +322,7 @@ const emitHeaders = (): void => {
  * 行はスロットで描画されるため、描画後の DOM に対してここで反映する
  */
 const syncRows = (): void => {
-  rows().forEach((tr, index) => tr.classList.toggle('dwui-selected', index === selectedIndex.value));
+  rowElements().forEach((tr, index) => tr.classList.toggle('dwui-selected', index === selectedIndex.value));
 };
 
 /**
@@ -316,7 +330,7 @@ const syncRows = (): void => {
  */
 const scrollToSelectedRow = (): void => {
   const pane = refContent.value;
-  const tr = rows()[selectedIndex.value];
+  const tr = rowElements()[selectedIndex.value];
   if (!pane || !tr) {
     return;
   }
@@ -373,11 +387,11 @@ const onKeyDown = (event: KeyboardEvent): void => {
     return;
   }
   const index = selectedIndex.value + (event.key === 'ArrowUp' ? -1 : 1);
-  if (index < 0 || props.dataList.length <= index) {
+  if (index < 0 || rows.value.length <= index) {
     return;
   }
   event.preventDefault();
-  select(props.dataList[index], index);
+  select(rows.value[index], index);
 };
 
 const onClickSort = (header: DataTableHeader<T>): void => {
@@ -390,15 +404,6 @@ const onClickSort = (header: DataTableHeader<T>): void => {
     sortKey: sortKey.value,
     descending: descending.value
   });
-  if (props.sortMode !== 'page') {
-    return;
-  }
-  const compare = header.compare ?? ((a: T, b: T): number => {
-    const key = header.sortKey ?? header.id;
-    return compareValues(getValueByPath(a, key), getValueByPath(b, key), header.type ?? 'string');
-  });
-  const sorted = [...props.dataList].sort((a, b) => descending.value ? compare(b, a) : compare(a, b));
-  emit('emit:sortData', sorted);
 };
 
 /**

@@ -49,6 +49,11 @@ export interface ShowFloatingComponentOptions {
   onClose?: () => void;
 }
 
+export interface ShowFloatingMessageOptions extends ShowFloatingComponentOptions {
+  /** trueを指定した場合、文字列をHTMLとして表示する。オブジェクトには影響しない */
+  html?: boolean;
+}
+
 const openedHandles = new Set<FloatingComponentHandle>();
 
 /**
@@ -88,8 +93,11 @@ const toMessageText = (message: string | object): string => {
   return typeof message === 'string' ? message : JSON.stringify(message, null, 2);
 };
 
-const renderMessage = (text: string) => (): VNode => {
-  return h('div', { class: 'dwui-floating-component-message' }, text);
+const renderMessage = (message: string | object, html: boolean | undefined) => (): VNode => {
+  if (html && typeof message === 'string') {
+    return h('div', { class: 'dwui-floating-component-message', innerHTML: message });
+  }
+  return h('div', { class: 'dwui-floating-component-message' }, toMessageText(message));
 };
 
 /**
@@ -108,19 +116,19 @@ export function showFloatingComponent(component: Component, props?: Record<strin
 
 /**
  * FloatingComponent を body の末尾に描画し、中身に文字列を表示する。
- * 文字列は HTML として解釈せず、改行や空白をそのまま表示する。オブジェクトは整形した JSON で表示する。
- * 見出しのコピーボタンは、copyValue を指定しなければ表示した文字列をコピーする。
+ * 文字列は改行や空白をそのまま表示し、html を指定すれば HTML として表示する。オブジェクトは整形した JSON で表示する。
+ * 見出しのコピーボタンは、copyValue を指定しなければ渡した文字列をコピーする。
  * ブラウザでのみ動作する
  *
  * @param {string | object} message 表示する文字列またはオブジェクト
- * @param {ShowFloatingComponentOptions} [options]
+ * @param {ShowFloatingMessageOptions} [options]
  * @returns {FloatingComponentHandle}
  */
-export function showFloatingMessage(message: string | object, options?: ShowFloatingComponentOptions): FloatingComponentHandle {
-  const text = toMessageText(message);
-  return mountFloatingComponent(renderMessage(text), {
-    copyValue: text,
-    ...options
+export function showFloatingMessage(message: string | object, options?: ShowFloatingMessageOptions): FloatingComponentHandle {
+  const { html, ...windowOptions } = options ?? {};
+  return mountFloatingComponent(renderMessage(message, html), {
+    copyValue: toMessageText(message),
+    ...windowOptions
   });
 }
 
@@ -159,10 +167,10 @@ export function useFloatingComponent(): {
       return owner.own((onClosed) => mountFloatingComponent(renderComponent(component, props), withOwner(options), onClosed));
     },
     showFloatingMessage: (message, options) => {
-      const text = toMessageText(message);
-      return owner.own((onClosed) => mountFloatingComponent(renderMessage(text), withOwner({
-        copyValue: text,
-        ...options
+      const { html, ...windowOptions } = options ?? {};
+      return owner.own((onClosed) => mountFloatingComponent(renderMessage(message, html), withOwner({
+        copyValue: toMessageText(message),
+        ...windowOptions
       }), onClosed));
     }
   };

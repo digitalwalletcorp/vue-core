@@ -38,14 +38,14 @@ const Host = defineComponent({
   template: `
     <DataTable
       ref="table"
-      v-slot="{ clickRow, dblclickRow, rowNumber, selectedIndex }"
+      v-slot="{ rows, clickRow, dblclickRow, rowNumber, selectedIndex }"
       :data-list="dataList"
       @emit:select-row="selected = $event"
       :headers="headers"
       v-bind="options"
     >
       <tr
-        v-for="(row, index) in dataList"
+        v-for="(row, index) in rows"
         :key="row.id"
         :data-selected="selectedIndex === index"
         @click="clickRow(row, index)"
@@ -315,18 +315,30 @@ describe('DataTable', () => {
 
   describe('sorting', () => {
     describe('page mode', () => {
-      it('emits the rows sorted ascending, then descending, and shows the caret', async () => {
+      it('shows the rows sorted ascending, then descending, and shows the caret', async () => {
         const { wrapper, table } = mountHost({ options: { sortMode: 'page' } });
         const amount = wrapper.findAll('.dwui-data-table-sort')[2];
         await amount.trigger('click');
-        expect((table.emitted('emit:sortData')?.[0][0] as Row[]).map(row => row.id)).toEqual([2, 1, 3]);
+        expect(bodyRows(wrapper).map(tr => tr.find('.name').text())).toEqual(['Hanako', 'Taro', 'Jiro']);
+        expect(bodyRows(wrapper).map(tr => tr.find('.no').text())).toEqual(['1', '2', '3']);
+        expect(table.emitted('emit:changeSort')).toEqual([[{ sortKey: 'amount', descending: false }]]);
         expect(wrapper.findAll('th')[2].attributes('aria-sort')).toBe('ascending');
         expect(wrapper.findAll('th')[2].find('svg').exists()).toBe(true);
         expect(wrapper.findAll('th')[0].find('svg').exists()).toBe(false);
         await amount.trigger('click');
-        expect((table.emitted('emit:sortData')?.[1][0] as Row[]).map(row => row.id)).toEqual([3, 1, 2]);
+        expect(bodyRows(wrapper).map(tr => tr.find('.name').text())).toEqual(['Jiro', 'Taro', 'Hanako']);
         expect(wrapper.findAll('th')[2].attributes('aria-sort')).toBe('descending');
         expect(exposed(wrapper).getSortContext()).toEqual({ sortKey: 'amount', descending: true });
+      });
+
+      it('keeps the selection on the same row and reports its index in the shown order', async () => {
+        const { wrapper, table } = mountHost({ options: { sortMode: 'page' } });
+        await bodyRows(wrapper)[0].trigger('click');
+        expect(table.emitted('emit:selectRow')).toEqual([[rows[0], 0]]);
+        await wrapper.findAll('.dwui-data-table-sort')[2].trigger('click');
+        expect(bodyRows(wrapper)[1].classes()).toContain('dwui-selected');
+        await wrapper.find('.dwui-data-table-content').trigger('keydown', { key: 'ArrowDown' });
+        expect(table.emitted('emit:selectRow')?.[1]).toEqual([rows[2], 2]);
       });
 
       it('does not change the given list', async () => {
@@ -337,12 +349,12 @@ describe('DataTable', () => {
       });
 
       it('uses the compare function of the header when given', async () => {
-        const { wrapper, table } = mountHost({
+        const { wrapper } = mountHost({
           headers: [{ id: 'name', label: 'Name', compare: (a: Row, b: Row) => a.name.length - b.name.length }],
           options: { sortMode: 'page' }
         });
         await wrapper.find('.dwui-data-table-sort').trigger('click');
-        expect((table.emitted('emit:sortData')?.[0][0] as Row[]).map(row => row.name)).toEqual(['Taro', 'Jiro', 'Hanako']);
+        expect(bodyRows(wrapper).map(tr => tr.find('.name').text())).toEqual(['Taro', 'Jiro', 'Hanako']);
       });
 
       it('sorts with Enter on the focused header', async () => {
@@ -351,26 +363,29 @@ describe('DataTable', () => {
         expect(sort.attributes('role')).toBe('button');
         expect(sort.attributes('tabindex')).toBe('0');
         await sort.trigger('keydown', { key: 'Enter' });
-        expect(table.emitted('emit:sortData')).toHaveLength(1);
+        expect(table.emitted('emit:changeSort')).toHaveLength(1);
+        expect(bodyRows(wrapper).map(tr => tr.find('.name').text())).toEqual(['Taro', 'Hanako', 'Jiro']);
       });
 
       it('does nothing with sortable=false or without rows', async () => {
         const off = mountHost({ options: { sortMode: 'page', sortable: false } });
         expect(off.wrapper.find('.dwui-data-table-sort').attributes('role')).toBeUndefined();
-        await off.wrapper.find('.dwui-data-table-sort').trigger('click');
-        expect(off.table.emitted('emit:sortData')).toBeUndefined();
+        await off.wrapper.findAll('.dwui-data-table-sort')[2].trigger('click');
+        expect(off.table.emitted('emit:changeSort')).toBeUndefined();
+        expect(bodyRows(off.wrapper).map(tr => tr.find('.name').text())).toEqual(['Taro', 'Hanako', 'Jiro']);
         const empty = mountHost({ dataList: [], options: { sortMode: 'page' } });
         await empty.wrapper.find('.dwui-data-table-sort').trigger('click');
-        expect(empty.table.emitted('emit:sortData')).toBeUndefined();
+        expect(empty.table.emitted('emit:changeSort')).toBeUndefined();
       });
 
       it('forgets the sort when loading finishes', async () => {
-        const { wrapper, table } = mountHost({ options: { sortMode: 'page' } });
-        await wrapper.find('.dwui-data-table-sort').trigger('click');
+        const { wrapper } = mountHost({ options: { sortMode: 'page' } });
+        await wrapper.findAll('.dwui-data-table-sort')[2].trigger('click');
         await wrapper.setProps({ options: { sortMode: 'page', loading: true } });
         await wrapper.setProps({ options: { sortMode: 'page', loading: false } });
         expect(exposed(wrapper).getSortContext()).toEqual({ sortKey: '', descending: false });
         expect(wrapper.find('th svg').exists()).toBe(false);
+        expect(bodyRows(wrapper).map(tr => tr.find('.name').text())).toEqual(['Taro', 'Hanako', 'Jiro']);
       });
     });
 
@@ -380,7 +395,7 @@ describe('DataTable', () => {
         const amount = wrapper.findAll('.dwui-data-table-sort')[2];
         await amount.trigger('click');
         expect(table.emitted('emit:changeSort')).toEqual([[{ sortKey: 'amount', descending: false }]]);
-        expect(table.emitted('emit:sortData')).toBeUndefined();
+        expect(bodyRows(wrapper).map(tr => tr.find('.name').text())).toEqual(['Taro', 'Hanako', 'Jiro']);
         expect(wrapper.findAll('th')[2].attributes('aria-sort')).toBe('ascending');
 
         await wrapper.setProps({ options: { loading: true } });

@@ -272,6 +272,24 @@ describe('FloatingComponent', () => {
       expect(message.querySelector('b')).toBeNull();
     });
 
+    it('shows a string as HTML with html, and still copies the string', async () => {
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+      showFloatingMessage('<b>bold</b> text', { html: true });
+      const message = document.body.querySelector('.dwui-floating-component-message')!;
+      expect(message.querySelector('b')?.textContent).toBe('bold');
+      document.body.querySelector<HTMLButtonElement>('.dwui-floating-component-copy-button')!.click();
+      await flushPromises();
+      expect(writeText).toHaveBeenCalledWith('<b>bold</b> text');
+    });
+
+    it('shows an object as formatted JSON even with html', () => {
+      showFloatingMessage({ tag: '<b>x</b>' }, { html: true });
+      const message = document.body.querySelector('.dwui-floating-component-message')!;
+      expect(message.querySelector('b')).toBeNull();
+      expect(message.textContent).toBe('{\n  "tag": "<b>x</b>"\n}');
+    });
+
     it('shows an object as formatted JSON', () => {
       showFloatingMessage({
         id: 1,
