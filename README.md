@@ -172,6 +172,42 @@ export default defineNuxtConfig({
 });
 ```
 
+**🧭 Application-wide Options (`vueCoreOptionsKey`)**
+
+Settings that are the same on every page, such as the texts of `DataTable`, can be provided once for the whole application instead of being passed to each component.
+Provide `vueCoreOptionsKey` in a component above the components or with `app.provide`.
+A prop wins over the provided value, and without either, the default of the library is used.
+
+```ts
+// Vue: main.ts
+import { vueCoreOptionsKey } from '@digitalwalletcorp/vue-core';
+
+app.provide(vueCoreOptionsKey, {
+  dataTable: {
+    labels: { totalCount: 'Total', totalUnit: 'records', noData: 'No data' },
+    sortMode: 'page'
+  }
+});
+```
+
+```ts
+// Nuxt: plugins/vue-core.ts
+import { vueCoreOptionsKey } from '@digitalwalletcorp/vue-core';
+
+export default defineNuxtPlugin((nuxtApp) => {
+  nuxtApp.vueApp.provide(vueCoreOptionsKey, {
+    dataTable: {
+      labels: { totalCount: 'Total', totalUnit: 'records', noData: 'No data' },
+      sortMode: 'page'
+    }
+  });
+});
+```
+
+| Property    | Type               | Description |
+| ----------- | ------------------ | ----------- |
+| `dataTable` | `DataTableOptions` | Sets default props for [`DataTable`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/data-table.md) components across the application. For example, you can configure default labels or sort behavior. |
+
 #### 🛠️ Helper Functions
 
 Dialogs, snackbars and floating windows are shown from code, so you can call them from a click handler or a store action without placing a component in the template.

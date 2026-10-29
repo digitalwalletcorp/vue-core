@@ -4,6 +4,8 @@ import { mount, enableAutoUnmount } from '@vue/test-utils';
 import type { VueWrapper } from '@vue/test-utils';
 import { renderToString } from 'vue/server-renderer';
 import DataTable from '@/data-table.vue';
+import { vueCoreOptionsKey } from '@/helpers/vue-core-options';
+import type { VueCoreOptions } from '@/helpers/vue-core-options';
 import type { DataTableHeader } from '@/types/data-table';
 
 interface Row {
@@ -59,8 +61,8 @@ const Host = defineComponent({
   `
 });
 
-const mountHost = (props: Record<string, unknown> = {}) => {
-  const wrapper = mount(Host, { props, attachTo: document.body });
+const mountHost = (props: Record<string, unknown> = {}, appOptions?: VueCoreOptions) => {
+  const wrapper = mount(Host, { props, attachTo: document.body, global: { provide: appOptions ? { [vueCoreOptionsKey as symbol]: appOptions } : {} } });
   // generic なコンポーネントは findComponent の引数の型に合わないため、名前で探す
   const table = wrapper.findComponent({ name: 'DataTable' }) as VueWrapper;
   return { wrapper, table };
@@ -432,6 +434,49 @@ describe('DataTable', () => {
       expect(emitted[1][0].map(header => header.width)).toEqual([140, 80, 80]);
       await resizer.trigger('pointermove', { clientX: 200 });
       expect(wrapper.find('th').attributes('style')).toBe('width: 140px;');
+    });
+  });
+
+  describe('vueCoreOptionsKey', () => {
+    it('uses the provided dataTable options when the props are not given', async () => {
+      const { wrapper } = mountHost({}, {
+        dataTable: {
+          labels: { totalCount: '合計', totalUnit: '件' },
+          controls: 'top',
+          sortMode: 'page',
+          selectable: false
+        }
+      });
+      expect(wrapper.find('[data-test-total-count]').text()).toBe('合計3件');
+      expect(wrapper.findAll('.dwui-data-table-controls')).toHaveLength(1);
+      await bodyRows(wrapper)[0].trigger('click');
+      expect(bodyRows(wrapper)[0].attributes('data-selected')).toBe('false');
+      await wrapper.findAll('.dwui-data-table-sort')[1].trigger('click');
+      expect(bodyRows(wrapper).map(tr => tr.find('.name').text())).toEqual(['Hanako', 'Jiro', 'Taro']);
+    });
+
+    it('keeps a provided false for a boolean prop that is not given', () => {
+      const { wrapper } = mountHost({ dataList: [] }, { dataTable: { showTotal: false, showNoData: false } });
+      expect(wrapper.find('[data-test-total-count]').exists()).toBe(false);
+      expect(wrapper.find('.dwui-data-table-no-data').exists()).toBe(false);
+    });
+
+    it('prefers the props over the provided options, and merges the labels by property', () => {
+      const { wrapper } = mountHost(
+        { options: { controls: 'none', showNoData: false, labels: { totalUnit: '件' } } },
+        { dataTable: { controls: 'both', showNoData: true, labels: { totalCount: '合計', totalUnit: 'records' } } }
+      );
+      expect(wrapper.findAll('.dwui-data-table-controls')).toHaveLength(0);
+      expect(wrapper.find('.dwui-data-table-no-data').exists()).toBe(false);
+      expect(wrapper.find('[data-test-total-count]').exists()).toBe(false);
+    });
+
+    it('merges the labels of the props and the provided options by property', () => {
+      const { wrapper } = mountHost(
+        { options: { labels: { totalUnit: '件' } } },
+        { dataTable: { labels: { totalCount: '合計', totalUnit: 'records' } } }
+      );
+      expect(wrapper.find('[data-test-total-count]').text()).toBe('合計3件');
     });
   });
 });

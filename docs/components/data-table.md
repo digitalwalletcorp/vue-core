@@ -73,6 +73,7 @@ const onChangeSort = async (context: DataTableSortContext) => {
 
 > * **Row Selection:** Call `clickRow(row, index)` in your row's `@click` handler. Clicking a row focuses the table, and the `↑` / `↓` keys move the selection while the table has focus. Selection persists across re-fetches if row content is identical. Selection is automatically reset when `loading` changes from `true` to `false`.
 > * **Localization:** Pass strings or reactive getter functions to `labels` and header `label` properties to handle runtime language switches.
+> * **Application-wide Defaults:** You can provide `vueCoreOptionsKey` with `dataTable` to set default props, such as `labels` and `sortMode`, for all `DataTable` components. Props passed directly to a component will override these defaults. See [Application-wide Options](https://github.com/digitalwalletcorp/vue-core/blob/main/README.md#%EF%B8%8F-adapting-to-your-application).
 > * **Attributes:** Non-prop attributes (`class`, `style`, etc.) fall through to the root `<section>` element.
 
 ##### 🔧 Props
