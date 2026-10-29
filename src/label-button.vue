@@ -34,7 +34,7 @@
 <script setup lang="ts">
 import type { ClassValue, StyleValue } from 'vue';
 import LabelIcon from '@/label-icon.vue';
-import type { LabelPreset } from '@/types/label-preset';
+import type { LabelPreset } from '@/label-icon.vue';
 
 export interface Props {
   /** アイコンとラベルの組み合わせ */

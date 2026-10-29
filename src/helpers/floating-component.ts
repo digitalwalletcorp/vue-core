@@ -1,8 +1,8 @@
 import { h } from 'vue';
 import type { AppContext, ClassValue, Component, StyleValue, VNode } from 'vue';
 import FloatingComponent from '@/internal/floating-component.vue';
-import { mountWindow, useWindowOwner } from '@/internal/mount-window';
-import type { MovableWindowContentProps, MovableWindowDragMode, MovableWindowHandle } from '@/types/movable-window';
+import { mountWindow, useWindowOwner } from '@/internal/window-control';
+import type { MovableWindowContentProps, MovableWindowDragMode, MovableWindowHandle } from '@/internal/window-control';
 
 /** showFloatingComponent が中身のコンポーネントに props として渡す関数 */
 export type FloatingComponentContentProps = MovableWindowContentProps;

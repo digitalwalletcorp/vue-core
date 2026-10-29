@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { defineComponent, h, markRaw, nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import AccordionSection from '@/accordion-section.vue';
-import type { LabelPreset } from '@/types/label-preset';
+import type { LabelPreset } from '@/label-icon.vue';
 import { mockResizeObserver } from '#/helpers/resize-observer';
 
 // mount()はpropsをreactiveで包むため、コンポーネントをmarkRawしておかないとVueが警告を出す

@@ -67,7 +67,7 @@ DataTable の上下に置くコントロール
 import { computed } from 'vue';
 import { SvgCloudDownload, SvgFolderDownload } from '@digitalwalletcorp/vue-svg-icons';
 import Pagination from '@/internal/pagination.vue';
-import type { DataTableResolvedLabels } from '@/types/data-table';
+import type { DataTableResolvedLabels } from '@/helpers/data-table';
 
 interface Props {
   /** ページネーションを表示するか */

@@ -144,7 +144,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import type { DataTableResolvedLabels } from '@/types/data-table';
+import type { DataTableResolvedLabels } from '@/helpers/data-table';
 import { SvgBlackArrow, SvgChevron, SvgChevronDouble } from '@digitalwalletcorp/vue-svg-icons';
 
 interface Props {

@@ -36,8 +36,8 @@ TabGroupの中に置くタブ1つ分の中身
 <script setup lang="ts">
 import { computed, inject, ref } from 'vue';
 import type { ClassValue, Slot, StyleValue } from 'vue';
-import { tabGroupContextKey } from '@/internal/tab-group-context';
-import type { TabContentStatus } from '@/internal/tab-group-context';
+import { tabGroupContextKey } from '@/internal/tab-group';
+import type { TabContentStatus } from '@/internal/tab-group';
 
 // tabId・label・header*・status・#iconは、TabGroupが見出しを描画するために読む
 export interface Props {

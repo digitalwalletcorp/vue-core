@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { createApp, defineComponent, h, inject, nextTick } from 'vue';
 import { mount, enableAutoUnmount } from '@vue/test-utils';
 import ModalDialog from '@/modal-dialog.vue';
-import { showConfirmationDialog, showErrorDialog, showInformationDialog, showModalDialog, showWarningDialog } from '@/helpers/show-modal-dialog';
+import { showConfirmationDialog, showErrorDialog, showInformationDialog, showModalDialog, showWarningDialog } from '@/helpers/modal-dialog';
 
 const findDialog = (): HTMLDialogElement => document.body.querySelector<HTMLDialogElement>('.dwui-modal-dialog')!;
 const findButton = (name: string): HTMLButtonElement => document.body.querySelector<HTMLButtonElement>(`.dwui-modal-dialog-button-${name}`)!;

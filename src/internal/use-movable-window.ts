@@ -1,6 +1,6 @@
 import { onBeforeUnmount, reactive, ref } from 'vue';
 import type { Ref } from 'vue';
-import type { MovableWindowDragMode } from '@/types/movable-window';
+import type { MovableWindowDragMode } from '@/internal/window-control';
 
 /** リサイズで掴んでいる角 */
 export type MovableWindowCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';

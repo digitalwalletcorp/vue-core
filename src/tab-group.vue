@@ -61,8 +61,8 @@ import { computed, onMounted, provide, ref, useId } from 'vue';
 import type { ClassValue, Slot, StyleValue, VNode } from 'vue';
 import LabelIcon from '@/label-icon.vue';
 import TabContent from '@/tab-content.vue';
-import { tabGroupContextKey } from '@/internal/tab-group-context';
-import type { TabContentStatus } from '@/internal/tab-group-context';
+import { tabGroupContextKey } from '@/internal/tab-group';
+import type { TabContentStatus } from '@/internal/tab-group';
 
 export interface Props {
   /** ラジオボタンのname。未指定なら自動で採番する */

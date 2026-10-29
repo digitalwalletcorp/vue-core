@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { defineComponent, h, markRaw } from 'vue';
 import { mount } from '@vue/test-utils';
 import LabelButton from '@/label-button.vue';
-import type { LabelPreset } from '@/types/label-preset';
+import type { LabelPreset } from '@/label-icon.vue';
 
 // mount()はpropsをreactiveで包むため、コンポーネントをmarkRawしておかないとVueが警告を出す
 const DummyIcon = markRaw(defineComponent({

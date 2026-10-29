@@ -132,10 +132,10 @@ import { computed, inject, onBeforeUnmount, onMounted, ref, shallowRef, watch } 
 import type { ClassValue, StyleValue } from 'vue';
 import { SvgPointingTriangle } from '@digitalwalletcorp/vue-svg-icons';
 import DataTableControls from '@/internal/data-table-controls.vue';
-import { compareValues, getValueByPath, resolveLabel, stringifyValue } from '@/internal/data-table-value';
+import { compareValues, getValueByPath, resolveLabel, stringifyValue } from '@/helpers/data-table';
 import { vueCoreOptionsKey } from '@/helpers/vue-core-options';
 import type { DataTableOptions } from '@/helpers/vue-core-options';
-import type { DataTableControlsPlacement, DataTableHeader, DataTableLabels, DataTableResolvedLabels, DataTableSortContext, DataTableSortMode } from '@/types/data-table';
+import type { DataTableControlsPlacement, DataTableHeader, DataTableLabels, DataTableResolvedLabels, DataTableSortContext, DataTableSortMode } from '@/helpers/data-table';
 
 /**
  * DataTable の props

@@ -80,7 +80,7 @@ import type { ClassValue, StyleValue } from 'vue';
 import { SvgCornerDiagonal, SvgNegativeSquaredCrossMark } from '@digitalwalletcorp/vue-svg-icons';
 import { useMovableWindow } from '@/internal/use-movable-window';
 import type { MovableWindowCorner } from '@/internal/use-movable-window';
-import type { MovableWindowDragMode } from '@/types/movable-window';
+import type { MovableWindowDragMode } from '@/internal/window-control';
 
 interface Props {
   /** 各部位のクラスの接頭辞。利用側のコンポーネントのクラス名(dwui-overlay-box など) */

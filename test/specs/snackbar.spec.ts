@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { nextTick } from 'vue';
 import { flushPromises } from '@vue/test-utils';
-import { closeAllSnackbars, showSnackbar as showSnackbarOriginal } from '@/helpers/show-snackbar';
-import type { ShowSnackbarOptions, SnackbarHandle } from '@/helpers/show-snackbar';
+import { closeAllSnackbars, showSnackbar as showSnackbarOriginal } from '@/helpers/snackbar';
+import type { ShowSnackbarOptions, SnackbarHandle } from '@/helpers/snackbar';
 
 // 閉じるアニメーションの終了(after-leave)まで進める
 const waitForLeave = async (): Promise<void> => {

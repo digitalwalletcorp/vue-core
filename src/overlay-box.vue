@@ -45,9 +45,9 @@ FloatingComponent とは開いた順に重なり、後から開いたものが�
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import MovableWindow from '@/internal/movable-window.vue';
-import { openedOverlayBoxes } from '@/internal/opened-overlay-boxes';
-import { nextWindowOrder } from '@/internal/window-order';
-import type { MovableWindowDragMode } from '@/types/movable-window';
+import { openedOverlayBoxes } from '@/helpers/overlay-box';
+import { nextWindowOrder } from '@/internal/window-control';
+import type { MovableWindowDragMode } from '@/internal/window-control';
 
 export interface Props {
   /** 見出し。title スロットで差し替えられる */

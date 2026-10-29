@@ -2,9 +2,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createApp, defineComponent, h, inject, nextTick, ref } from 'vue';
 import { mount, enableAutoUnmount, flushPromises } from '@vue/test-utils';
 import OverlayBox from '@/overlay-box.vue';
-import { showFloatingComponent } from '@/helpers/show-floating-component';
-import { closeAllOverlayBoxes, showOverlayBox, useOverlayBox } from '@/helpers/show-overlay-box';
-import type { OverlayBoxContentProps } from '@/helpers/show-overlay-box';
+import { showFloatingComponent } from '@/helpers/floating-component';
+import { closeAllOverlayBoxes, showOverlayBox, useOverlayBox } from '@/helpers/overlay-box';
+import type { OverlayBoxContentProps } from '@/helpers/overlay-box';
 
 // happy-dom の dispatchEvent は isTrusted が false になるため、利用者の操作による Escape を模して上書きする
 const pressEscape = (target: Element, options: { trusted?: boolean; isComposing?: boolean } = {}): void => {

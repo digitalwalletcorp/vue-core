@@ -50,8 +50,8 @@ import type { ClassValue, StyleValue } from 'vue';
 import CopyButton from '@/copy-button.vue';
 import { computeAnchoredPosition } from '@/internal/anchored-position';
 import MovableWindow from '@/internal/movable-window.vue';
-import { nextWindowOrder } from '@/internal/window-order';
-import type { MovableWindowDragMode } from '@/types/movable-window';
+import { nextWindowOrder } from '@/internal/window-control';
+import type { MovableWindowDragMode } from '@/internal/window-control';
 
 interface Props {
   /** 表示するか */

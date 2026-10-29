@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createApp, defineComponent, h, inject, nextTick } from 'vue';
 import { mount, flushPromises } from '@vue/test-utils';
-import { showOverlayBox } from '@/helpers/show-overlay-box';
+import { showOverlayBox } from '@/helpers/overlay-box';
 import {
   closeAllFloatingComponents,
   showFloatingComponent,
   showFloatingMessage,
   useFloatingComponent
-} from '@/helpers/show-floating-component';
-import type { FloatingComponentContentProps } from '@/helpers/show-floating-component';
+} from '@/helpers/floating-component';
+import type { FloatingComponentContentProps } from '@/helpers/floating-component';
 
 const rect = (top: number, left: number, width: number, height: number): DOMRect => ({
   top, left, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({})
