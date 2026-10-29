@@ -2,6 +2,9 @@ import { h, render } from 'vue';
 import type { AppContext, ClassValue, Component, StyleValue } from 'vue';
 import ModalDialog from '@/modal-dialog.vue';
 
+/** モーダルダイアログに表示するメッセージ。オブジェクトは整形した JSON 風のテキストで表示する */
+export type ModalDialogMessage = string | object;
+
 /** モーダルダイアログの種類 */
 export type ModalDialogType = 'info' | 'confirm' | 'warn' | 'error';
 
@@ -54,11 +57,11 @@ export interface ShowModalDialogOptions {
 /**
  * ModalDialog を body の末尾に描画して開き、閉じたら取り外す。ブラウザでのみ動作する
  *
- * @param {string | string[]} message 表示する文字列。配列なら1要素を1段落として表示する
+ * @param {ModalDialogMessage | ModalDialogMessage[]} message 表示するメッセージ。配列なら1要素を1段落として表示する
  * @param {ShowModalDialogOptions} [options]
  * @returns {Promise<ModalDialogResult>} 閉じたボタン
  */
-export function showModalDialog(message: string | string[], options?: ShowModalDialogOptions): Promise<ModalDialogResult> {
+export function showModalDialog(message: ModalDialogMessage | ModalDialogMessage[], options?: ShowModalDialogOptions): Promise<ModalDialogResult> {
   const { icon, appContext, ...dialogProps } = options ?? {};
   return new Promise((resolve) => {
     const container = document.createElement('div');
@@ -87,7 +90,7 @@ export function showModalDialog(message: string | string[], options?: ShowModalD
  * @param {Omit<ShowModalDialogOptions, 'type'>} [options]
  * @returns {Promise<ModalDialogResult>} 閉じたボタン
  */
-export function showInformationDialog(message: string | string[], options?: Omit<ShowModalDialogOptions, 'type'>): Promise<ModalDialogResult> {
+export function showInformationDialog(message: ModalDialogMessage | ModalDialogMessage[], options?: Omit<ShowModalDialogOptions, 'type'>): Promise<ModalDialogResult> {
   return showModalDialog(message, {
     ...options,
     type: 'info'
@@ -101,7 +104,7 @@ export function showInformationDialog(message: string | string[], options?: Omit
  * @param {Omit<ShowModalDialogOptions, 'type'>} [options]
  * @returns {Promise<ModalDialogResult>} 閉じたボタン
  */
-export function showConfirmationDialog(message: string | string[], options?: Omit<ShowModalDialogOptions, 'type'>): Promise<ModalDialogResult> {
+export function showConfirmationDialog(message: ModalDialogMessage | ModalDialogMessage[], options?: Omit<ShowModalDialogOptions, 'type'>): Promise<ModalDialogResult> {
   return showModalDialog(message, {
     ...options,
     type: 'confirm'
@@ -115,7 +118,7 @@ export function showConfirmationDialog(message: string | string[], options?: Omi
  * @param {Omit<ShowModalDialogOptions, 'type'>} [options]
  * @returns {Promise<ModalDialogResult>} 閉じたボタン
  */
-export function showWarningDialog(message: string | string[], options?: Omit<ShowModalDialogOptions, 'type'>): Promise<ModalDialogResult> {
+export function showWarningDialog(message: ModalDialogMessage | ModalDialogMessage[], options?: Omit<ShowModalDialogOptions, 'type'>): Promise<ModalDialogResult> {
   return showModalDialog(message, {
     ...options,
     type: 'warn'
@@ -129,7 +132,7 @@ export function showWarningDialog(message: string | string[], options?: Omit<Sho
  * @param {Omit<ShowModalDialogOptions, 'type'>} [options]
  * @returns {Promise<ModalDialogResult>} 閉じたボタン
  */
-export function showErrorDialog(message: string | string[], options?: Omit<ShowModalDialogOptions, 'type'>): Promise<ModalDialogResult> {
+export function showErrorDialog(message: ModalDialogMessage | ModalDialogMessage[], options?: Omit<ShowModalDialogOptions, 'type'>): Promise<ModalDialogResult> {
   return showModalDialog(message, {
     ...options,
     type: 'error'

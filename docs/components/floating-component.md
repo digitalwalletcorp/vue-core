@@ -80,6 +80,7 @@ It returns a handle to close the window or switch its loading.
 
 Shows a string or an object in a window.
 The header has a copy button that copies the message.
+An object is shown as formatted text that cannot be parsed back as JSON.
 
 ```ts
 import { showFloatingMessage } from '@digitalwalletcorp/vue-core';
@@ -104,7 +105,7 @@ Both functions take the same options, except that `html` is only for `showFloati
 | `closeLabel`      | `string`                              | `'Close'` | The accessible name of the close button. |
 | `copyValue`       | `string \| number \| (() => string \| number)` |           | Adds a copy button to the header that copies this value. Passing a function defers evaluation until the moment of click (lazy evaluation). |
 | `copyLabel`       | `string`                              | `'Copy'`  | The accessible name of the copy button. |
-| `html`            | `boolean`                             | `false`   | Shows the string as HTML. An object is shown as formatted JSON either way. |
+| `html`            | `boolean`                             | `false`   | Shows the string as HTML. An object is shown as formatted text either way. |
 | `closeOnDblClick` | `boolean`                             | `false`   | Closes the window when it is double-clicked. |
 | `lockScroll`      | `boolean`                             | `false`   | Stops the page behind the window from scrolling while the window is open. |
 | `initialSize`     | `{ width?: number; height?: number }` |           | The initial width and height in pixels. Without them, the window fits its contents. A size larger than the viewport is reduced to 90% of the viewport. |

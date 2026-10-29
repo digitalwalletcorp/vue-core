@@ -1,6 +1,7 @@
 import { h } from 'vue';
 import type { AppContext, ClassValue, Component, StyleValue, VNode } from 'vue';
 import FloatingComponent from '@/internal/floating-component.vue';
+import { toMessageText } from '@/internal/message';
 import { mountWindow, useWindowOwner } from '@/internal/window-control';
 import type { MovableWindowContentProps, MovableWindowDragMode, MovableWindowHandle } from '@/internal/window-control';
 
@@ -87,10 +88,6 @@ const renderComponent = (component: Component, props?: Record<string, unknown>) 
     ...props,
     ...content
   });
-};
-
-const toMessageText = (message: string | object): string => {
-  return typeof message === 'string' ? message : JSON.stringify(message, null, 2);
 };
 
 const renderMessage = (message: string | object, html: boolean | undefined) => (): VNode => {

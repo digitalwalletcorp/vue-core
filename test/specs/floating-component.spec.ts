@@ -298,6 +298,13 @@ describe('FloatingComponent', () => {
       expect(document.body.querySelector('.dwui-floating-component-message')!.textContent).toBe('{\n  "id": 1,\n  "name": "Taro"\n}');
     });
 
+    it('shows and copies an object that JSON.stringify cannot handle', async () => {
+      const circular: Record<string, unknown> = { id: 1n };
+      circular.self = circular;
+      showFloatingMessage(circular);
+      expect(document.body.querySelector('.dwui-floating-component-message')!.textContent).toBe('{\n  "id": "1",\n  "self": "[Circular]"\n}');
+    });
+
     it('copies the message by default, or copyValue when given', async () => {
       const writeText = vi.fn().mockResolvedValue(undefined);
       Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });

@@ -46,7 +46,8 @@ When the dialog closes, focus returns to the element that had it before.
 
 > 💡 **Usage Notes**
 > * Plain text formatting, such as line breaks and tabs, are preserved automatically (`white-space: pre-wrap`).
-> * With `html: true`, the title and the message are shown as raw HTML instead of escaped text.
+> * With `html: true`, the title and a string message are shown as raw HTML instead of escaped text.
+> * An object message is shown as formatted text that cannot be parsed back as JSON.
 > * `image` takes URLs that the browser can load. To show an image in your project's assets, import it to get its URL.
 > * Call these functions only in the browser, not during server-side rendering.
 
@@ -68,13 +69,13 @@ const result = await showModalDialog(['Do you want to replace the image?', 'This
 });
 ```
 
-When the message is an array, each item is shown as a paragraph.
+The message is a string or an object. When it is an array, each item is shown as a paragraph.
 
 | Option        | Type                                     | Default    | Description |
 | ------------- | ---------------------------------------- | ---------- | ----------- |
 | `type`        | `'info' \| 'confirm' \| 'warn' \| 'error'` | `'info'`   | The kind of the dialog, which decides its icon and its default buttons. |
 | `title`       | `string`                                 |            | The title shown next to the icon. |
-| `html`        | `boolean`                                | `false`    | Shows the title and the message as HTML. |
+| `html`        | `boolean`                                | `false`    | Shows the title and a string message as HTML. An object is shown as formatted text either way. |
 | `image`       | `ModalDialogImage \| ModalDialogImage[]` |            | Images shown below the message. Each is a URL, or an object with `src` and `alt`. |
 | `icon`        | `Component`                              |            | A component shown in place of the icon of the `type`. |
 | `buttons`     | `('ok' \| 'yes' \| 'no' \| 'cancel')[]`  | `['yes', 'no']` (confirm)<br>`['ok']` (others) | The buttons, from left to right. |
@@ -126,7 +127,7 @@ const onCloseDialog = async (result: ModalDialogResult) => {
 | Prop      | Type                 | Default | Description |
 | --------- | -------------------- | ------- | ----------- |
 | `open`    | `boolean`            | `false` | Shows the dialog while `true`. Use `v-model:open` so that closing the dialog sets it to `false`. |
-| `message` | `string \| string[]` |         | The message. When it is an array, each item is shown as a paragraph. |
+| `message` | `string \| object \| (string \| object)[]` |         | The message. When it is an array, each item is shown as a paragraph. An object is shown as formatted text. |
 
 | Event         | Payload             | Description |
 | ------------- | ------------------- | ----------- |

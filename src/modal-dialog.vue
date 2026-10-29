@@ -41,14 +41,15 @@
     >
       <slot>
         <template
-          v-for="(text, index) in messages"
+          v-for="(item, index) in messages"
           :key="index"
         >
+          <pre v-if="typeof item !== 'string'">{{ toMessageText(item) }}</pre>
           <p
-            v-if="props.html"
-            v-html="text"
+            v-else-if="props.html"
+            v-html="item"
           />
-          <p v-else>{{ text }}</p>
+          <p v-else>{{ item }}</p>
         </template>
         <div
           v-if="images.length"
@@ -84,16 +85,17 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, useId, watch } from 'vue';
 import { SvgCritical, SvgInfo, SvgQuestion, SvgWarningSign } from '@digitalwalletcorp/vue-svg-icons';
-import type { ModalDialogButton, ModalDialogImage, ModalDialogResult, ModalDialogType } from '@/helpers/modal-dialog';
+import { toMessageText } from '@/internal/message';
+import type { ModalDialogButton, ModalDialogImage, ModalDialogMessage, ModalDialogResult, ModalDialogType } from '@/helpers/modal-dialog';
 
 export interface Props {
   /** ダイアログの種類 */
   type?: ModalDialogType;
   /** 見出し */
   title?: string;
-  /** 表示する文字列。配列なら1要素を1段落として表示する */
-  message?: string | string[];
-  /** true の場合、見出しとメッセージを HTML として表示する */
+  /** 表示するメッセージ。配列なら1要素を1段落として表示する。オブジェクトは整形した JSON 風のテキストで表示する */
+  message?: ModalDialogMessage | ModalDialogMessage[];
+  /** true の場合、見出しと文字列のメッセージを HTML として表示する */
   html?: boolean;
   /** メッセージの下に並べる画像 */
   image?: ModalDialogImage | ModalDialogImage[];
@@ -161,7 +163,7 @@ const labels = computed((): Record<ModalDialogButton, string> => ({
   cancel: props.cancelLabel
 }));
 
-const messages = computed((): string[] => props.message == null ? [] : [props.message].flat());
+const messages = computed((): ModalDialogMessage[] => props.message == null ? [] : [props.message].flat());
 
 const images = computed((): Exclude<ModalDialogImage, string>[] => [props.image ?? []].flat().map((image) => {
   if (typeof image === 'string') {
@@ -257,9 +259,14 @@ watch(open, (newValue) => {
   overflow-wrap: anywhere;
 }
 
-:where(.dwui-modal-dialog-body p) {
+:where(.dwui-modal-dialog-body p),
+:where(.dwui-modal-dialog-body pre) {
   margin: 0;
   white-space: pre-wrap;
+}
+
+:where(.dwui-modal-dialog-body pre) {
+  font: inherit;
 }
 
 :where(.dwui-modal-dialog-images) {

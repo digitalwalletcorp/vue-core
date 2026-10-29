@@ -123,6 +123,18 @@ describe('ModalDialog', () => {
       expect(wrapper.find('.dwui-modal-dialog-body b').exists()).toBe(false);
     });
 
+    it('shows an object as formatted text in a pre, even with html', () => {
+      const wrapper = mountDialog({ message: ['Failed', { code: 'E001', detail: '<b>x</b>' }], html: true });
+      expect(wrapper.find('.dwui-modal-dialog-body p').text()).toBe('Failed');
+      expect(wrapper.find('.dwui-modal-dialog-body pre').text()).toBe('{\n  "code": "E001",\n  "detail": "<b>x</b>"\n}');
+      expect(wrapper.find('.dwui-modal-dialog-body b').exists()).toBe(false);
+    });
+
+    it('shows an Error as its name and message', () => {
+      const wrapper = mountDialog({ message: new Error('boom') });
+      expect(wrapper.find('.dwui-modal-dialog-body pre').text()).toBe('Error: boom');
+    });
+
     it('shows the title and the message as HTML with html', () => {
       const wrapper = mountDialog({
         title: '<i>Notice</i>',
