@@ -159,6 +159,14 @@ The colors automatically adapt to the page's `color-scheme`, supporting light an
 | `--dwui-font-size-modal-dialog-icon`      | `1.83em`                              | Font size that sets the size of the icon. |
 | `--dwui-width-modal-dialog-image`         | `200px`                               | Width of each image. |
 | `--dwui-min-width-modal-dialog-button`    | `80px`                                | Minimum width of each button. |
+| `--dwui-background-modal-dialog-button`        | `#f4f4f4` (light)<br>`#3a3c40` (dark) | Background of each button. |
+| `--dwui-background-modal-dialog-button-hover`  | `#e6e6e6` (light)<br>`#474a50` (dark) | Background of a button when hovered. |
+| `--dwui-background-modal-dialog-button-active` | `#d6d6d6` (light)<br>`#2f3135` (dark) | Background of a button when active. |
+| `--dwui-border-color-modal-dialog-button`      | `#8f8f8f` (light)<br>`#6b6f76` (dark) | Border color of each button. |
+| `--dwui-color-text-modal-dialog-button`        | `#1a1a1a` (light)<br>`#e6e6e6` (dark) | Text color of each button. |
+| `--dwui-outline-width-focus-ring`              | `2px`                                 | Width of the focus ring of a button. |
+| `--dwui-outline-color-focus-ring`              | `Highlight`                           | Color of the focus ring of a button. |
+| `--dwui-outline-offset-focus-ring`             | `2px`                                 | Offset of the focus ring of a button. |
 
 Set the variables on the class of a type to change the colors of that type.
 

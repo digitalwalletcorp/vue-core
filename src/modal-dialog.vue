@@ -288,7 +288,33 @@ watch(open, (newValue) => {
   padding: 0.83em;
 }
 
+/* ボタンの既定の見た目は LabelButton と同じ構成にし、色はアプリが変数で差し替える */
 :where(.dwui-modal-dialog-button) {
   min-width: var(--dwui-min-width-modal-dialog-button, 80px);
+  padding: 0.25em 0.83em;
+  border: 1px solid var(--dwui-border-color-modal-dialog-button, light-dark(#8f8f8f, #6b6f76));
+  border-radius: 3px;
+  background: var(--dwui-background-modal-dialog-button, light-dark(#f4f4f4, #3a3c40));
+  color: var(--dwui-color-text-modal-dialog-button, light-dark(#1a1a1a, #e6e6e6));
+  font: inherit;
+  cursor: pointer;
+}
+
+:where(.dwui-modal-dialog-button:not(:disabled):hover) {
+  background: var(--dwui-background-modal-dialog-button-hover, light-dark(#e6e6e6, #474a50));
+}
+
+:where(.dwui-modal-dialog-button:not(:disabled):active) {
+  background: var(--dwui-background-modal-dialog-button-active, light-dark(#d6d6d6, #2f3135));
+}
+
+:where(.dwui-modal-dialog-button:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+:where(.dwui-modal-dialog-button:focus-visible) {
+  outline: var(--dwui-outline-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
+  outline-offset: var(--dwui-outline-offset-focus-ring, 2px);
 }
 </style>
