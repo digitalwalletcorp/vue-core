@@ -1,13 +1,25 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { h } from 'vue';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { h, nextTick } from 'vue';
 import { mount, flushPromises } from '@vue/test-utils';
 import CopyButton from '@/copy-button.vue';
+import { closeAllSnackbars } from '@/helpers/snackbar';
+import { vueCoreOptionsKey } from '@/helpers/vue-core-options';
+
+const snackbars = (): HTMLElement[] => [...document.body.querySelectorAll<HTMLElement>('.dwui-snackbar')];
 
 describe('CopyButton', () => {
   let writeText: ReturnType<typeof vi.fn>;
   beforeEach(() => {
+    document.body.innerHTML = '';
     writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+  });
+
+  afterEach(async () => {
+    vi.useRealTimers();
+    closeAllSnackbars();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await flushPromises();
   });
 
   it('renders a non-submit button with the memo icon', () => {
@@ -75,5 +87,71 @@ describe('CopyButton', () => {
     });
     expect(wrapper.find('svg').exists()).toBe(false);
     expect(wrapper.find('i.custom').exists()).toBe(true);
+  });
+});
+
+describe('CopyButton copiedMessage', () => {
+  // test-utils の既定の stub が TransitionGroup を置き換えると、閉じた snackbar の after-leave が発火せず表示領域が残る
+  const mountCopyButton = (props: Record<string, unknown>, provide: Record<symbol, unknown> = {}) => {
+    return mount(CopyButton, {
+      props: { value: 'abc', ...props },
+      global: {
+        provide,
+        stubs: { 'transition-group': false }
+      }
+    });
+  };
+  let writeText: ReturnType<typeof vi.fn>;
+  beforeEach(() => {
+    document.body.innerHTML = '';
+    writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+  });
+
+  afterEach(async () => {
+    vi.useRealTimers();
+    closeAllSnackbars();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await flushPromises();
+  });
+
+  it('shows the message in a snackbar after copying', async () => {
+    const wrapper = mountCopyButton({ copiedMessage: 'Copied the ID.' });
+    await wrapper.trigger('click');
+    await flushPromises();
+    await nextTick();
+    expect(snackbars().map((element) => element.title)).toEqual(['Copied the ID.']);
+  });
+
+  it('does not show a snackbar without copiedMessage, nor when the copy fails', async () => {
+    const wrapper = mountCopyButton({});
+    await wrapper.trigger('click');
+    await flushPromises();
+    writeText.mockRejectedValue(new Error('denied'));
+    const failed = mountCopyButton({ copiedMessage: 'Copied.' });
+    await failed.trigger('click');
+    await flushPromises();
+    await nextTick();
+    expect(snackbars()).toHaveLength(0);
+  });
+
+  it('closes the snackbar after copiedDuration', async () => {
+    const wrapper = mountCopyButton({ copiedMessage: 'Copied.', copiedDuration: 20 });
+    await wrapper.trigger('click');
+    await flushPromises();
+    await nextTick();
+    expect(snackbars()).toHaveLength(1);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await flushPromises();
+    expect(snackbars()).toHaveLength(0);
+  });
+
+  it('shows the time in the timezone of vueCoreOptionsKey', async () => {
+    vi.useFakeTimers({ now: new Date('2026-11-04T01:02:03Z'), toFake: ['Date'] });
+    const wrapper = mountCopyButton({ copiedMessage: 'Copied.' }, { [vueCoreOptionsKey as symbol]: { snackbar: { timezone: 'Asia/Tokyo' } } });
+    await wrapper.trigger('click');
+    await flushPromises();
+    await nextTick();
+    expect(snackbars()[0].querySelector('.dwui-snackbar-timestamp')!.textContent!.trim()).toBe('2026-11-04 10:02:03+09:00');
   });
 });

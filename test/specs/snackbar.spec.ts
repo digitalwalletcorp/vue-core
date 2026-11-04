@@ -1,8 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { nextTick } from 'vue';
-import { flushPromises } from '@vue/test-utils';
-import { closeAllSnackbars, showSnackbar as showSnackbarOriginal } from '@/helpers/snackbar';
+import { defineComponent, h, nextTick, ref } from 'vue';
+import { flushPromises, mount } from '@vue/test-utils';
+import { closeAllSnackbars, showSnackbar as showSnackbarOriginal, useSnackbar } from '@/helpers/snackbar';
 import type { ShowSnackbarOptions, SnackbarHandle } from '@/helpers/snackbar';
+import { vueCoreOptionsKey } from '@/helpers/vue-core-options';
+import type { VueCoreOptions } from '@/helpers/vue-core-options';
 
 // 閉じるアニメーションの終了(after-leave)まで進める
 const waitForLeave = async (): Promise<void> => {
@@ -39,10 +41,11 @@ describe('Snackbar', () => {
 
   describe('showSnackbar', () => {
     it('renders the message, the title, the label and the timestamp in an container at the end of body', async () => {
+      vi.useFakeTimers({ now: new Date('2026-11-04T01:02:03Z'), toFake: ['Date'] });
       showSnackbar('Saved', {
         title: 'Member Info',
         label: 'Update',
-        timestamp: '2026-10-13 10:00:00'
+        timezone: 'Asia/Tokyo'
       });
       await nextTick();
       const [container] = containers();
@@ -54,15 +57,14 @@ describe('Snackbar', () => {
       expect(snackbar.querySelector('.dwui-snackbar-title')!.textContent!.trim()).toBe('Member Info');
       expect(snackbar.querySelector('.dwui-snackbar-label')!.textContent!.trim()).toBe('Update');
       expect(snackbar.querySelector('.dwui-snackbar-message')!.textContent!.trim()).toBe('Saved');
-      expect(snackbar.querySelector('.dwui-snackbar-timestamp')!.textContent!.trim()).toBe('2026-10-13 10:00:00');
+      expect(snackbar.querySelector('.dwui-snackbar-timestamp')!.textContent!.trim()).toBe('2026-11-04 10:02:03+09:00');
     });
 
-    it('leaves out the header and the timestamp when they are not given', async () => {
+    it('leaves out the header when the title and the label are not given', async () => {
       showSnackbar('Saved');
       await nextTick();
       const [snackbar] = snackbars();
       expect(snackbar.querySelector('.dwui-snackbar-header')).toBeNull();
-      expect(snackbar.querySelector('.dwui-snackbar-timestamp')).toBeNull();
     });
 
     it('adds the container to the page before the snackbar so that it is announced', async () => {
@@ -185,6 +187,105 @@ describe('Snackbar', () => {
       await nextTick();
       expect(containers()).toHaveLength(1);
       expect(snackbars().map((element) => element.title)).toEqual(['second']);
+    });
+  });
+
+  describe('timestamp', () => {
+    const timestampOf = (): string | null => snackbars()[0].querySelector('.dwui-snackbar-timestamp')?.textContent?.trim() ?? null;
+
+    it('shows the current time in UTC when timezone is not given or empty', async () => {
+      vi.useFakeTimers({ now: new Date('2026-11-04T01:02:03Z'), toFake: ['Date'] });
+      showSnackbar('first');
+      showSnackbar('second', { timezone: '' });
+      await nextTick();
+      expect(snackbars().map((element) => element.querySelector('.dwui-snackbar-timestamp')!.textContent!.trim()))
+        .toEqual(['2026-11-04 01:02:03+00:00', '2026-11-04 01:02:03+00:00']);
+    });
+
+    it('shows the current time in the given timezone', async () => {
+      vi.useFakeTimers({ now: new Date('2026-11-04T01:02:03Z'), toFake: ['Date'] });
+      showSnackbar('Saved', { timezone: 'America/Los_Angeles' });
+      await nextTick();
+      expect(timestampOf()).toBe('2026-11-03 17:02:03-08:00');
+    });
+
+    it('leaves out the time when timezone is false', async () => {
+      showSnackbar('Saved', { timezone: false });
+      await nextTick();
+      expect(timestampOf()).toBeNull();
+    });
+
+    it('throws RangeError without opening a container for an unknown timezone', () => {
+      expect(() => showSnackbar('Saved', { timezone: 'Mars/Olympus' })).toThrow(RangeError);
+      expect(containers()).toHaveLength(0);
+    });
+  });
+
+  describe('useSnackbar', () => {
+    const mountWithOptions = (options: VueCoreOptions | undefined, show: (showSnackbar: typeof showSnackbarOriginal) => void) => {
+      return mount(defineComponent({
+        setup() {
+          const { showSnackbar } = useSnackbar();
+          return () => h('button', { onClick: () => show((message, options) => { handles.push(showSnackbar(message, options)); return handles[handles.length - 1]; }) });
+        }
+      }), {
+        global: {
+          provide: options ? { [vueCoreOptionsKey as symbol]: options } : {},
+          // test-utils の既定の stub が TransitionGroup を置き換えると、閉じた snackbar の after-leave が発火せず表示領域が残る
+          stubs: { 'transition-group': false }
+        }
+      });
+    };
+
+    it('uses the timezone of vueCoreOptionsKey when the call does not give one', async () => {
+      vi.useFakeTimers({ now: new Date('2026-11-04T01:02:03Z'), toFake: ['Date'] });
+      const wrapper = mountWithOptions({ snackbar: { timezone: 'Asia/Tokyo' } }, (show) => show('Saved'));
+      await wrapper.find('button').trigger('click');
+      await nextTick();
+      expect(snackbars()[0].querySelector('.dwui-snackbar-timestamp')!.textContent!.trim()).toBe('2026-11-04 10:02:03+09:00');
+    });
+
+    it('prefers the timezone given to the call', async () => {
+      const wrapper = mountWithOptions({ snackbar: { timezone: 'Asia/Tokyo' } }, (show) => show('Saved', { timezone: false }));
+      await wrapper.find('button').trigger('click');
+      await nextTick();
+      expect(snackbars()[0].querySelector('.dwui-snackbar-timestamp')).toBeNull();
+    });
+
+    it('reads the timezone each time so that a function is followed', async () => {
+      vi.useFakeTimers({ now: new Date('2026-11-04T01:02:03Z'), toFake: ['Date'] });
+      let timezone = 'Asia/Tokyo';
+      const wrapper = mountWithOptions({ snackbar: { timezone: () => timezone } }, (show) => show('Saved'));
+      await wrapper.find('button').trigger('click');
+      timezone = 'Asia/Kolkata';
+      await wrapper.find('button').trigger('click');
+      await nextTick();
+      expect(snackbars().map((element) => element.querySelector('.dwui-snackbar-timestamp')!.textContent!.trim()))
+        .toEqual(['2026-11-04 10:02:03+09:00', '2026-11-04 06:32:03+05:30']);
+    });
+
+    it('reads the timezone each time so that a ref is followed', async () => {
+      vi.useFakeTimers({ now: new Date('2026-11-04T01:02:03Z'), toFake: ['Date'] });
+      const timezone = ref<string | false>('Asia/Tokyo');
+      const wrapper = mountWithOptions({ snackbar: { timezone } }, (show) => show('Saved'));
+      await wrapper.find('button').trigger('click');
+      timezone.value = false;
+      await wrapper.find('button').trigger('click');
+      await nextTick();
+      expect(snackbars().map((element) => element.querySelector('.dwui-snackbar-timestamp')?.textContent?.trim()))
+        .toEqual(['2026-11-04 10:02:03+09:00', undefined]);
+    });
+
+    it('shows the time in UTC when vueCoreOptionsKey is not provided', async () => {
+      vi.useFakeTimers({ now: new Date('2026-11-04T01:02:03Z'), toFake: ['Date'] });
+      const wrapper = mountWithOptions(undefined, (show) => show('Saved'));
+      await wrapper.find('button').trigger('click');
+      await nextTick();
+      expect(snackbars()[0].querySelector('.dwui-snackbar-timestamp')!.textContent!.trim()).toBe('2026-11-04 01:02:03+00:00');
+    });
+
+    it('throws when called outside setup', () => {
+      expect(() => useSnackbar()).toThrow('useSnackbar() must be called inside setup().');
     });
   });
 

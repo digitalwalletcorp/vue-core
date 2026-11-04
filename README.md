@@ -146,7 +146,7 @@ Components automatically adapt to your application's color-scheme (supporting bo
 
 **🛠️ Customizing Styles (`--dwui-*` Variables)**
 
-Default styles use CSS variables (`--dwui-*`) and zero-specificity selectors (`:where()`), making them easy to override. The variables of each component are listed in its document.
+Default styles use CSS variables (`--dwui-*`) and zero-specificity selectors (`:where()`), making them easy to override. The variables of each component are listed in its document. [docs/dwui-variables.css](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/dwui-variables.css) lists all of them with their default values, grouped by the component they apply to. Copy the lines you want to change into your own `dwui-variables.css`.
 
 We recommend creating a `dwui-variables.css` file to map your application's design tokens to the library's `--dwui-*` variables, and importing it after the library stylesheet. If you use both `vue-forms` and `vue-core`, you can use a single `dwui-variables.css` file for both libraries, as they share common variables like those for focus rings.
 
@@ -174,7 +174,7 @@ export default defineNuxtConfig({
 
 **🧭 Application-wide Options (`vueCoreOptionsKey`)**
 
-Settings that are the same on every page, such as the texts of `DataTable`, can be provided once for the whole application instead of being passed to each component.
+Settings that are the same on every page, such as the texts of `DataTable` or the timezone of the time on snackbars, can be provided once for the whole application instead of being passed to each component.
 Provide `vueCoreOptionsKey` in a component above the components or with `app.provide`.
 A prop wins over the provided value, and without either, the default of the library is used.
 
@@ -199,6 +199,10 @@ export default defineNuxtPlugin((nuxtApp) => {
     dataTable: {
       labels: { totalCount: 'Total', totalUnit: 'records', noData: 'No data' },
       sortMode: 'page'
+    },
+    snackbar: {
+      // The timezone the user selected. A ref or a function is read each time a snackbar is shown.
+      timezone: () => userSession.timezone
     }
   });
 });
@@ -207,6 +211,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 | Property    | Type               | Description |
 | ----------- | ------------------ | ----------- |
 | `dataTable` | `DataTableOptions` | Sets default props for [`DataTable`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/data-table.md) components across the application. For example, you can configure default labels or sort behavior. |
+| `snackbar`  | `SnackbarOptions`  | Sets the default `timezone` of the time shown on snackbars, as a string, a ref, or a function that returns it. It applies to the snackbars shown with [`useSnackbar()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/snackbar.md) and to `CopyButton`. |
 
 #### 🛠️ Helper Functions
 
@@ -227,7 +232,7 @@ const onClickDelete = async () => {
 | Function | Description |
 | -------- | ----------- |
 | [`showInformationDialog()` / `showConfirmationDialog()` / `showWarningDialog()` / `showErrorDialog()` / `showModalDialog()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/modal-dialog.md) | Shows a modal dialog with a message and returns the button the user chose. |
-| [`showSnackbar()` / `closeAllSnackbars()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/snackbar.md) | Shows a short message at an edge of the screen. |
+| [`showSnackbar()` / `closeAllSnackbars()` / `useSnackbar()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/snackbar.md) | Shows a short message at an edge of the screen. |
 | [`showOverlayBox()` / `closeAllOverlayBoxes()` / `useOverlayBox()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/overlay-box.md) | Shows a component in an `OverlayBox` and returns a handle to close it. |
 | [`showFloatingComponent()` / `showFloatingMessage()` / `closeAllFloatingComponents()` / `useFloatingComponent()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/floating-component.md) | Shows a component or a message in a window that floats over the page without a backdrop. |
 | [`showScreenLoading()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/screen-loading.md) | Covers the whole screen with a spinner until the returned handle is closed. |

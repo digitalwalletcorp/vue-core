@@ -28,10 +28,10 @@ export { closeAllOverlayBoxes, showOverlayBox, useOverlayBox } from '@/helpers/o
 export type { OverlayBoxContentProps, OverlayBoxHandle, ShowOverlayBoxOptions } from '@/helpers/overlay-box';
 export { showScreenLoading } from '@/helpers/screen-loading';
 export type { ScreenLoadingHandle, ShowScreenLoadingOptions } from '@/helpers/screen-loading';
-export { closeAllSnackbars, showSnackbar } from '@/helpers/snackbar';
+export { closeAllSnackbars, showSnackbar, useSnackbar } from '@/helpers/snackbar';
 export type { ShowSnackbarOptions, SnackbarCloseReason, SnackbarDirection, SnackbarHandle, SnackbarPlacement } from '@/helpers/snackbar';
 export type { MovableWindowContentProps, MovableWindowDragMode, MovableWindowHandle } from '@/internal/window-control';
 export type { TabContentStatus } from '@/internal/tab-group';
 export { vueCoreOptionsKey } from '@/helpers/vue-core-options';
-export type { DataTableOptions, VueCoreOptions } from '@/helpers/vue-core-options';
+export type { DataTableOptions, SnackbarOptions, VueCoreOptions } from '@/helpers/vue-core-options';
 export type { PopoverPlacement } from '@/internal/anchored-position';

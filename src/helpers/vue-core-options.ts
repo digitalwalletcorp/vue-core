@@ -1,4 +1,4 @@
-import type { InjectionKey } from 'vue';
+import type { InjectionKey, MaybeRefOrGetter } from 'vue';
 import type { Props } from '@/data-table.vue';
 
 /**
@@ -7,10 +7,22 @@ import type { Props } from '@/data-table.vue';
  */
 export type DataTableOptions = Partial<Omit<Props, 'dataList' | 'headers' | 'loading' | 'totalCount' | 'current' | 'limit'>>;
 
+/** snackbar のアプリ既定の設定。vueCoreOptionsKey の snackbar で渡す */
+export type SnackbarOptions = {
+  /**
+   * 時刻を表示するタイムゾーン(IANA名)。未指定か空文字なら UTC、false なら時刻を表示しない。
+   * ref や関数で渡すと表示するたびに読むため、利用者が選んだタイムゾーンの変化に追従する。
+   * showSnackbar() の timezone に指定があればそちらが優先される
+   */
+  timezone?: MaybeRefOrGetter<string | false | undefined>;
+};
+
 /** アプリ全体の設定 */
 export type VueCoreOptions = {
   /** DataTable のアプリ既定の設定 */
   dataTable?: DataTableOptions;
+  /** snackbar のアプリ既定の設定 */
+  snackbar?: SnackbarOptions;
 };
 
 /**

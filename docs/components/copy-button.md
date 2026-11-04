@@ -33,7 +33,14 @@ const onCopied = () => {
 </script>
 ```
 
-The component only handles copying the value. You can use the `emit:copy` handler to show a notification, such as a message or snackbar.
+To tell the user with a [snackbar](snackbar.md) instead, pass `copiedMessage`.
+The snackbar is shown after a successful copy and closes by itself after `copiedDuration`.
+
+```vue
+<CopyButton :value="userId" copied-message="The user ID has been copied." />
+```
+
+Without `copiedMessage`, the component only copies the value, and you can show your own notification from the `emit:copy` handler as above.
 
 > 💡 **Usage Notes**
 > * The button has `type="button"`, so it never submits a form.
@@ -46,23 +53,8 @@ The component only handles copying the value. You can use the `emit:copy` handle
 | ------- | ---------------------------------------------- | ------- | ----------- |
 | `value` | `string \| number \| (() => string \| number)` |          | Required. The value to copy. Passing a function defers evaluation until clicked (lazy evaluation), ensuring dynamic data is generated at the exact moment of click without rendering overhead. |
 | `label` | `string`                                       | `'Copy'` | The accessible name of the button. Not used when the default slot gives the button text. |
-
-```vue
-<!-- Static Value: Evaluated on component render -->
-<!-- The value "Order #12345" is fixed when rendered and copied as-is on click -->
-<CopyButton value="Order #12345" @emit:copy="onCopied" />
-
-<!-- Dynamic Value (Function): Evaluated on click -->
-<!-- Generates and copies the latest timestamp at the exact moment the button is clicked -->
-<CopyButton :value="getCurrentTimestamp" @emit:copy="onCopied" />
-
-<script setup lang="ts">
-// Called only when the copy button is clicked
-const getCurrentTimestamp = () => {
-  return new Date().toISOString(); // e.g. "2026-10-09T06:40:00.000Z"
-};
-</script>
-```
+| `copiedMessage`  | `string` |        | The message shown in a snackbar after a successful copy. Without it, no snackbar is shown. The time of the snackbar follows `snackbar.timezone` provided with `vueCoreOptionsKey`. |
+| `copiedDuration` | `number` | `5000` | The time in milliseconds before the snackbar of `copiedMessage` closes by itself. |
 
 ##### 📤 Events
 

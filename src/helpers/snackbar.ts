@@ -1,6 +1,8 @@
-import { h, render, shallowReactive } from 'vue';
+import { getCurrentInstance, h, inject, render, shallowReactive, toValue } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
+import { vueCoreOptionsKey } from '@/helpers/vue-core-options';
 import SnackbarContainer from '@/internal/snackbar-container.vue';
+import { formatTimestamp } from '@/internal/date-format';
 
 /** snackbar を表示する画面上の位置 */
 export type SnackbarPlacement = 'top' | 'top-start' | 'top-end' | 'bottom' | 'bottom-start' | 'bottom-end';
@@ -29,8 +31,11 @@ export interface ShowSnackbarOptions {
   title?: string;
   /** 見出しの右側に出す短い文字 */
   label?: string;
-  /** 右下に出す時刻。整形済みの文字列を渡す */
-  timestamp?: string;
+  /**
+   * 右下に出す時刻のタイムゾーン(IANA名)。未指定か空文字なら UTC、false なら時刻を出さない。
+   * useSnackbar() から呼ぶときは、未指定なら vueCoreOptionsKey の snackbar.timezone を使う
+   */
+  timezone?: string | false;
   /** 自動で閉じるまでの時間(ミリ秒)。未指定ならクリックするまで閉じない */
   duration?: number;
   /** 表示する位置 */
@@ -127,6 +132,8 @@ const openContainer = (placement: SnackbarPlacement, direction: SnackbarDirectio
  * placement と direction の組み合わせが同じ snackbar は同じ表示領域に並び、新しいものが末尾(overlap では前面)に加わる。
  * クリックすると閉じる。ブラウザでのみ動作する
  *
+ * 時刻は timezone で整形する。アプリ既定のタイムゾーンを使うには useSnackbar() から呼ぶ
+ *
  * @param {string} message 表示する文字列
  * @param {ShowSnackbarOptions} [options]
  * @returns {SnackbarHandle}
@@ -138,9 +145,12 @@ export function showSnackbar(message: string, options?: ShowSnackbarOptions): Sn
     duration,
     clearable = false,
     clearLabel = 'Clear all',
+    timezone,
     onClose,
     ...content
   } = options ?? {};
+  // タイムゾーンが不正なら、表示領域を作る前に RangeError で止める
+  const timestamp = timezone === false ? undefined : formatTimestamp(timezone ?? '');
   // 読み上げられるよう、表示領域が DOM に入ってから中身を加える
   const items = openContainer(placement, direction);
   lastId += 1;
@@ -149,6 +159,7 @@ export function showSnackbar(message: string, options?: ShowSnackbarOptions): Sn
     ...content,
     id,
     message,
+    timestamp,
     clearable,
     clearLabel
   });
@@ -168,4 +179,24 @@ export function closeAllSnackbars(): void {
   for (const items of containers.values()) {
     clearItems(items);
   }
+}
+
+/**
+ * vueCoreOptionsKey の snackbar の設定を既定にして snackbar を表示する関数を返す。
+ * 設定は表示するたびに読むため、ref や関数で渡した値の変化に追従する。
+ * コンポーネントの setup の中で呼ぶこと
+ *
+ * @returns {{ showSnackbar: typeof showSnackbar }}
+ */
+export function useSnackbar(): { showSnackbar: typeof showSnackbar } {
+  if (!getCurrentInstance()) {
+    throw new Error('useSnackbar() must be called inside setup().');
+  }
+  const appOptions = inject(vueCoreOptionsKey, undefined);
+  return {
+    showSnackbar: (message, options) => showSnackbar(message, {
+      ...options,
+      timezone: options?.timezone ?? toValue(appOptions?.snackbar?.timezone)
+    })
+  };
 }

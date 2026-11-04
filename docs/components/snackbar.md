@@ -15,6 +15,17 @@ showSnackbar('The item has been saved.', {
 });
 ```
 
+The time when the snackbar was shown is displayed below the message.
+It is in UTC by default.
+Pass `timezone` to show it in another timezone, or `false` to leave it out.
+
+```ts
+showSnackbar('The item has been saved.', { timezone: 'Asia/Tokyo' });
+```
+
+To use the same timezone for every snackbar, provide `snackbar.timezone` with `vueCoreOptionsKey` and show the snackbars with `useSnackbar()`.
+See [`useSnackbar()`](#-usesnackbar).
+
 Snackbars with the same `placement` and `direction` are shown in the same area, and a new one is added to the end.
 Snackbars with a different `placement` or `direction` are shown in another area.
 
@@ -44,7 +55,7 @@ Shows a snackbar.
 | ------------ | --------------------------------------- | ------------- | ----------- |
 | `title`      | `string`                                |               | The title shown above the message. |
 | `label`      | `string`                                |               | A short text shown on the right side of the title. |
-| `timestamp`  | `string`                                |               | A time shown below the message. Pass it already formatted. |
+| `timezone`   | `string \| false`                       | `'UTC'`       | The IANA name of the timezone of the time shown below the message, such as `'Asia/Tokyo'`. An empty string also means UTC. `false` leaves the time out. An unknown name throws `RangeError`. |
 | `duration`   | `number`                                |               | The time in milliseconds before the snackbar closes by itself. Without it, the snackbar stays until it is clicked. |
 | `placement`  | `'top' \| 'top-start' \| 'top-end' \| 'bottom' \| 'bottom-start' \| 'bottom-end'` | `'bottom'`    | Where to show the snackbar. |
 | `direction`  | `'overlap' \| 'column' \| 'row'`        | `'overlap'`   | How to line up the snackbars in the area. `overlap` shows them on top of each other with the newest in front, `column` stacks them vertically, and `row` lines them up horizontally and wraps at the edge of the screen. |
@@ -77,6 +88,47 @@ try {
   progress.close();
 }
 ```
+
+##### 🛠️ useSnackbar()
+
+Returns `showSnackbar()` that uses the `snackbar` options provided with `vueCoreOptionsKey` as its defaults.
+Call it in `setup()`.
+
+```ts
+// Nuxt: plugins/vue-core.ts
+import { vueCoreOptionsKey } from '@digitalwalletcorp/vue-core';
+
+export default defineNuxtPlugin((nuxtApp) => {
+  nuxtApp.vueApp.provide(vueCoreOptionsKey, {
+    snackbar: {
+      // The timezone the user selected. A ref or a function is read each time a snackbar is shown, so a change is followed.
+      timezone: () => userSession.timezone
+    }
+  });
+});
+```
+
+```vue
+<script setup lang="ts">
+import { useSnackbar } from '@digitalwalletcorp/vue-core';
+
+const { showSnackbar } = useSnackbar();
+
+const onClickSave = async () => {
+  await save();
+  showSnackbar('The item has been saved.', { title: 'Saved' });
+};
+</script>
+```
+
+`timezone` given to the call wins over the provided value.
+Without the provide, the time is shown in UTC.
+
+The `snackbar` property of the options provided with `vueCoreOptionsKey` has the following members:
+
+| Property   | Type              | Description |
+| ---------- | ----------------- | ----------- |
+| `timezone` | `MaybeRefOrGetter<string \| false>` | The default `timezone` of the snackbars. A ref or a function is read each time a snackbar is shown. |
 
 ##### 🛠️ closeAllSnackbars()
 

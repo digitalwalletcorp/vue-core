@@ -47,6 +47,14 @@ const searchPreset: LabelPreset = { icon: SvgMagnifyingGlass, label: 'Search' };
 | `icon`    | Replaces the preset icon. |
 | `default` | Replaces the preset label. The content is wrapped in a single element to ensure consistent layout and styling. |
 
+##### 🎨 Styling
+
+The root `<span>` has the `dwui-label-icon` class.
+
+| CSS variable        | Default     | Description |
+| ------------------- | ----------- | ----------- |
+| `--dwui-gap-label-icon` | `0.25em` | Space between the icon and the label. The `gap` prop sets this variable on the element. |
+
 ##### 🎨 Label Presets
 
 A preset pairs an icon with a label. We recommend defining all presets in a single file and passing them via `:preset`.

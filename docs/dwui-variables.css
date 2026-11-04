@@ -1,0 +1,180 @@
+/* Every --dwui-* variable of @digitalwalletcorp/vue-core with its default value, grouped by the component it applies to */
+:root {
+  /* Shared by AccordionFieldset, AccordionSection, CopyButton, DarkModeSelector, DataTable, FloatingComponent, HelpButton, HelpPopper, LabelButton, ModalDialog, OverlayBox, Snackbar, TabGroup / TabContent, WarningPopper */
+  --dwui-outline-width-focus-ring: 2px;
+  --dwui-outline-color-focus-ring: Highlight;
+  --dwui-outline-offset-focus-ring: 2px;
+  /* Shared by DataTable, TabGroup / TabContent */
+  --dwui-overlay-color-loading: light-dark(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.45));
+  --dwui-size-loading-spinner: 40px;
+  --dwui-border-color-loading-spinner: rgba(255, 255, 255, 0.4);
+  --dwui-border-color-loading-spinner-accent: #ffffff;
+  /* AccordionSection */
+  --dwui-color-accordion-section-fade: Canvas;
+  /* CopyButton */
+  --dwui-background-copy-button-hover: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.12));
+  /* DarkModeSelector */
+  --dwui-background-dark-mode-selector: azure;
+  --dwui-background-dark-mode-selector-checked: darkslategray;
+  --dwui-background-dark-mode-selector-handle: linear-gradient(0.25turn, #888484 0%, #b4abab 50%, #888484 100%);
+  /* DataTable */
+  --dwui-border-color-data-table: light-dark(#818181, #5a5a5a);
+  --dwui-background-data-table-header: light-dark(#e8e8e8, #3a3a3a);
+  --dwui-color-text-data-table-header: inherit;
+  --dwui-background-data-table-row-odd: light-dark(#ffffff, #1e1e1e);
+  --dwui-background-data-table-row-even: light-dark(#f4f4f4, #262626);
+  --dwui-background-data-table-row-hover: light-dark(#e0f7fa, #2f4f4f);
+  --dwui-background-data-table-row-selected: light-dark(#fff3b0, #5a4a00);
+  --dwui-color-text-data-table-no-data: light-dark(#808080, #a0a0a0);
+  --dwui-height-data-table-loading: 120px;
+  --dwui-color-text-data-table-total-count: inherit;
+  --dwui-font-weight-data-table-total-count: bold;
+  --dwui-border-color-data-table-button: light-dark(#d3d3d3, #5a5a5a);
+  --dwui-background-data-table-button: light-dark(#fafafa, #2a2a2a);
+  --dwui-background-data-table-button-hover: light-dark(#e8e8e8, #3a3a3a);
+  --dwui-color-text-data-table-button: inherit;
+  --dwui-border-color-pagination-button: light-dark(#d3d3d3, #5a5a5a);
+  --dwui-background-pagination-button: light-dark(#fafafa, #2a2a2a);
+  --dwui-background-pagination-button-hover: light-dark(#46e2f7, #1f7a86);
+  --dwui-background-pagination-button-current: linear-gradient(rgba(78, 221, 231, 0.7), rgba(34, 162, 172, 0.7));
+  --dwui-color-text-pagination-button: inherit;
+  --dwui-color-text-pagination-button-current: inherit;
+  /* FloatingComponent */
+  --dwui-z-index-floating-component: 5000;
+  --dwui-min-width-floating-component: 200px;
+  --dwui-max-height-floating-component: 90vh;
+  --dwui-background-floating-component: Canvas;
+  --dwui-color-text-floating-component: CanvasText;
+  --dwui-border-color-floating-component: light-dark(#8f8f8f, #6b6f76);
+  --dwui-radius-floating-component: 4px;
+  --dwui-box-shadow-floating-component: 0 2px 8px rgba(0, 0, 0, 0.33);
+  --dwui-padding-floating-component-header: 0.17em 0.33em;
+  --dwui-background-floating-component-header: transparent;
+  --dwui-color-text-floating-component-header: inherit;
+  --dwui-background-floating-component-close-button-hover: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.12));
+  --dwui-padding-floating-component-body: 0.4em;
+  --dwui-color-text-floating-component-resizer: GrayText;
+  --dwui-background-floating-component-loading: light-dark(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.4));
+  --dwui-size-floating-component-spinner: 48px;
+  --dwui-border-color-floating-component-spinner: light-dark(rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.2));
+  --dwui-border-color-floating-component-spinner-accent: light-dark(rgba(47, 90, 74, 0.8), rgba(140, 200, 170, 0.8));
+  /* HelpButton */
+  --dwui-background-help-button-hover: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.12));
+  --dwui-max-width-help-button-popover: calc(100vw - 16px);
+  --dwui-max-height-help-button-popover: calc(100vh - 16px);
+  --dwui-padding-help-button-popover: 0.67em 1em;
+  --dwui-background-help-button-popover: Canvas;
+  --dwui-background-help-button-popover-arrow: var(--dwui-background-help-button-popover, Canvas);
+  --dwui-color-text-help-button-popover: CanvasText;
+  --dwui-border-color-help-button-popover: light-dark(#8f8f8f, #6b6f76);
+  --dwui-radius-help-button-popover: 4px;
+  --dwui-box-shadow-help-button-popover: 0 2px 8px rgba(0, 0, 0, 0.25);
+  /* HelpPopper */
+  --dwui-max-width-help-popper: calc(100vw - 16px);
+  --dwui-max-height-help-popper: calc(100vh - 16px);
+  --dwui-padding-help-popper: 0.67em 1em;
+  --dwui-background-help-popper: Canvas;
+  --dwui-background-help-popper-arrow: var(--dwui-background-help-popper, Canvas);
+  --dwui-color-text-help-popper: CanvasText;
+  --dwui-border-color-help-popper: light-dark(#8f8f8f, #6b6f76);
+  --dwui-radius-help-popper: 4px;
+  --dwui-box-shadow-help-popper: 0 2px 8px rgba(0, 0, 0, 0.25);
+  /* LabelButton */
+  --dwui-background-label-button: light-dark(#f4f4f4, #3a3c40);
+  --dwui-background-label-button-hover: light-dark(#e6e6e6, #474a50);
+  --dwui-background-label-button-active: light-dark(#d6d6d6, #2f3135);
+  --dwui-border-color-label-button: light-dark(#8f8f8f, #6b6f76);
+  --dwui-color-text-label-button: light-dark(#1a1a1a, #e6e6e6);
+  /* LabelIcon */
+  --dwui-gap-label-icon: 0.25em;
+  /* ModalDialog */
+  --dwui-width-modal-dialog: 50vw;
+  --dwui-padding-modal-dialog: 1.67em 2.5em;
+  --dwui-background-modal-dialog: Canvas;
+  --dwui-color-text-modal-dialog: CanvasText;
+  --dwui-border-color-modal-dialog: light-dark(#8f8f8f, #6b6f76);
+  --dwui-radius-modal-dialog: 4px;
+  --dwui-box-shadow-modal-dialog: 0 2px 8px rgba(0, 0, 0, 0.33);
+  --dwui-background-modal-dialog-backdrop: rgba(0, 0, 0, 0.5);
+  --dwui-font-size-modal-dialog-icon: 1.83em;
+  --dwui-width-modal-dialog-image: 200px;
+  --dwui-min-width-modal-dialog-button: 80px;
+  --dwui-background-modal-dialog-button: light-dark(#f4f4f4, #3a3c40);
+  --dwui-background-modal-dialog-button-hover: light-dark(#e6e6e6, #474a50);
+  --dwui-background-modal-dialog-button-active: light-dark(#d6d6d6, #2f3135);
+  --dwui-border-color-modal-dialog-button: light-dark(#8f8f8f, #6b6f76);
+  --dwui-color-text-modal-dialog-button: light-dark(#1a1a1a, #e6e6e6);
+  /* OverlayBox */
+  --dwui-z-index-overlay-box: 5000;
+  --dwui-background-overlay-box-backdrop: light-dark(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.5));
+  --dwui-background-overlay-box: Canvas;
+  --dwui-color-text-overlay-box: CanvasText;
+  --dwui-border-color-overlay-box: light-dark(#8f8f8f, #6b6f76);
+  --dwui-radius-overlay-box: 4px;
+  --dwui-box-shadow-overlay-box: 0 2px 8px rgba(0, 0, 0, 0.33);
+  --dwui-padding-overlay-box-header: 0.17em 0.33em;
+  --dwui-background-overlay-box-header: transparent;
+  --dwui-color-text-overlay-box-header: inherit;
+  --dwui-background-overlay-box-close-button-hover: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.12));
+  --dwui-padding-overlay-box-body: 0.4em;
+  --dwui-color-text-overlay-box-resizer: GrayText;
+  --dwui-background-overlay-box-loading: light-dark(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.4));
+  --dwui-size-overlay-box-spinner: 48px;
+  --dwui-border-color-overlay-box-spinner: light-dark(rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.2));
+  --dwui-border-color-overlay-box-spinner-accent: light-dark(rgba(47, 90, 74, 0.8), rgba(140, 200, 170, 0.8));
+  /* PageSection */
+  --dwui-font-size-page-section: inherit;
+  --dwui-font-size-page-section-title: 1.17em;
+  /* PageTitle */
+  --dwui-background-page-title: linear-gradient(light-dark(#323232, #3c3f45) 0%, light-dark(rgb(32, 32, 31), #2b2d31) 25%, light-dark(rgb(32, 32, 31), #2b2d31) 75%, light-dark(#323232, #3c3f45) 100%);
+  --dwui-color-text-page-title: rgb(220, 220, 220);
+  --dwui-width-page-title: auto;
+  --dwui-font-size-page-title: 1.17em;
+  --dwui-font-weight-page-title: normal;
+  /* ScreenLoading */
+  --dwui-background-screen-loading: light-dark(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.5));
+  --dwui-size-screen-loading-spinner: 100px;
+  --dwui-border-color-screen-loading-spinner: light-dark(rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.2));
+  --dwui-border-color-screen-loading-spinner-accent: light-dark(rgba(47, 90, 74, 0.8), rgba(140, 200, 170, 0.8));
+  /* Snackbar */
+  --dwui-z-index-snackbar: 7000;
+  --dwui-padding-snackbar-container: 0.33em;
+  --dwui-gap-snackbar-container: 0.33em;
+  --dwui-width-snackbar: 300px;
+  --dwui-padding-snackbar: 0.5em 0.67em;
+  --dwui-radius-snackbar: 0;
+  --dwui-background-snackbar: #323232;
+  --dwui-color-text-snackbar: #ffffff;
+  --dwui-box-shadow-snackbar: 4px 4px 3px 0 rgba(0, 0, 0, 0.25);
+  --dwui-color-text-snackbar-header: #d3d3d3;
+  --dwui-color-text-snackbar-timestamp: #d3d3d3;
+  --dwui-color-text-snackbar-clear-button: inherit;
+  /* TabGroup / TabContent */
+  --dwui-border-color-tab: light-dark(#565656, #8a8a8a);
+  --dwui-border-color-tab-header-accent: #5ab4bd;
+  --dwui-background-tab-header: linear-gradient(light-dark(#1313c7, #2a3a8f), light-dark(navy, #141c4d));
+  --dwui-color-text-tab-header: azure;
+  --dwui-background-tab-header-selected: linear-gradient(light-dark(#1313c7, #2a3a8f), light-dark(rgb(149, 149, 234), #5a62b8), light-dark(#1313c7, #2a3a8f));
+  --dwui-color-text-tab-header-selected: azure;
+  --dwui-background-tab-header-disabled: light-dark(gray, #4a4a4a);
+  --dwui-overlay-color-tab-header-hover: light-dark(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.15));
+  --dwui-background-tab-header-warn: light-dark(#efef13, #8a8a10);
+  --dwui-background-tab-header-warn-selected: linear-gradient(light-dark(#fafa06, #8a8a10), light-dark(rgb(232, 238, 206), #a8a860), light-dark(#fafa06, #8a8a10));
+  --dwui-color-text-tab-header-warn: light-dark(midnightblue, #fffbd0);
+  --dwui-background-tab-header-error: light-dark(red, #a01818);
+  --dwui-background-tab-header-error-selected: linear-gradient(light-dark(#ff0000, #a01818), light-dark(rgb(240, 136, 136), #c86060), light-dark(#ff0000, #a01818));
+  --dwui-color-text-tab-header-error: azure;
+  --dwui-distance-tab-slide: -128px;
+  --dwui-duration-tab-slide: 0.35s;
+  --dwui-easing-tab-slide: cubic-bezier(0.22, 1, 0.36, 1);
+  /* WarningPopper */
+  --dwui-max-width-warning-popper: calc(100vw - 16px);
+  --dwui-max-height-warning-popper: calc(100vh - 16px);
+  --dwui-padding-warning-popper: 0.67em 1em;
+  --dwui-background-warning-popper: Canvas;
+  --dwui-background-warning-popper-arrow: var(--dwui-background-warning-popper, Canvas);
+  --dwui-color-text-warning-popper: CanvasText;
+  --dwui-border-color-warning-popper: light-dark(#8f8f8f, #6b6f76);
+  --dwui-radius-warning-popper: 4px;
+  --dwui-box-shadow-warning-popper: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
