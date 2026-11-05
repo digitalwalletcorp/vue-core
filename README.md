@@ -148,6 +148,12 @@ Components automatically adapt to your application's color-scheme (supporting bo
 
 Default styles use CSS variables (`--dwui-*`) and zero-specificity selectors (`:where()`), making them easy to override. The variables of each component are listed in its document. [docs/dwui-variables.css](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/dwui-variables.css) lists all of them with their default values, grouped by the component they apply to. Copy the lines you want to change into your own `dwui-variables.css`.
 
+The following default styles do not use `:where()`. To override them, use a CSS rule with higher specificity.
+
+| Component | Style | Reason |
+| --------- | ----- | ------ |
+| [`ScreenLoading`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/screen-loading.md) | `outline` on focus | The loading does not accept user interaction, so it does not show a focus ring. |
+
 We recommend creating a `dwui-variables.css` file to map your application's design tokens to the library's `--dwui-*` variables, and importing it after the library stylesheet. If you use both `vue-forms` and `vue-core`, you can use a single `dwui-variables.css` file for both libraries, as they share common variables like those for focus rings.
 
 ```css

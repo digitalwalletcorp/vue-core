@@ -68,3 +68,6 @@ The root `<dialog>` has the `dwui-screen-loading` class, and the spinner has the
 | `--dwui-size-screen-loading-spinner`                | `100px`                                                              | Diameter of the spinner. |
 | `--dwui-border-color-screen-loading-spinner`        | `rgba(0, 0, 0, 0.15)` (light)<br>`rgba(255, 255, 255, 0.2)` (dark)   | Color of the spinner ring. |
 | `--dwui-border-color-screen-loading-spinner-accent` | `rgba(47, 90, 74, 0.8)` (light)<br>`rgba(140, 200, 170, 0.8)` (dark) | Color of the rotating part of the ring. |
+
+> 💡 **Usage Notes**
+> * This component is designed to prevent user interaction, so it intentionally suppresses the focus ring (`outline`). To override this, you'll need a CSS rule with higher specificity than the component's default style.

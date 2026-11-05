@@ -68,6 +68,14 @@ watch(() => props.loading, (newValue) => {
   overflow: visible;
 }
 
+/*
+ * showModal() でフォーカスを受けるのはこの dialog 自身なので、アプリ側の :focus-visible のリングが出てしまう。
+ * 操作を受け付けない暗幕なので、:where() にせずアプリ側の指定より強くして打ち消す
+ */
+.dwui-screen-loading:focus-visible {
+  outline: none;
+}
+
 :where(.dwui-screen-loading::backdrop) {
   background: var(--dwui-background-screen-loading, light-dark(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.5)));
 }

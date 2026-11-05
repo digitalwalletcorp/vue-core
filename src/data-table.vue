@@ -11,7 +11,6 @@
 ・行クリックによる行選択
 ・カーソルキーでの選択行移動
 ・ヘッダクリックによるソート
-・ヘッダドラッグによる列入れ替え(制限事項あり)
 ・ヘッダ列幅変更
 
 一覧のデータ部(tbody内のコンテンツ)は利用者が定義する
@@ -606,7 +605,7 @@ onBeforeUnmount(() => {
 });
 
 watch(() => props.headers, (newValue, oldValue) => {
-  // 列が入れ替わったときは、変更した列幅を引き継がない
+  // 列の構成が変わったときは、変更した列幅を引き継がない
   const newIds = newValue.map(header => header.id);
   const oldIds = oldValue.map(header => header.id);
   if (newIds.length !== oldIds.length || newIds.some(id => !oldIds.includes(id))) {
