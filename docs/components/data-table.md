@@ -211,31 +211,32 @@ Header cells are sticky, so they stay visible while the rows scroll inside the a
 
 | CSS variable        | Default     | Description |
 | ------------------- | ----------- | ----------- |
-| `--dwui-border-color-data-table`              | `#818181` (light)<br>`#5a5a5a` (dark)                               | Borders of the header and the cells. |
-| `--dwui-background-data-table-header`         | `#e8e8e8` (light)<br>`#3a3a3a` (dark)                               | Background of the header cells. |
-| `--dwui-color-text-data-table-header`         | `inherit`                                                           | Text of the header cells. |
-| `--dwui-background-data-table-row-odd`        | `#ffffff` (light)<br>`#1e1e1e` (dark)                               | Background of odd rows. |
-| `--dwui-background-data-table-row-even`       | `#f4f4f4` (light)<br>`#262626` (dark)                               | Background of even rows. |
-| `--dwui-background-data-table-row-hover`      | `#e0f7fa` (light)<br>`#2f4f4f` (dark)                               | Background of a row under the pointer. |
-| `--dwui-background-data-table-row-selected`   | `#fff3b0` (light)<br>`#5a4a00` (dark)                               | Background of the selected row. |
-| `--dwui-color-text-data-table-no-data`        | `#808080` (light)<br>`#a0a0a0` (dark)                               | Text of the row shown when there is no data. |
-| `--dwui-height-data-table-loading`            | `120px`                                                             | Minimum height of the scrolling area while loading. |
-| `--dwui-color-text-data-table-total-count`    | `inherit`                                                           | Text of the total count number. |
-| `--dwui-font-weight-data-table-total-count`   | `bold`                                                              | Font weight of the total count number. |
-| `--dwui-border-color-data-table-button`       | `#d3d3d3` (light)<br>`#5a5a5a` (dark)                               | Border of the download buttons. |
-| `--dwui-background-data-table-button`         | `#fafafa` (light)<br>`#2a2a2a` (dark)                               | Background of the download buttons. |
-| `--dwui-background-data-table-button-hover`   | `#e8e8e8` (light)<br>`#3a3a3a` (dark)                               | Background of a download button under the pointer. |
-| `--dwui-color-text-data-table-button`         | `inherit`                                                           | Text of the download buttons. |
-| `--dwui-border-color-pagination-button`       | `#d3d3d3` (light)<br>`#5a5a5a` (dark)                               | Border of the pagination buttons. |
-| `--dwui-background-pagination-button`         | `#fafafa` (light)<br>`#2a2a2a` (dark)                               | Background of the pagination buttons. |
-| `--dwui-background-pagination-button-hover`   | `#46e2f7` (light)<br>`#1f7a86` (dark)                               | Background of a pagination button under the pointer. |
-| `--dwui-background-pagination-button-current` | `linear-gradient(rgba(78, 221, 231, 0.7), rgba(34, 162, 172, 0.7))` | Background of the current page link. |
-| `--dwui-color-text-pagination-button`         | `inherit`                                                           | Text of the pagination buttons. |
-| `--dwui-color-text-pagination-button-current` | `inherit`                                                           | Text of the current page link. |
-| `--dwui-overlay-color-loading`                | `rgba(0, 0, 0, 0.25)` (light)<br>`rgba(0, 0, 0, 0.45)` (dark)       | Overlay laid over the table while loading. |
-| `--dwui-size-loading-spinner`                 | `40px`                                                              | Size of the default loading spinner. |
-| `--dwui-border-color-loading-spinner`         | `rgba(255, 255, 255, 0.4)`                                          | Color of the track of the default spinner. |
-| `--dwui-border-color-loading-spinner-accent`  | `#ffffff`                                                           | Color of the moving part of the default spinner. |
-| `--dwui-outline-width-focus-ring`             | `2px`                                                               | Width of the focus ring. |
-| `--dwui-outline-color-focus-ring`             | `Highlight`                                                         | Color of the focus ring. |
-| `--dwui-outline-offset-focus-ring`            | `2px`                                                               | Offset of the focus ring. |
+| `--dwui-border-color-data-table`                        | `#818181` (light)<br>`#5a5a5a` (dark)                               | Borders of the header and the cells. |
+| `--dwui-background-data-table-header`                   | `#e8e8e8` (light)<br>`#3a3a3a` (dark)                               | Background of the header cells. |
+| `--dwui-color-text-data-table-header`                   | `inherit`                                                           | Text of the header cells. |
+| `--dwui-background-data-table-row-odd`                  | `#ffffff` (light)<br>`#1e1e1e` (dark)                               | Background of odd rows. |
+| `--dwui-background-data-table-row-even`                 | `#f4f4f4` (light)<br>`#262626` (dark)                               | Background of even rows. |
+| `--dwui-background-data-table-row-hover`                | `#e0f7fa` (light)<br>`#2f4f4f` (dark)                               | Background of a row under the pointer. |
+| `--dwui-background-data-table-row-selected`             | `#fff3b0` (light)<br>`#5a4a00` (dark)                               | Background of the selected row. |
+| `--dwui-color-text-data-table-no-data`                  | `#808080` (light)<br>`#a0a0a0` (dark)                               | Text of the row shown when there is no data. |
+| `--dwui-height-data-table-loading`                      | `120px`                                                             | Minimum height of the scrolling area while loading. |
+| `--dwui-color-text-data-table-total-count`              | `inherit`                                                           | Text of the total count number. |
+| `--dwui-font-weight-data-table-total-count`             | `bold`                                                              | Font weight of the total count number. |
+| `--dwui-border-color-data-table-button`                 | `#d3d3d3` (light)<br>`#5a5a5a` (dark)                               | Border of the download buttons. |
+| `--dwui-background-data-table-button`                   | `#fafafa` (light)<br>`#2a2a2a` (dark)                               | Background of the download buttons. |
+| `--dwui-background-data-table-button-hover`             | `#e8e8e8` (light)<br>`#3a3a3a` (dark)                               | Background of a download button under the pointer. |
+| `--dwui-color-text-data-table-button`                   | `inherit`                                                           | Text of the download buttons. |
+| `--dwui-border-color-pagination-button`                 | `#d3d3d3` (light)<br>`#5a5a5a` (dark)                               | Border of the pagination buttons. |
+| `--dwui-background-pagination-button`                   | `#fafafa` (light)<br>`#2a2a2a` (dark)                               | Background of the pagination buttons. |
+| `--dwui-background-pagination-button-hover`             | `#46e2f7` (light)<br>`#1f7a86` (dark)                               | Background of a pagination button under the pointer. |
+| `--dwui-background-pagination-button-current`           | `linear-gradient(rgba(78, 221, 231, 0.7), rgba(34, 162, 172, 0.7))` | Background of the current page link. |
+| `--dwui-color-text-pagination-button`                   | `inherit`                                                           | Text of the pagination buttons. |
+| `--dwui-color-text-pagination-button-current`           | `inherit`                                                           | Text of the current page link. |
+| `--dwui-overlay-color-data-table-loading`               | `rgba(0, 0, 0, 0.25)` (light)<br>`rgba(0, 0, 0, 0.45)` (dark)       | Overlay laid over the table while loading. |
+| `--dwui-size-data-table-loading-spinner`                | `40px`                                                              | Size of the default loading spinner. |
+| `--dwui-border-width-data-table-loading-spinner`        | `4px`                                                               | Width of the ring of the default spinner. |
+| `--dwui-border-color-data-table-loading-spinner`        | `rgba(255, 255, 255, 0.4)`                                          | Color of the track of the default spinner. |
+| `--dwui-border-color-data-table-loading-spinner-accent` | `#ffffff`                                                           | Color of the moving part of the default spinner. |
+| `--dwui-outline-width-focus-ring`                       | `2px`                                                               | Width of the focus ring. |
+| `--dwui-outline-color-focus-ring`                       | `Highlight`                                                         | Color of the focus ring. |
+| `--dwui-outline-offset-focus-ring`                      | `2px`                                                               | Offset of the focus ring. |

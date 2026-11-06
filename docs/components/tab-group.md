@@ -95,27 +95,28 @@ watch(() => props.activated, async (activated) => {
 
 | CSS variable        | Default     | Description |
 | ------------------- | ----------- | ----------- |
-| `--dwui-overlay-color-loading`                | `rgba(0, 0, 0, 0.25)` (light)<br>`rgba(0, 0, 0, 0.45)` (dark)                                                          | Overlay laid over the contents while loading. |
-| `--dwui-size-loading-spinner`                 | `40px`                                                                                                                 | Size of the default loading spinner. |
-| `--dwui-border-color-loading-spinner`         | `rgba(255, 255, 255, 0.4)`                                                                                             | Color of the track of the default spinner. |
-| `--dwui-border-color-loading-spinner-accent`  | `#ffffff`                                                                                                              | Color of the moving part of the default spinner. |
-| `--dwui-border-color-tab`                     | `#565656` (light)<br>`#8a8a8a` (dark)                                                                                  | Border of the headers and the contents. |
-| `--dwui-border-color-tab-header-accent`       | `#5ab4bd`                                                                                                              | Bottom border of the headers. |
-| `--dwui-background-tab-header`                | `linear-gradient(#1313c7, navy)` (light)<br>`linear-gradient(#2a3a8f, #141c4d)` (dark)                                 | Header background. |
-| `--dwui-color-text-tab-header`                | `azure`                                                                                                                | Header text. |
-| `--dwui-background-tab-header-selected`       | `linear-gradient(#1313c7, rgb(149, 149, 234), #1313c7)` (light)<br>`linear-gradient(#2a3a8f, #5a62b8, #2a3a8f)` (dark) | Background of the selected header. |
-| `--dwui-color-text-tab-header-selected`       | `azure`                                                                                                                | Text of the selected header. |
-| `--dwui-background-tab-header-disabled`       | `gray` (light)<br>`#4a4a4a` (dark)                                                                                     | Background of a disabled header. |
-| `--dwui-overlay-color-tab-header-hover`       | `rgba(255, 255, 255, 0.35)` (light)<br>`rgba(255, 255, 255, 0.15)` (dark)                                              | Color laid over a header on hover. |
-| `--dwui-background-tab-header-warn`           | `#efef13` (light)<br>`#8a8a10` (dark)                                                                                  | Header background with `status="warn"`. |
-| `--dwui-background-tab-header-warn-selected`  | `linear-gradient(#fafa06, rgb(232, 238, 206), #fafa06)` (light)<br>`linear-gradient(#8a8a10, #a8a860, #8a8a10)` (dark) | Selected header background with `status="warn"`. |
-| `--dwui-color-text-tab-header-warn`           | `midnightblue` (light)<br>`#fffbd0` (dark)                                                                             | Header text with `status="warn"`. |
-| `--dwui-background-tab-header-error`          | `red` (light)<br>`#a01818` (dark)                                                                                      | Header background with `status="error"`. |
-| `--dwui-background-tab-header-error-selected` | `linear-gradient(#ff0000, rgb(240, 136, 136), #ff0000)` (light)<br>`linear-gradient(#a01818, #c86060, #a01818)` (dark) | Selected header background with `status="error"`. |
-| `--dwui-color-text-tab-header-error`          | `azure`                                                                                                                | Header text with `status="error"`. |
-| `--dwui-distance-tab-slide`                   | `-128px`                                                                                                               | Where the contents slide in from when a tab is selected (`translateX`). |
-| `--dwui-duration-tab-slide`                   | `0.35s`                                                                                                                | Duration of the slide-in. |
-| `--dwui-easing-tab-slide`                     | `cubic-bezier(0.22, 1, 0.36, 1)`                                                                                       | Timing function of the slide-in. |
-| `--dwui-outline-width-focus-ring`             | `2px`                                                                                                                  | Width of the focus ring. |
-| `--dwui-outline-color-focus-ring`             | `Highlight`                                                                                                            | Color of the focus ring. |
-| `--dwui-outline-offset-focus-ring`            | `2px`                                                                                                                  | Offset of the focus ring. |
+| `--dwui-overlay-color-tab-loading`               | `rgba(0, 0, 0, 0.25)` (light)<br>`rgba(0, 0, 0, 0.45)` (dark)                                                          | Overlay laid over the contents while loading. |
+| `--dwui-size-tab-loading-spinner`                | `40px`                                                                                                                 | Size of the default loading spinner. |
+| `--dwui-border-width-tab-loading-spinner`        | `4px`                                                                                                                  | Width of the ring of the default spinner. |
+| `--dwui-border-color-tab-loading-spinner`        | `rgba(255, 255, 255, 0.4)`                                                                                             | Color of the track of the default spinner. |
+| `--dwui-border-color-tab-loading-spinner-accent` | `#ffffff`                                                                                                              | Color of the moving part of the default spinner. |
+| `--dwui-border-color-tab`                        | `#565656` (light)<br>`#8a8a8a` (dark)                                                                                  | Border of the headers and the contents. |
+| `--dwui-border-color-tab-header-accent`          | `#5ab4bd`                                                                                                              | Bottom border of the headers. |
+| `--dwui-background-tab-header`                   | `linear-gradient(#1313c7, navy)` (light)<br>`linear-gradient(#2a3a8f, #141c4d)` (dark)                                 | Header background. |
+| `--dwui-color-text-tab-header`                   | `azure`                                                                                                                | Header text. |
+| `--dwui-background-tab-header-selected`          | `linear-gradient(#1313c7, rgb(149, 149, 234), #1313c7)` (light)<br>`linear-gradient(#2a3a8f, #5a62b8, #2a3a8f)` (dark) | Background of the selected header. |
+| `--dwui-color-text-tab-header-selected`          | `azure`                                                                                                                | Text of the selected header. |
+| `--dwui-background-tab-header-disabled`          | `gray` (light)<br>`#4a4a4a` (dark)                                                                                     | Background of a disabled header. |
+| `--dwui-overlay-color-tab-header-hover`          | `rgba(255, 255, 255, 0.35)` (light)<br>`rgba(255, 255, 255, 0.15)` (dark)                                              | Color laid over a header on hover. |
+| `--dwui-background-tab-header-warn`              | `#efef13` (light)<br>`#8a8a10` (dark)                                                                                  | Header background with `status="warn"`. |
+| `--dwui-background-tab-header-warn-selected`     | `linear-gradient(#fafa06, rgb(232, 238, 206), #fafa06)` (light)<br>`linear-gradient(#8a8a10, #a8a860, #8a8a10)` (dark) | Selected header background with `status="warn"`. |
+| `--dwui-color-text-tab-header-warn`              | `midnightblue` (light)<br>`#fffbd0` (dark)                                                                             | Header text with `status="warn"`. |
+| `--dwui-background-tab-header-error`             | `red` (light)<br>`#a01818` (dark)                                                                                      | Header background with `status="error"`. |
+| `--dwui-background-tab-header-error-selected`    | `linear-gradient(#ff0000, rgb(240, 136, 136), #ff0000)` (light)<br>`linear-gradient(#a01818, #c86060, #a01818)` (dark) | Selected header background with `status="error"`. |
+| `--dwui-color-text-tab-header-error`             | `azure`                                                                                                                | Header text with `status="error"`. |
+| `--dwui-distance-tab-slide`                      | `-128px`                                                                                                               | Where the contents slide in from when a tab is selected (`translateX`). |
+| `--dwui-duration-tab-slide`                      | `0.35s`                                                                                                                | Duration of the slide-in. |
+| `--dwui-easing-tab-slide`                        | `cubic-bezier(0.22, 1, 0.36, 1)`                                                                                       | Timing function of the slide-in. |
+| `--dwui-outline-width-focus-ring`                | `2px`                                                                                                                  | Width of the focus ring. |
+| `--dwui-outline-color-focus-ring`                | `Highlight`                                                                                                            | Color of the focus ring. |
+| `--dwui-outline-offset-focus-ring`               | `2px`                                                                                                                  | Offset of the focus ring. |

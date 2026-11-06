@@ -767,14 +767,14 @@ defineExpose({
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--dwui-overlay-color-loading, light-dark(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.45)));
+  background: var(--dwui-overlay-color-data-table-loading, light-dark(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.45)));
 }
 
 :where(.dwui-data-table-loading-spinner) {
-  width: var(--dwui-size-loading-spinner, 40px);
-  height: var(--dwui-size-loading-spinner, 40px);
-  border: 4px solid var(--dwui-border-color-loading-spinner, rgba(255, 255, 255, 0.4));
-  border-top-color: var(--dwui-border-color-loading-spinner-accent, #ffffff);
+  width: var(--dwui-size-data-table-loading-spinner, 40px);
+  height: var(--dwui-size-data-table-loading-spinner, 40px);
+  border: var(--dwui-border-width-data-table-loading-spinner, 4px) solid var(--dwui-border-color-data-table-loading-spinner, rgba(255, 255, 255, 0.4));
+  border-top-color: var(--dwui-border-color-data-table-loading-spinner-accent, #ffffff);
   border-radius: 50%;
   animation: dwui-data-table-loading-spin 0.8s linear infinite;
 }

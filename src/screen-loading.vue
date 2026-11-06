@@ -84,7 +84,7 @@ watch(() => props.loading, (newValue) => {
   box-sizing: border-box;
   width: var(--dwui-size-screen-loading-spinner, 100px);
   height: var(--dwui-size-screen-loading-spinner, 100px);
-  border: 8px solid var(--dwui-border-color-screen-loading-spinner, light-dark(rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.2)));
+  border: var(--dwui-border-width-screen-loading-spinner, 6px) solid var(--dwui-border-color-screen-loading-spinner, light-dark(rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.2)));
   border-left-color: var(--dwui-border-color-screen-loading-spinner-accent, light-dark(rgba(47, 90, 74, 0.8), rgba(140, 200, 170, 0.8)));
   border-radius: 50%;
   animation: dwui-screen-loading-spin 1.1s linear infinite;

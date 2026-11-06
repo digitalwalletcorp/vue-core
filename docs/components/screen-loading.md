@@ -66,6 +66,7 @@ The root `<dialog>` has the `dwui-screen-loading` class, and the spinner has the
 | ------------------- | ----------- | ----------- |
 | `--dwui-background-screen-loading`                  | `rgba(0, 0, 0, 0.25)` (light)<br>`rgba(0, 0, 0, 0.5)` (dark)         | Background of the backdrop that covers the page. |
 | `--dwui-size-screen-loading-spinner`                | `100px`                                                              | Diameter of the spinner. |
+| `--dwui-border-width-screen-loading-spinner`        | `6px`                                                                | Width of the spinner ring. |
 | `--dwui-border-color-screen-loading-spinner`        | `rgba(0, 0, 0, 0.15)` (light)<br>`rgba(255, 255, 255, 0.2)` (dark)   | Color of the spinner ring. |
 | `--dwui-border-color-screen-loading-spinner-accent` | `rgba(47, 90, 74, 0.8)` (light)<br>`rgba(140, 200, 170, 0.8)` (dark) | Color of the rotating part of the ring. |
 
