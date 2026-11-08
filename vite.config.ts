@@ -104,7 +104,9 @@ export default defineConfig({
         'vue',
         '@nuxt/kit',
         // peerDependenciesのため利用側でインストールしたものを使う。バンドルに含めると利用側のアイコンと二重になる
-        /^@digitalwalletcorp\/vue-svg-icons(\/.*)?$/
+        /^@digitalwalletcorp\/vue-svg-icons(\/.*)?$/,
+        // dependenciesのため利用側にインストールされる。バンドルに含めず、同じパッケージを使う他のライブラリと共有する
+        'diff'
       ],
       output: [
         { format: 'es', entryFileNames: '[name].js' },

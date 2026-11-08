@@ -39,6 +39,10 @@
   --dwui-background-pagination-button-current: linear-gradient(rgba(78, 221, 231, 0.7), rgba(34, 162, 172, 0.7));
   --dwui-color-text-pagination-button: inherit;
   --dwui-color-text-pagination-button-current: inherit;
+  /* DiffText */
+  --dwui-color-text-diff-added: light-dark(#006400, rgb(121, 227, 121));
+  --dwui-color-text-diff-removed: light-dark(#ff0000, rgb(222, 109, 109));
+  --dwui-color-text-diff-same: light-dark(#838383, #808080);
   /* FloatingComponent */
   --dwui-z-index-floating-component: 5000;
   --dwui-min-width-floating-component: 200px;
@@ -79,6 +83,9 @@
   --dwui-border-color-help-popper: light-dark(#8f8f8f, #6b6f76);
   --dwui-radius-help-popper: 4px;
   --dwui-box-shadow-help-popper: 0 2px 8px rgba(0, 0, 0, 0.25);
+  /* HighlightText */
+  --dwui-background-highlight: Mark;
+  --dwui-color-text-highlight: MarkText;
   /* LabelButton */
   --dwui-background-label-button: light-dark(#f4f4f4, #3a3c40);
   --dwui-background-label-button-hover: light-dark(#e6e6e6, #474a50);

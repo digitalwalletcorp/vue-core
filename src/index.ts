@@ -4,8 +4,10 @@ export type { Props as AccordionSectionProps, Slots as AccordionSectionSlots } f
 export type { Props as CopyButtonProps, Emits as CopyButtonEmits, Slots as CopyButtonSlots } from '@/copy-button.vue';
 export type { Props as DataTableProps, Emits as DataTableEmits, Slots as DataTableSlots } from '@/data-table.vue';
 export type { Props as DarkModeSelectorProps, Emits as DarkModeSelectorEmits, Slots as DarkModeSelectorSlots } from '@/dark-mode-selector.vue';
+export type { Props as DiffTextProps } from '@/diff-text.vue';
 export type { Props as HelpButtonProps, Emits as HelpButtonEmits, Slots as HelpButtonSlots } from '@/help-button.vue';
 export type { Props as HelpPopperProps, Emits as HelpPopperEmits, Slots as HelpPopperSlots } from '@/help-popper.vue';
+export type { Props as HighlightTextProps } from '@/highlight-text.vue';
 export type { Props as HourglassLoadingProps } from '@/hourglass-loading.vue';
 export type { Props as IntersectionLazyComponentProps, Emits as IntersectionLazyComponentEmits, Slots as IntersectionLazyComponentSlots } from '@/intersection-lazy-component.vue';
 export type { Props as LabelButtonProps, Slots as LabelButtonSlots } from '@/label-button.vue';
