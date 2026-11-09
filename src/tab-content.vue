@@ -117,14 +117,14 @@ const setLoading = (value: boolean) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--dwui-overlay-color-tab-loading, light-dark(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.45)));
+  background: var(--dwui-overlay-color-tab-loading, transparent);
 }
 
 :where(.dwui-tab-loading-spinner) {
   width: var(--dwui-size-tab-loading-spinner, 40px);
   height: var(--dwui-size-tab-loading-spinner, 40px);
-  border: var(--dwui-border-width-tab-loading-spinner, 4px) solid var(--dwui-border-color-tab-loading-spinner, rgba(255, 255, 255, 0.4));
-  border-top-color: var(--dwui-border-color-tab-loading-spinner-accent, #ffffff);
+  border: var(--dwui-border-width-tab-loading-spinner, 4px) solid var(--dwui-border-color-tab-loading-spinner, light-dark(rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.2)));
+  border-top-color: var(--dwui-border-color-tab-loading-spinner-accent, light-dark(rgba(47, 90, 74, 0.8), rgba(140, 200, 170, 0.8)));
   border-radius: 50%;
   animation: dwui-tab-loading-spin 0.8s linear infinite;
 }

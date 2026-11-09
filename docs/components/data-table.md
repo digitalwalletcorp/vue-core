@@ -232,11 +232,11 @@ Header cells are sticky, so they stay visible while the rows scroll inside the a
 | `--dwui-background-pagination-button-current`           | `linear-gradient(rgba(78, 221, 231, 0.7), rgba(34, 162, 172, 0.7))` | Background of the current page link. |
 | `--dwui-color-text-pagination-button`                   | `inherit`                                                           | Text of the pagination buttons. |
 | `--dwui-color-text-pagination-button-current`           | `inherit`                                                           | Text of the current page link. |
-| `--dwui-overlay-color-data-table-loading`               | `rgba(0, 0, 0, 0.25)` (light)<br>`rgba(0, 0, 0, 0.45)` (dark)       | Overlay laid over the table while loading. |
+| `--dwui-overlay-color-data-table-loading`               | `transparent`                                                       | Overlay laid over the table while loading. |
 | `--dwui-size-data-table-loading-spinner`                | `40px`                                                              | Size of the default loading spinner. |
 | `--dwui-border-width-data-table-loading-spinner`        | `4px`                                                               | Width of the ring of the default spinner. |
-| `--dwui-border-color-data-table-loading-spinner`        | `rgba(255, 255, 255, 0.4)`                                          | Color of the track of the default spinner. |
-| `--dwui-border-color-data-table-loading-spinner-accent` | `#ffffff`                                                           | Color of the moving part of the default spinner. |
+| `--dwui-border-color-data-table-loading-spinner`        | `rgba(0, 0, 0, 0.15)` (light)<br>`rgba(255, 255, 255, 0.2)` (dark)  | Color of the track of the default spinner. |
+| `--dwui-border-color-data-table-loading-spinner-accent` | `rgba(47, 90, 74, 0.8)` (light)<br>`rgba(140, 200, 170, 0.8)` (dark) | Color of the moving part of the default spinner. |
 | `--dwui-outline-width-focus-ring`                       | `2px`                                                               | Width of the focus ring. |
 | `--dwui-outline-color-focus-ring`                       | `Highlight`                                                         | Color of the focus ring. |
 | `--dwui-outline-offset-focus-ring`                      | `2px`                                                               | Offset of the focus ring. |

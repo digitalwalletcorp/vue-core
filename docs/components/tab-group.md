@@ -95,11 +95,11 @@ watch(() => props.activated, async (activated) => {
 
 | CSS variable        | Default     | Description |
 | ------------------- | ----------- | ----------- |
-| `--dwui-overlay-color-tab-loading`               | `rgba(0, 0, 0, 0.25)` (light)<br>`rgba(0, 0, 0, 0.45)` (dark)                                                          | Overlay laid over the contents while loading. |
+| `--dwui-overlay-color-tab-loading`               | `transparent`                                                                                                          | Overlay laid over the contents while loading. |
 | `--dwui-size-tab-loading-spinner`                | `40px`                                                                                                                 | Size of the default loading spinner. |
 | `--dwui-border-width-tab-loading-spinner`        | `4px`                                                                                                                  | Width of the ring of the default spinner. |
-| `--dwui-border-color-tab-loading-spinner`        | `rgba(255, 255, 255, 0.4)`                                                                                             | Color of the track of the default spinner. |
-| `--dwui-border-color-tab-loading-spinner-accent` | `#ffffff`                                                                                                              | Color of the moving part of the default spinner. |
+| `--dwui-border-color-tab-loading-spinner`        | `rgba(0, 0, 0, 0.15)` (light)<br>`rgba(255, 255, 255, 0.2)` (dark)                                                     | Color of the track of the default spinner. |
+| `--dwui-border-color-tab-loading-spinner-accent` | `rgba(47, 90, 74, 0.8)` (light)<br>`rgba(140, 200, 170, 0.8)` (dark)                                                   | Color of the moving part of the default spinner. |
 | `--dwui-border-color-tab`                        | `#565656` (light)<br>`#8a8a8a` (dark)                                                                                  | Border of the headers and the contents. |
 | `--dwui-border-color-tab-header-accent`          | `#5ab4bd`                                                                                                              | Bottom border of the headers. |
 | `--dwui-background-tab-header`                   | `linear-gradient(#1313c7, navy)` (light)<br>`linear-gradient(#2a3a8f, #141c4d)` (dark)                                 | Header background. |

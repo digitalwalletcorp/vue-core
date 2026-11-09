@@ -54,6 +54,8 @@ Content shorter than the collapsed height will not be shrunk.
 
 ##### 🎨 Styling
 
+The root `<fieldset>` has the `dwui-accordion-fieldset` class.
+It does not set a border, so the browser's default fieldset border applies unless you style it.
 The `<legend>` has the `dwui-accordion-legend` class.
 
 | CSS variable        | Default     | Description |
