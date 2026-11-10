@@ -20,6 +20,8 @@ export type { Props as ScreenLoadingProps } from '@/screen-loading.vue';
 export type { Props as TabContentProps, Slots as TabContentSlots } from '@/tab-content.vue';
 export type { Props as TabGroupProps, Slots as TabGroupSlots } from '@/tab-group.vue';
 export type { Props as WarningPopperProps, Emits as WarningPopperEmits, Slots as WarningPopperSlots } from '@/warning-popper.vue';
+export { findElement, findElementIndex, findFirstFocusable, getComponentTrace } from '@/helpers/component';
+export type { ComponentTraceEntry, FindElementOptions } from '@/helpers/component';
 export { headersToCsvColumns, rowToCsvColumns } from '@/helpers/data-table';
 export type { DataTableControlsPlacement, DataTableCsvColumn, DataTableHeader, DataTableLabels, DataTableResolvedLabels, DataTableSortContext, DataTableSortMode, DataTableValueType } from '@/helpers/data-table';
 export { closeAllFloatingComponents, showFloatingComponent, showFloatingMessage, useFloatingComponent } from '@/helpers/floating-component';

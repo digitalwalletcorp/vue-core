@@ -244,6 +244,8 @@ const onClickDelete = async () => {
 | [`showScreenLoading()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/screen-loading.md) | Covers the whole screen with a spinner until the returned handle is closed. |
 | [`headersToCsvColumns()` / `rowToCsvColumns()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/data-table.md) | Converts `DataTable` headers and rows into CSV columns. |
 
+Functions that help you implement components, such as waiting for an element to appear or finding the first field to focus, are listed in [Component Helpers](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/component.md).
+
 #### 🧰 Components
 
 | Component | Description |
