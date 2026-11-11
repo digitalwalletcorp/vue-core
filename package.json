@@ -1,6 +1,6 @@
 {
   "name": "@digitalwalletcorp/vue-core",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "type": "module",
   "description": "Basic UI components for Vue 3",
   "main": "lib/index.cjs",
@@ -40,7 +40,7 @@
     "./style.css": "./lib/style.css"
   },
   "scripts": {
-    "build": "vite build",
+    "build": "vue-tsc --noEmit -p tsconfig.json && vite build",
     "yarn:dedupe": "npx yarn-deduplicate --strategy highest yarn.lock",
     "install:dev": "rm -rf lib dest && find node_modules -mindepth 1 -delete && yarn install",
     "tsc": "vue-tsc --noEmit -p tsconfig.json",

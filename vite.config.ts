@@ -43,6 +43,26 @@ const entries: Record<string, string> = {
 };
 
 /**
+ * 型定義が vue-tsc の内部の型(__VLS_Xxx)を未定義のまま参照していないことを確かめる。
+ * 参照が残った型定義は、利用側の vue-tsc のバージョンによって型を解決できなくなる
+ */
+const assertSelfContainedDeclarations = () => {
+  for (const fileName of readdirSync('lib', { recursive: true }).filter((name) => String(name).endsWith('.d.ts'))) {
+    const filePath = join('lib', String(fileName));
+    const source = readFileSync(filePath, 'utf8');
+    const unresolved = new Set<string>();
+    for (const [, name] of source.matchAll(/\b(__VLS_\w+)</g)) {
+      if (!new RegExp(`\\btype ${name}\\b`).test(source)) {
+        unresolved.add(name);
+      }
+    }
+    if (0 < unresolved.size) {
+      throw new Error(`${filePath}: unresolved vue-tsc helper types (${[...unresolved].join(', ')}). Run vue-tsc before vite build.`);
+    }
+  }
+};
+
+/**
  * ESM/CJS両対応にする設定
  */
 const writeCjsDeclarations = () => {
@@ -87,7 +107,10 @@ export default defineConfig({
         filePath: filePath.replace(/\.vue\.d\.ts$/, '.d.ts'),
         content: content.replace(/(from\s+['"][^'"]+)\.vue(['"])/g, '$1$2')
       }),
-      afterBuild: writeCjsDeclarations
+      afterBuild: () => {
+        assertSelfContainedDeclarations();
+        writeCjsDeclarations();
+      }
     }),
     copyStaticFiles
   ],
