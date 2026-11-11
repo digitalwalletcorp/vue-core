@@ -1,5 +1,6 @@
 import type { InjectionKey, MaybeRefOrGetter } from 'vue';
 import type { Props } from '@/data-table.vue';
+import type { DataTableCsvOptions, DownloadDataTableAllOptions } from '@/helpers/data-table';
 
 /**
  * DataTable のアプリ既定の設定。vueCoreOptionsKey の dataTable で渡す。
@@ -17,12 +18,20 @@ export type SnackbarOptions = {
   timezone?: MaybeRefOrGetter<string | false | undefined>;
 };
 
+/**
+ * DataTable の CSV ダウンロードのアプリ既定の設定。vueCoreOptionsKey の csv で渡す。
+ * useDataTableDownload() が返す関数の既定になり、呼び出しの options に同じ名前の指定があればそちらが優先される
+ */
+export type CsvOptions = DataTableCsvOptions & Pick<DownloadDataTableAllOptions, 'confirmMessage' | 'progress'>;
+
 /** アプリ全体の設定 */
 export type VueCoreOptions = {
   /** DataTable のアプリ既定の設定 */
   dataTable?: DataTableOptions;
   /** snackbar のアプリ既定の設定 */
   snackbar?: SnackbarOptions;
+  /** DataTable の CSV ダウンロードのアプリ既定の設定 */
+  csv?: CsvOptions;
 };
 
 /**

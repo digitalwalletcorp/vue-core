@@ -22,8 +22,10 @@ export type { Props as TabGroupProps, Slots as TabGroupSlots } from '@/tab-group
 export type { Props as WarningPopperProps, Emits as WarningPopperEmits, Slots as WarningPopperSlots } from '@/warning-popper.vue';
 export { findElement, findElementIndex, findFirstFocusable, getComponentTrace } from '@/helpers/component';
 export type { ComponentTraceEntry, FindElementOptions } from '@/helpers/component';
-export { headersToCsvColumns, rowToCsvColumns } from '@/helpers/data-table';
-export type { DataTableControlsPlacement, DataTableCsvColumn, DataTableHeader, DataTableLabels, DataTableResolvedLabels, DataTableSortContext, DataTableSortMode, DataTableValueType } from '@/helpers/data-table';
+export { dataTableToCsv, downloadDataTableAll, downloadDataTablePage, headersToCsvColumns, rowToCsvColumns, useDataTableDownload } from '@/helpers/data-table';
+export type { DataTableControlsPlacement, DataTableCsvColumn, DataTableCsvEncoding, DataTableCsvOptions, DataTableCsvSource, DataTableHeader, DataTableLabels, DataTableResolvedLabels, DataTableRowsSource, DataTableSortContext, DataTableSortMode, DataTableValueType, DownloadDataTableAllOptions } from '@/helpers/data-table';
+export { saveFile } from '@/helpers/file';
+export type { SaveFileOptions } from '@/helpers/file';
 export { closeAllFloatingComponents, showFloatingComponent, showFloatingMessage, useFloatingComponent } from '@/helpers/floating-component';
 export type { FloatingComponentContentProps, FloatingComponentHandle, ShowFloatingComponentOptions, ShowFloatingMessageOptions } from '@/helpers/floating-component';
 export { showConfirmationDialog, showErrorDialog, showInformationDialog, showModalDialog, showWarningDialog } from '@/helpers/modal-dialog';
@@ -37,5 +39,5 @@ export type { ShowSnackbarOptions, SnackbarCloseReason, SnackbarDirection, Snack
 export type { MovableWindowContentProps, MovableWindowDragMode, MovableWindowHandle } from '@/internal/window-control';
 export type { TabContentStatus } from '@/internal/tab-group';
 export { vueCoreOptionsKey } from '@/helpers/vue-core-options';
-export type { DataTableOptions, SnackbarOptions, VueCoreOptions } from '@/helpers/vue-core-options';
+export type { CsvOptions, DataTableOptions, SnackbarOptions, VueCoreOptions } from '@/helpers/vue-core-options';
 export type { PopoverPlacement } from '@/internal/anchored-position';

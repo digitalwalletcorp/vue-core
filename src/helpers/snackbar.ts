@@ -2,7 +2,7 @@ import { getCurrentInstance, h, inject, render, shallowReactive, toValue } from 
 import type { ClassValue, StyleValue } from 'vue';
 import { vueCoreOptionsKey } from '@/helpers/vue-core-options';
 import SnackbarContainer from '@/internal/snackbar-container.vue';
-import { formatTimestamp } from '@/internal/date-format';
+import { formatTimestamp } from '@/internal/date';
 
 /** snackbar を表示する画面上の位置 */
 export type SnackbarPlacement = 'top' | 'top-start' | 'top-end' | 'bottom' | 'bottom-start' | 'bottom-end';

@@ -218,6 +218,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 | ----------- | ------------------ | ----------- |
 | `dataTable` | `DataTableOptions` | Sets default props for [`DataTable`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/data-table.md) components across the application. For example, you can configure default labels or sort behavior. |
 | `snackbar`  | `SnackbarOptions`  | Sets the default `timezone` of the time shown on snackbars, as a string, a ref, or a function that returns it. It applies to the snackbars shown with [`useSnackbar()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/snackbar.md) and to `CopyButton`. |
+| `csv`       | `CsvOptions`       | Sets the defaults of the CSV download of `DataTable`, such as the delimiter, the encoding and the text of the confirmation dialog. It applies to the functions returned by [`useDataTableDownload()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/data-table.md). |
 
 #### 🛠️ Helper Functions
 
@@ -242,7 +243,9 @@ const onClickDelete = async () => {
 | [`showOverlayBox()` / `closeAllOverlayBoxes()` / `useOverlayBox()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/overlay-box.md) | Shows a component in an `OverlayBox` and returns a handle to close it. |
 | [`showFloatingComponent()` / `showFloatingMessage()` / `closeAllFloatingComponents()` / `useFloatingComponent()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/floating-component.md) | Shows a component or a message in a window that floats over the page without a backdrop. |
 | [`showScreenLoading()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/screen-loading.md) | Covers the whole screen with a spinner until the returned handle is closed. |
+| [`downloadDataTablePage()` / `downloadDataTableAll()` / `dataTableToCsv()` / `useDataTableDownload()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/data-table.md) | Saves the rows of a `DataTable` as a CSV file. |
 | [`headersToCsvColumns()` / `rowToCsvColumns()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/data-table.md) | Converts `DataTable` headers and rows into CSV columns. |
+| [`saveFile()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/file.md) | Saves a `Blob`, an `ArrayBuffer` or a data URL as a file through the download of the browser. |
 
 Functions that help you implement components, such as waiting for an element to appear or finding the first field to focus, are listed in [Component Helpers](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/component.md).
 

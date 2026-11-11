@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { formatTimestamp } from '@/internal/date-format';
+import { formatTimestamp } from '@/internal/date';
 
-describe('date-format', () => {
+describe('internal/date', () => {
   describe('formatTimestamp', () => {
     const date = new Date('2026-11-04T01:02:03Z');
 

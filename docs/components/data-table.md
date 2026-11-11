@@ -17,7 +17,7 @@ A table component for displaying record lists. Renders headers and page controls
     @emit:change-limit="onChangeLimit"
     @emit:change-sort="onChangeSort"
     @emit:select-row="selected = $event"
-    @emit:download-page="downloadCsv(dataList)"
+    @emit:download-page="downloadDataTablePage('members.csv', dataList, { headers, current: page, limit })"
   >
     <tr
       v-for="(row, index) in rows"
@@ -33,6 +33,7 @@ A table component for displaying record lists. Renders headers and page controls
 
 <script setup lang="ts">
 import { ref } from 'vue';
+import { downloadDataTablePage } from '@digitalwalletcorp/vue-core';
 import type { DataTableHeader, DataTableSortContext } from '@digitalwalletcorp/vue-core';
 
 interface Member { id: number; name: string; amount: string; }
@@ -182,9 +183,93 @@ Each property takes a `string | (() => string)`.
 | ------------------ | ---------------------- | ----------- |
 | `getSortContext()` | `DataTableSortContext` | `{ sortKey, descending }` of the current sort. `sortKey` is `''` when not sorted. |
 
-##### 📄 CSV Export Helpers
+##### 📄 CSV Download
 
-Use `headersToCsvColumns()` and `rowToCsvColumns()` to convert column definitions and row objects into array-formatted CSV rows.
+Use `downloadDataTablePage()` and `downloadDataTableAll()` in the handlers of `emit:downloadPage` and `emit:downloadAll` to save the rows as a CSV file.
+They take the `headers`, `current` and `limit` that you pass to `DataTable`, so an object that holds them can be passed as it is.
+The columns are the ones configured with `csv` in `headers`.
+
+```vue
+<template>
+  <DataTable
+    :data-list="dataList"
+    :headers="headers"
+    :current="page"
+    :limit="limit"
+    @emit:download-page="downloadDataTablePage('members.csv', dataList, { headers, current: page, limit })"
+    @emit:download-all="downloadDataTableAll('members.csv', fetchAllMembers, { headers }, { confirm: 1000 < totalCount })"
+  >
+    ...
+  </DataTable>
+</template>
+
+<script setup lang="ts">
+import { downloadDataTableAll, downloadDataTablePage } from '@digitalwalletcorp/vue-core';
+
+const fetchAllMembers = async (): Promise<Member[]> => {
+  const response = await fetch('/api/members?all=true');
+  return response.json();
+};
+</script>
+```
+
+| Function | Returns | Description |
+| -------- | ------- | ----------- |
+| `downloadDataTablePage(filename, rows, table, options?)` | `Promise<void>` | Saves the rows of the current page as a CSV file. The rows are numbered from `(current - 1) * limit + 1`. |
+| `downloadDataTableAll(filename, rows, table, options?)`  | `Promise<void>` | Loads all the rows and saves them as a CSV file. The rows are numbered from `1`. `rows` can be an array, a promise, or a function that returns either. |
+| `dataTableToCsv(rows, table, options?)`                  | `string`        | Returns the CSV text that `downloadDataTablePage()` saves, for sending it to a server or showing it. |
+
+The file starts with a BOM, and the lines end with CRLF, so that spreadsheet applications open it as it is.
+
+`options` has the following members:
+
+| Property         | Type                                           | Default                                         | Description |
+| ---------------- | ---------------------------------------------- | ----------------------------------------------- | ----------- |
+| `delimiter`      | `string`                                       | `'\t'`                                          | The character between the columns. Pass `','` for a comma-separated file. |
+| `encoding`       | `'utf-16' \| 'utf-8'`                          | `'utf-16'`                                      | The encoding of the file. |
+| `formatValue`    | `(value: unknown) => unknown`                  |                                                 | Converts each cell value before it is written, for example to translate a message key. |
+| `confirm`        | `boolean \| string \| (() => boolean \| string)` | `false`                                       | `downloadDataTableAll()` only. Asks the user before loading when `true` or a string. A string is used as the text of the dialog, and a function is called to decide. |
+| `confirmMessage` | `string`                                       | `'This may take a while. Do you want to continue?'` | `downloadDataTableAll()` only. The text of the dialog when `confirm` is `true`. |
+| `progress`       | `string \| false`                              | `'Downloading all data. Please wait a moment.'` | `downloadDataTableAll()` only. The snackbar shown while loading. `false` shows none. |
+| `timezone`       | `string \| false`                              |                                                 | `downloadDataTableAll()` only. The timezone of the time on the snackbar. Without it, the time is shown in UTC. `false` shows no time. |
+
+###### useDataTableDownload()
+
+Returns `downloadDataTablePage()` and `downloadDataTableAll()` that use the `csv` options provided with `vueCoreOptionsKey` as their defaults, and the `snackbar.timezone` as the default `timezone`.
+Call it in `setup()`.
+
+```ts
+// Nuxt: plugins/vue-core.ts
+import { vueCoreOptionsKey } from '@digitalwalletcorp/vue-core';
+
+export default defineNuxtPlugin((nuxtApp) => {
+  nuxtApp.vueApp.provide(vueCoreOptionsKey, {
+    csv: {
+      // Cell values that are message keys are written as the translated text
+      formatValue: (value) => typeof value === 'string' ? nuxtApp.$i18n.t(value) : value,
+      confirmMessage: 'Downloading all records may take a while. Do you want to continue?'
+    },
+    snackbar: {
+      timezone: () => userSession.timezone
+    }
+  });
+});
+```
+
+```vue
+<script setup lang="ts">
+import { useDataTableDownload } from '@digitalwalletcorp/vue-core';
+
+const { downloadDataTablePage, downloadDataTableAll } = useDataTableDownload();
+</script>
+```
+
+An option given to the call wins over the provided value.
+The `csv` property of the options provided with `vueCoreOptionsKey` takes `delimiter`, `encoding`, `formatValue`, `confirmMessage` and `progress`.
+
+###### Lower-level helpers
+
+Use `headersToCsvColumns()` and `rowToCsvColumns()` to build the CSV columns yourself, for example to write them with another CSV library.
 
 ```ts
 import { headersToCsvColumns, rowToCsvColumns } from '@digitalwalletcorp/vue-core';

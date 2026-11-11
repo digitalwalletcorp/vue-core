@@ -1,3 +1,10 @@
+import { getCurrentInstance, inject, toValue } from 'vue';
+import type { Props } from '@/data-table.vue';
+import { saveFile } from '@/helpers/file';
+import { showConfirmationDialog } from '@/helpers/modal-dialog';
+import { showSnackbar } from '@/helpers/snackbar';
+import { vueCoreOptionsKey } from '@/helpers/vue-core-options';
+
 /** 列の値の型。ソートの比較方法を決める */
 export type DataTableValueType = 'boolean' | 'string' | 'number' | 'object';
 
@@ -248,3 +255,165 @@ export const rowToCsvColumns = <T>(headers: DataTableHeader<T>[], row: T, rowNum
     return getValueByPath(row, key);
   });
 };
+
+/** 行の取り出し元。配列・Promise・それらを返す関数のどれでもよい */
+export type DataTableRowsSource<T> = T[] | Promise<T[]> | (() => T[] | Promise<T[]>);
+
+/** CSV ファイルの文字コード。どちらも BOM を付ける */
+export type DataTableCsvEncoding = 'utf-16' | 'utf-8';
+
+/** CSV にする行の取り出し元になる DataTable の props。DataTable に渡しているオブジェクトをそのまま渡せる */
+export type DataTableCsvSource<T = unknown> = Pick<Props<T>, 'headers' | 'current' | 'limit'>;
+
+/**
+ * CSV の文字列化とファイルの設定
+ */
+export interface DataTableCsvOptions {
+  /** 列の区切り。未指定ならタブ */
+  delimiter?: string;
+  /** ファイルの文字コード。未指定なら utf-16 */
+  encoding?: DataTableCsvEncoding;
+  /** 各セルの値を出力前に変換する関数(翻訳など)。未指定なら変換しない */
+  formatValue?: (value: unknown) => unknown;
+}
+
+/**
+ * 全件ダウンロードの設定
+ */
+export interface DownloadDataTableAllOptions extends DataTableCsvOptions {
+  /**
+   * 取得前に確認ダイアログを出すか。true なら confirmMessage の文言で、文字列ならその文言で確認する。
+   * 関数なら呼んだ結果で決める。未指定なら確認しない
+   */
+  confirm?: boolean | string | (() => boolean | string);
+  /** confirm が true のときの確認ダイアログの文言。未指定なら英文 */
+  confirmMessage?: string;
+  /** 取得中に出す snackbar の文言。false なら出さない。未指定なら英文 */
+  progress?: string | false;
+  /** 取得中に出す snackbar の時刻のタイムゾーン(IANA名)。未指定か空文字なら UTC、false なら時刻を出さない */
+  timezone?: string | false;
+}
+
+const DEFAULT_DELIMITER = '\t';
+const DEFAULT_CONFIRM_MESSAGE = 'This may take a while. Do you want to continue?';
+const DEFAULT_PROGRESS_MESSAGE = 'Downloading all data. Please wait a moment.';
+/** 取得中の snackbar を出しておく時間(ミリ秒) */
+const PROGRESS_DURATION = 10000;
+
+/**
+ * セルの値を CSV の1項目にする。区切り・引用符・改行を含む値は引用符で囲み、中の引用符は二重にする
+ */
+const toCsvCell = (value: unknown, delimiter: string): string => {
+  const text = value == null ? '' : String(value);
+  if (text.includes(delimiter) || text.includes('"') || /[\r\n]/.test(text)) {
+    return `"${text.split('"').join('""')}"`;
+  }
+  return text;
+};
+
+/**
+ * CSV の文字列を BOM 付きの Blob にする。
+ * 文字列で BOM を渡すと Blob が UTF-8 で符号化するため、utf-16 は文字コードの並びをそのまま渡す
+ */
+const toCsvBlob = (csv: string, encoding: DataTableCsvEncoding): Blob => {
+  const text = `\ufeff${csv}`;
+  if (encoding === 'utf-8') {
+    return new Blob([text], { type: 'text/csv;charset=utf-8' });
+  }
+  const codes = new Uint16Array(text.length);
+  for (let i = 0; i < text.length; i++) {
+    codes[i] = text.charCodeAt(i);
+  }
+  return new Blob([codes], { type: 'text/csv;charset=utf-16' });
+};
+
+/**
+ * 行を CSV の文字列にする。
+ * 1行目は列名で、行番号は (current - 1) * limit + 1 から振る。current と limit を省略すると 1 から振る。
+ * 行は CRLF で区切る
+ *
+ * @param {T[]} rows
+ * @param {DataTableCsvSource<T>} table 列の定義と表示中のページ。DataTable に渡しているオブジェクトをそのまま渡せる
+ * @param {DataTableCsvOptions} [options]
+ * @returns {string}
+ */
+export const dataTableToCsv = <T>(rows: T[], table: DataTableCsvSource<T>, options?: DataTableCsvOptions): string => {
+  const delimiter = options?.delimiter ?? DEFAULT_DELIMITER;
+  if (!delimiter || /["\r\n]/.test(delimiter)) {
+    throw new RangeError('delimiter must not be empty, a double quote or a line break');
+  }
+  const formatValue = options?.formatValue ?? ((value: unknown): unknown => value);
+  const offset = ((table.current ?? 1) - 1) * (table.limit ?? 0);
+  const lines: unknown[][] = [headersToCsvColumns(table.headers)];
+  for (const [index, row] of rows.entries()) {
+    lines.push(rowToCsvColumns(table.headers, row, offset + index + 1).map(formatValue));
+  }
+  return lines.map((cells) => `${cells.map((cell) => toCsvCell(cell, delimiter)).join(delimiter)}\r\n`).join('');
+};
+
+/**
+ * 表示中のページの行を CSV にしてファイルに保存する
+ *
+ * @param {string} filename 保存するファイル名
+ * @param {T[]} rows 表示中のページの行
+ * @param {DataTableCsvSource<T>} table 列の定義と表示中のページ。DataTable に渡しているオブジェクトをそのまま渡せる
+ * @param {DataTableCsvOptions} [options]
+ * @returns {Promise<void>}
+ */
+export const downloadDataTablePage = <T>(filename: string, rows: T[], table: DataTableCsvSource<T>, options?: DataTableCsvOptions): Promise<void> => {
+  return saveFile(filename, toCsvBlob(dataTableToCsv(rows, table, options), options?.encoding ?? 'utf-16'));
+};
+
+/**
+ * 全件の行を取り出して CSV にしてファイルに保存する。行番号は 1 から振る。
+ * confirm で確認ダイアログを出し、yes 以外なら何もしない。取得中は snackbar を出す
+ *
+ * @param {string} filename 保存するファイル名
+ * @param {DataTableRowsSource<T>} rows 全件の行。配列・Promise・それらを返す関数のどれでもよい
+ * @param {Pick<DataTableCsvSource<T>, 'headers'>} table 列の定義。DataTable に渡しているオブジェクトをそのまま渡せる
+ * @param {DownloadDataTableAllOptions} [options]
+ * @returns {Promise<void>}
+ */
+export const downloadDataTableAll = async <T>(filename: string, rows: DataTableRowsSource<T>, table: Pick<DataTableCsvSource<T>, 'headers'>, options?: DownloadDataTableAllOptions): Promise<void> => {
+  const confirm = typeof options?.confirm === 'function' ? options.confirm() : options?.confirm;
+  if (confirm) {
+    const message = typeof confirm === 'string' ? confirm : options?.confirmMessage ?? DEFAULT_CONFIRM_MESSAGE;
+    if (await showConfirmationDialog(message) !== 'yes') {
+      return;
+    }
+  }
+  if (options?.progress !== false) {
+    showSnackbar(options?.progress ?? DEFAULT_PROGRESS_MESSAGE, {
+      title: 'Download',
+      timezone: options?.timezone,
+      duration: PROGRESS_DURATION
+    });
+  }
+  const list = await (typeof rows === 'function' ? rows() : rows);
+  await downloadDataTablePage(filename, list, { headers: table.headers }, options);
+};
+
+/**
+ * vueCoreOptionsKey の csv と snackbar.timezone を既定にして CSV をダウンロードする関数を返す。
+ * 設定は呼ぶたびに読むため、ref や関数で渡したタイムゾーンの変化に追従する。
+ * コンポーネントの setup の中で呼ぶこと
+ *
+ * @returns {{ downloadDataTablePage: typeof downloadDataTablePage; downloadDataTableAll: typeof downloadDataTableAll }}
+ */
+export function useDataTableDownload(): { downloadDataTablePage: typeof downloadDataTablePage; downloadDataTableAll: typeof downloadDataTableAll } {
+  if (!getCurrentInstance()) {
+    throw new Error('useDataTableDownload() must be called inside setup().');
+  }
+  const appOptions = inject(vueCoreOptionsKey, undefined);
+  return {
+    downloadDataTablePage: (filename, rows, table, options) => downloadDataTablePage(filename, rows, table, {
+      ...appOptions?.csv,
+      ...options
+    }),
+    downloadDataTableAll: (filename, rows, table, options) => downloadDataTableAll(filename, rows, table, {
+      timezone: toValue(appOptions?.snackbar?.timezone),
+      ...appOptions?.csv,
+      ...options
+    })
+  };
+}
