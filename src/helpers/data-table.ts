@@ -286,10 +286,10 @@ export interface DownloadDataTableAllOptions extends DataTableCsvOptions {
    * 関数なら呼んだ結果で決める。未指定なら確認しない
    */
   confirm?: boolean | string | (() => boolean | string);
-  /** confirm が true のときの確認ダイアログの文言。未指定なら英文 */
-  confirmMessage?: string;
-  /** 取得中に出す snackbar の文言。false なら出さない。未指定なら英文 */
-  progress?: string | false;
+  /** confirm が true のときの確認ダイアログの文言。言語切替に追従させる場合は関数で渡す。未指定なら英文 */
+  confirmMessage?: string | (() => string);
+  /** 取得中に出す snackbar の文言。言語切替に追従させる場合は関数で渡す。false なら出さない。未指定なら英文 */
+  progress?: string | false | (() => string);
   /** 取得中に出す snackbar の時刻のタイムゾーン(IANA名)。未指定か空文字なら UTC、false なら時刻を出さない */
   timezone?: string | false;
 }
@@ -377,13 +377,13 @@ export const downloadDataTablePage = <T>(filename: string, rows: T[], table: Dat
 export const downloadDataTableAll = async <T>(filename: string, rows: DataTableRowsSource<T>, table: Pick<DataTableCsvSource<T>, 'headers'>, options?: DownloadDataTableAllOptions): Promise<void> => {
   const confirm = typeof options?.confirm === 'function' ? options.confirm() : options?.confirm;
   if (confirm) {
-    const message = typeof confirm === 'string' ? confirm : options?.confirmMessage ?? DEFAULT_CONFIRM_MESSAGE;
+    const message = typeof confirm === 'string' ? confirm : resolveLabel(options?.confirmMessage) || DEFAULT_CONFIRM_MESSAGE;
     if (await showConfirmationDialog(message) !== 'yes') {
       return;
     }
   }
   if (options?.progress !== false) {
-    showSnackbar(options?.progress ?? DEFAULT_PROGRESS_MESSAGE, {
+    showSnackbar(resolveLabel(options?.progress) || DEFAULT_PROGRESS_MESSAGE, {
       title: 'Download',
       timezone: options?.timezone,
       duration: PROGRESS_DURATION

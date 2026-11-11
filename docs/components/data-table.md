@@ -229,8 +229,8 @@ The file starts with a BOM, and the lines end with CRLF, so that spreadsheet app
 | `encoding`       | `'utf-16' \| 'utf-8'`                          | `'utf-16'`                                      | The encoding of the file. |
 | `formatValue`    | `(value: unknown) => unknown`                  |                                                 | Converts each cell value before it is written, for example to translate a message key. |
 | `confirm`        | `boolean \| string \| (() => boolean \| string)` | `false`                                       | `downloadDataTableAll()` only. Asks the user before loading when `true` or a string. A string is used as the text of the dialog, and a function is called to decide. |
-| `confirmMessage` | `string`                                       | `'This may take a while. Do you want to continue?'` | `downloadDataTableAll()` only. The text of the dialog when `confirm` is `true`. |
-| `progress`       | `string \| false`                              | `'Downloading all data. Please wait a moment.'` | `downloadDataTableAll()` only. The snackbar shown while loading. `false` shows none. |
+| `confirmMessage` | `string \| (() => string)`                     | `'This may take a while. Do you want to continue?'` | `downloadDataTableAll()` only. The text of the dialog when `confirm` is `true`. A function is called each time the dialog is shown, so a change of the language is followed. |
+| `progress`       | `string \| false \| (() => string)`            | `'Downloading all data. Please wait a moment.'` | `downloadDataTableAll()` only. The snackbar shown while loading. `false` shows none. A function is called each time the snackbar is shown, so a change of the language is followed. |
 | `timezone`       | `string \| false`                              |                                                 | `downloadDataTableAll()` only. The timezone of the time on the snackbar. Without it, the time is shown in UTC. `false` shows no time. |
 
 ###### useDataTableDownload()

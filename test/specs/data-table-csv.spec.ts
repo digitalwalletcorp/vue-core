@@ -158,6 +158,25 @@ describe('DataTable CSV download', () => {
       }
     });
 
+    it('calls progress and confirmMessage when they are functions, each time they are shown', async () => {
+      let language = 'en';
+      const messages: Record<string, { progress: string; confirm: string }> = {
+        en: { progress: 'Loading all rows', confirm: 'Heavy. Continue?' },
+        ja: { progress: '全件を取得しています', confirm: '時間がかかります。続けますか?' }
+      };
+      const options: DownloadDataTableAllOptions = { confirm: true, confirmMessage: () => messages[language].confirm, progress: () => messages[language].progress };
+      for (const current of ['en', 'ja']) {
+        language = current;
+        const promise = downloadDataTableAll('all.csv', rows, { headers }, options);
+        await nextTick();
+        expect(document.body.querySelector('.dwui-modal-dialog')!.textContent).toContain(messages[current].confirm);
+        findDialogButton('yes')!.click();
+        await promise;
+        expect(snackbars().at(-1)!.textContent).toContain(messages[current].progress);
+      }
+      expect(saved).toHaveLength(2);
+    });
+
     it('does not show a snackbar when progress is false', async () => {
       await downloadDataTableAll('all.csv', rows, { headers }, { progress: false });
       expect(snackbars()).toHaveLength(0);
