@@ -24,7 +24,7 @@ Shows a rotating hourglass ([`SvgHourglass`](https://www.npmjs.com/package/@digi
 | ---------- | ------------------ | --------- | ----------- |
 | `loading`  | `boolean`          |           | Shows the hourglass while `true`. Required. |
 | `duration` | `number`           |           | Seconds for the sand to fall. The default of `SvgHourglass` applies when omitted. |
-| `size`     | `number \| string` | `'1.2em'` | Height of the hourglass. Numbers are treated as px. |
+| `size`     | `number \| string` | `'1em'`   | Height of the hourglass. Numbers are treated as px. |
 
 ##### 🧩 Slots
 

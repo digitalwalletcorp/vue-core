@@ -22,6 +22,11 @@ describe('HourglassLoading', () => {
     expect(wrapper.text()).toBe('');
   });
 
+  it('fits in a line of text by default, with the height of 1em', () => {
+    const wrapper = mount(HourglassLoading, { props: { loading: true } });
+    expect(wrapper.find('svg').attributes('style')).toContain('--vue-svg-icons-size: 1em;');
+  });
+
   it('passes the size to the hourglass', () => {
     const wrapper = mount(HourglassLoading, { props: { loading: true, size: 16 } });
     expect(wrapper.find('svg').attributes('style')).toContain('--vue-svg-icons-size: 16px;');

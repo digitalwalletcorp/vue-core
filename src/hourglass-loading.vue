@@ -25,7 +25,7 @@ export interface Props {
   size?: number | string;
 }
 const props = withDefaults(defineProps<Props>(), {
-  size: '1.2em'
+  size: '1em'
 });
 </script>
 
