@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { createApp, defineComponent, h, inject, nextTick } from 'vue';
+import { createApp, defineComponent, h, inject, nextTick, ref } from 'vue';
 import { mount, flushPromises } from '@vue/test-utils';
 import { showOverlayBox } from '@/helpers/overlay-box';
 import {
@@ -84,6 +84,29 @@ describe('FloatingComponent', () => {
       expect(title.textContent!.trim()).toBe('Detail');
       expect(floating.getAttribute('aria-labelledby')).toBe(title.id);
       expect(floating.querySelector('.dwui-floating-component-body .message')!.textContent).toBe('hello');
+    });
+
+    it('calls the functions of the title, closeLabel and copyLabel on every render', async () => {
+      const locale = ref('en');
+      const texts: Record<string, Record<string, string>> = {
+        en: { title: 'Detail', close: 'Close', copy: 'Copy' },
+        ja: { title: '詳細', close: '閉じる', copy: 'コピー' }
+      };
+      showFloatingComponent(Content, {}, {
+        title: () => texts[locale.value].title,
+        closeLabel: () => texts[locale.value].close,
+        copyValue: 'x',
+        copyLabel: () => texts[locale.value].copy
+      });
+      const [floating] = windows();
+      expect(floating.querySelector('.dwui-floating-component-title')!.textContent!.trim()).toBe('Detail');
+      expect(floating.querySelector('.dwui-floating-component-close-button')!.getAttribute('aria-label')).toBe('Close');
+      expect(floating.querySelector('.dwui-floating-component-copy-button')!.getAttribute('aria-label')).toBe('Copy');
+      locale.value = 'ja';
+      await nextTick();
+      expect(floating.querySelector('.dwui-floating-component-title')!.textContent!.trim()).toBe('詳細');
+      expect(floating.querySelector('.dwui-floating-component-close-button')!.getAttribute('aria-label')).toBe('閉じる');
+      expect(floating.querySelector('.dwui-floating-component-copy-button')!.getAttribute('aria-label')).toBe('コピー');
     });
 
     it('lets the content close the window, and removes it after closing', async () => {
@@ -265,6 +288,22 @@ describe('FloatingComponent', () => {
   });
 
   describe('showFloatingMessage', () => {
+    it('calls the function of the message on every render and copies its current value', async () => {
+      const locale = ref('en');
+      const texts: Record<string, string> = { en: 'Saved', ja: '保存しました' };
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+      showFloatingMessage(() => texts[locale.value]);
+      const message = document.body.querySelector('.dwui-floating-component-message')!;
+      expect(message.textContent).toBe('Saved');
+      locale.value = 'ja';
+      await nextTick();
+      expect(message.textContent).toBe('保存しました');
+      document.body.querySelector<HTMLButtonElement>('.dwui-floating-component-copy-button')!.click();
+      await flushPromises();
+      expect(writeText).toHaveBeenCalledWith('保存しました');
+    });
+
     it('shows a string as text, not as HTML', () => {
       showFloatingMessage('<b>bold</b>\nnext line', { title: 'Value' });
       const message = document.body.querySelector('.dwui-floating-component-message')!;

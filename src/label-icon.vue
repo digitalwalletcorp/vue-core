@@ -35,6 +35,7 @@
 
 <script setup lang="ts">
 import type { ClassValue, Component, StyleValue } from 'vue';
+import type { LabelText } from '@/helpers/label';
 
 /**
  * アイコンとラベルの組み合わせ
@@ -45,7 +46,7 @@ export interface LabelPreset {
   /** アイコンに渡すProps */
   iconProps?: Record<string, unknown>;
   /** ラベル。言語切替に追従させる場合は、描画のたびに呼ばれる関数で渡す */
-  label: string | (() => string);
+  label: LabelText;
 }
 
 export interface Props {

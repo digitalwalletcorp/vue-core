@@ -246,8 +246,13 @@ const onClickDelete = async () => {
 | [`downloadDataTablePage()` / `downloadDataTableAll()` / `dataTableToCsv()` / `useDataTableDownload()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/data-table.md) | Saves the rows of a `DataTable` as a CSV file. |
 | [`headersToCsvColumns()` / `rowToCsvColumns()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/data-table.md) | Converts `DataTable` headers and rows into CSV columns. |
 | [`saveFile()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/file.md) | Saves a `Blob`, an `ArrayBuffer` or a data URL as a file through the download of the browser. |
+| [`resolveLabel()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) | Returns the text of a `LabelText`, a string or a function that returns a string. |
 
 Functions that help you implement components, such as waiting for an element to appear or finding the first field to focus, are listed in [Component Helpers](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/component.md).
+
+Many components and helper functions accept text labels as `LabelText`, which is a `string` or a function `() => string`.
+Passing a function allows for dynamic text that updates with your application's locale, for example when using an i18n library.
+See [Label Helpers](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) for more details.
 
 #### 🧰 Components
 

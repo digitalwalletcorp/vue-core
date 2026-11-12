@@ -1,6 +1,7 @@
 import { h } from 'vue';
 import type { AppContext, ClassValue, Component, StyleValue } from 'vue';
 import OverlayBox from '@/overlay-box.vue';
+import type { LabelText } from '@/helpers/label';
 import { mountWindow, useWindowOwner } from '@/internal/window-control';
 import type { MovableWindowContentProps, MovableWindowDragMode, MovableWindowHandle } from '@/internal/window-control';
 
@@ -14,14 +15,14 @@ export type OverlayBoxContentProps = MovableWindowContentProps;
 export type OverlayBoxHandle = MovableWindowHandle;
 
 export interface ShowOverlayBoxOptions {
-  /** 見出し */
-  title?: string;
+  /** 見出し。言語切替に追従させる場合は関数で渡す */
+  title?: LabelText;
   /** ドラッグで移動するときに掴む範囲 */
   dragMode?: MovableWindowDragMode;
   /** 暗幕のクリックで閉じる */
   closeOnBackdrop?: boolean;
-  /** 閉じるボタンの読み上げ名 */
-  closeLabel?: string;
+  /** 閉じるボタンの読み上げ名。言語切替に追従させる場合は関数で渡す */
+  closeLabel?: LabelText;
   /** ボックスのルート要素に付けるクラス */
   class?: ClassValue;
   /** ボックスのルート要素に付けるスタイル */

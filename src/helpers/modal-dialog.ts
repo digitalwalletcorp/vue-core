@@ -1,9 +1,10 @@
 import { h, render } from 'vue';
 import type { AppContext, ClassValue, Component, StyleValue } from 'vue';
 import ModalDialog from '@/modal-dialog.vue';
+import type { LabelText } from '@/helpers/label';
 
-/** モーダルダイアログに表示するメッセージ。オブジェクトは整形した JSON 風のテキストで表示する */
-export type ModalDialogMessage = string | object;
+/** モーダルダイアログに表示するメッセージ。オブジェクトは整形した JSON 風のテキストで表示する。言語切替に追従させる場合は、描画のたびに呼ばれる関数で渡す */
+export type ModalDialogMessage = string | object | (() => string);
 
 /** モーダルダイアログの種類 */
 export type ModalDialogType = 'info' | 'confirm' | 'warn' | 'error';
@@ -25,8 +26,8 @@ export type ModalDialogImage = string | {
 export interface ShowModalDialogOptions {
   /** ダイアログの種類 */
   type?: ModalDialogType;
-  /** 見出し */
-  title?: string;
+  /** 見出し。言語切替に追従させる場合は関数で渡す */
+  title?: LabelText;
   /** true の場合、見出しとメッセージを HTML として表示する */
   html?: boolean;
   /** メッセージの下に並べる画像 */
@@ -35,14 +36,14 @@ export interface ShowModalDialogOptions {
   icon?: Component;
   /** 左から順に並べるボタン。未指定なら confirm は Yes と No、それ以外は OK */
   buttons?: ModalDialogButton[];
-  /** OK ボタンの文字 */
-  okLabel?: string;
+  /** OK ボタンの文字。言語切替に追従させる場合は関数で渡す */
+  okLabel?: LabelText;
   /** Yes ボタンの文字 */
-  yesLabel?: string;
+  yesLabel?: LabelText;
   /** No ボタンの文字 */
-  noLabel?: string;
+  noLabel?: LabelText;
   /** Cancel ボタンの文字 */
-  cancelLabel?: string;
+  cancelLabel?: LabelText;
   /** ダイアログに付けるクラス */
   class?: ClassValue;
   /** ダイアログに付けるスタイル */
@@ -86,7 +87,7 @@ export function showModalDialog(message: ModalDialogMessage | ModalDialogMessage
 /**
  * 情報を伝えるダイアログを開く
  *
- * @param {string | string[]} message 表示する文字列
+ * @param {ModalDialogMessage | ModalDialogMessage[]} message 表示するメッセージ
  * @param {Omit<ShowModalDialogOptions, 'type'>} [options]
  * @returns {Promise<ModalDialogResult>} 閉じたボタン
  */
@@ -100,7 +101,7 @@ export function showInformationDialog(message: ModalDialogMessage | ModalDialogM
 /**
  * Yes / No を尋ねるダイアログを開く
  *
- * @param {string | string[]} message 表示する文字列
+ * @param {ModalDialogMessage | ModalDialogMessage[]} message 表示するメッセージ
  * @param {Omit<ShowModalDialogOptions, 'type'>} [options]
  * @returns {Promise<ModalDialogResult>} 閉じたボタン
  */
@@ -114,7 +115,7 @@ export function showConfirmationDialog(message: ModalDialogMessage | ModalDialog
 /**
  * 警告のダイアログを開く
  *
- * @param {string | string[]} message 表示する文字列
+ * @param {ModalDialogMessage | ModalDialogMessage[]} message 表示するメッセージ
  * @param {Omit<ShowModalDialogOptions, 'type'>} [options]
  * @returns {Promise<ModalDialogResult>} 閉じたボタン
  */
@@ -128,7 +129,7 @@ export function showWarningDialog(message: ModalDialogMessage | ModalDialogMessa
 /**
  * エラーのダイアログを開く
  *
- * @param {string | string[]} message 表示する文字列
+ * @param {ModalDialogMessage | ModalDialogMessage[]} message 表示するメッセージ
  * @param {Omit<ShowModalDialogOptions, 'type'>} [options]
  * @returns {Promise<ModalDialogResult>} 閉じたボタン
  */

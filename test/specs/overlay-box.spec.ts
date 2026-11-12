@@ -77,6 +77,24 @@ describe('OverlayBox', () => {
       expect(mountBox({ closeLabel: '閉じる' }).find('.dwui-overlay-box-close-button').attributes('aria-label')).toBe('閉じる');
     });
 
+    it('calls the functions of the title and closeLabel on every render', async () => {
+      const locale = ref('en');
+      const texts: Record<string, Record<string, string>> = {
+        en: { title: 'Edit item', close: 'Close' },
+        ja: { title: '項目の編集', close: '閉じる' }
+      };
+      const wrapper = mountBox({
+        title: () => texts[locale.value].title,
+        closeLabel: () => texts[locale.value].close
+      });
+      expect(wrapper.find('.dwui-overlay-box-title').text()).toBe('Edit item');
+      expect(wrapper.find('.dwui-overlay-box-close-button').attributes('aria-label')).toBe('Close');
+      locale.value = 'ja';
+      await nextTick();
+      expect(wrapper.find('.dwui-overlay-box-title').text()).toBe('項目の編集');
+      expect(wrapper.find('.dwui-overlay-box-close-button').attributes('aria-label')).toBe('閉じる');
+    });
+
     it('passes attributes through to the root', () => {
       const wrapper = mount(OverlayBox, {
         props: { open: true },

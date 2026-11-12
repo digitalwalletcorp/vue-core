@@ -50,20 +50,23 @@ With `clearable`, a button at the start of the area closes all of its snackbars.
 ##### 🛠️ showSnackbar()
 
 Shows a snackbar.
+The message is a string or a function that returns a string. A function is called each time the snackbar is rendered, so the message follows a change of the language.
 
 | Option       | Type                                    | Default       | Description |
 | ------------ | --------------------------------------- | ------------- | ----------- |
-| `title`      | `string`                                |               | The title shown above the message. |
-| `label`      | `string`                                |               | A short text shown on the right side of the title. |
+| `title`      | `LabelText`                             |               | The title shown above the message. |
+| `label`      | `LabelText`                             |               | A short text shown on the right side of the title. |
 | `timezone`   | `string \| false`                       | `'UTC'`       | The IANA name of the timezone of the time shown below the message, such as `'Asia/Tokyo'`. An empty string also means UTC. `false` leaves the time out. An unknown name throws `RangeError`. |
 | `duration`   | `number`                                |               | The time in milliseconds before the snackbar closes by itself. Without it, the snackbar stays until it is clicked. |
 | `placement`  | `'top' \| 'top-start' \| 'top-end' \| 'bottom' \| 'bottom-start' \| 'bottom-end'` | `'bottom'`    | Where to show the snackbar. |
 | `direction`  | `'overlap' \| 'column' \| 'row'`        | `'overlap'`   | How to line up the snackbars in the area. `overlap` shows them on top of each other with the newest in front, `column` stacks them vertically, and `row` lines them up horizontally and wraps at the edge of the screen. |
 | `clearable`  | `boolean`                               | `false`       | Shows a button that closes all the snackbars in the area. |
-| `clearLabel` | `string`                                | `'Clear all'` | The accessible name of the button. |
+| `clearLabel` | `LabelText`                             | `'Clear all'` | The accessible name of the button. |
 | `class`      | `ClassValue`                            |               | Classes added to the snackbar. |
 | `style`      | `StyleValue`                            |               | Styles added to the snackbar. |
 | `onClose`    | `(reason: SnackbarCloseReason) => void` |               | Called when the snackbar closes. |
+
+[`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) is `string | (() => string)`. A function is called each time the snackbar is rendered.
 
 `reason` tells how the snackbar was closed.
 

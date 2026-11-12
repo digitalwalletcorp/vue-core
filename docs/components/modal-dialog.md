@@ -69,23 +69,26 @@ const result = await showModalDialog(['Do you want to replace the image?', 'This
 });
 ```
 
-The message is a string or an object. When it is an array, each item is shown as a paragraph.
+The message is a string, a function that returns a string, or an object. When it is an array, each item is shown as a paragraph.
+A function is called each time the dialog is rendered, so the message follows a change of the language.
 
 | Option        | Type                                     | Default    | Description |
 | ------------- | ---------------------------------------- | ---------- | ----------- |
 | `type`        | `'info' \| 'confirm' \| 'warn' \| 'error'` | `'info'`   | The kind of the dialog, which decides its icon and its default buttons. |
-| `title`       | `string`                                 |            | The title shown next to the icon. |
+| `title`       | `LabelText`                              |            | The title shown next to the icon. |
 | `html`        | `boolean`                                | `false`    | Shows the title and a string message as HTML. An object is shown as formatted text either way. |
 | `image`       | `ModalDialogImage \| ModalDialogImage[]` |            | Images shown below the message. Each is a URL, or an object with `src` and `alt`. |
 | `icon`        | `Component`                              |            | A component shown in place of the icon of the `type`. |
 | `buttons`     | `('ok' \| 'yes' \| 'no' \| 'cancel')[]`  | `['yes', 'no']` (confirm)<br>`['ok']` (others) | The buttons, from left to right. |
-| `okLabel`     | `string`                                 | `'OK'`     | The text of the OK button. |
-| `yesLabel`    | `string`                                 | `'Yes'`    | The text of the Yes button. |
-| `noLabel`     | `string`                                 | `'No'`     | The text of the No button. |
-| `cancelLabel` | `string`                                 | `'Cancel'` | The text of the Cancel button. |
+| `okLabel`     | `LabelText`                              | `'OK'`     | The text of the OK button. |
+| `yesLabel`    | `LabelText`                              | `'Yes'`    | The text of the Yes button. |
+| `noLabel`     | `LabelText`                              | `'No'`     | The text of the No button. |
+| `cancelLabel` | `LabelText`                              | `'Cancel'` | The text of the Cancel button. |
 | `class`       | `ClassValue`                             |            | Classes added to the dialog. |
 | `style`       | `StyleValue`                             |            | Styles added to the dialog. |
 | `appContext`  | `AppContext`                             |            | The context of your app. Pass this when the `icon` component uses app-level plugins or `provide`d values (e.g., i18n, a store). |
+
+[`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) is `string | (() => string)`. A function is called each time the dialog is rendered.
 
 ##### 🧩 Component
 
@@ -127,7 +130,7 @@ const onCloseDialog = async (result: ModalDialogResult) => {
 | Prop      | Type                 | Default | Description |
 | --------- | -------------------- | ------- | ----------- |
 | `open`    | `boolean`            | `false` | Shows the dialog while `true`. Use `v-model:open` so that closing the dialog sets it to `false`. |
-| `message` | `string \| object \| (string \| object)[]` |         | The message. When it is an array, each item is shown as a paragraph. An object is shown as formatted text. |
+| `message` | `ModalDialogMessage \| ModalDialogMessage[]` |         | The message. When it is an array, each item is shown as a paragraph. An object is shown as formatted text. A function can be passed for dynamic language changes. |
 
 | Event         | Payload             | Description |
 | ------------- | ------------------- | ----------- |

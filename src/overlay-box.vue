@@ -33,7 +33,7 @@ FloatingComponent とは開いた順に重なり、後から開いたものが�
       >
         <template #title>
           <slot name="title">
-            {{ props.title }}
+            {{ resolveLabel(props.title) }}
           </slot>
         </template>
         <slot />
@@ -45,21 +45,23 @@ FloatingComponent とは開いた順に重なり、後から開いたものが�
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import MovableWindow from '@/internal/movable-window.vue';
+import { resolveLabel } from '@/helpers/label';
 import { openedOverlayBoxes } from '@/helpers/overlay-box';
 import { nextWindowOrder } from '@/internal/window-control';
+import type { LabelText } from '@/helpers/label';
 import type { MovableWindowDragMode } from '@/internal/window-control';
 
 export interface Props {
-  /** 見出し。title スロットで差し替えられる */
-  title?: string;
+  /** 見出し。title スロットで差し替えられる。言語切替に追従させる場合は関数で渡す */
+  title?: LabelText;
   /** ドラッグで移動するときに掴む範囲。body はウィンドウ全体、header は見出しだけ。未指定なら移動できない */
   dragMode?: MovableWindowDragMode;
   /** 暗幕のクリックで閉じる */
   closeOnBackdrop?: boolean;
   /** ウィンドウに暗幕とスピナーを重ね、中身を操作できなくする */
   loading?: boolean;
-  /** 閉じるボタンの読み上げ名 */
-  closeLabel?: string;
+  /** 閉じるボタンの読み上げ名。言語切替に追従させる場合は関数で渡す */
+  closeLabel?: LabelText;
 }
 const props = withDefaults(defineProps<Props>(), {
   title: undefined,

@@ -8,7 +8,7 @@
     ref="refDialog"
     class="dwui-modal-dialog"
     :class="`dwui-modal-dialog-${props.type}`"
-    :aria-labelledby="props.title ? titleId : undefined"
+    :aria-labelledby="title ? titleId : undefined"
     :aria-describedby="bodyId"
     @cancel="onCancelDialog"
     @keydown="onKeydownDialog"
@@ -19,19 +19,19 @@
           <component :is="icons[props.type]" />
         </slot>
       </span>
-      <template v-if="props.title">
+      <template v-if="title">
         <span
           v-if="props.html"
           :id="titleId"
           class="dwui-modal-dialog-title"
-          v-html="props.title"
+          v-html="title"
         />
         <span
           v-else
           :id="titleId"
           class="dwui-modal-dialog-title"
         >
-          {{ props.title }}
+          {{ title }}
         </span>
       </template>
     </div>
@@ -85,14 +85,16 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, useId, watch } from 'vue';
 import { SvgCritical, SvgInfo, SvgQuestion, SvgWarningSign } from '@digitalwalletcorp/vue-svg-icons';
+import { isLabelFunction, resolveLabel } from '@/helpers/label';
 import { toMessageText } from '@/internal/message';
+import type { LabelText } from '@/helpers/label';
 import type { ModalDialogButton, ModalDialogImage, ModalDialogMessage, ModalDialogResult, ModalDialogType } from '@/helpers/modal-dialog';
 
 export interface Props {
   /** ダイアログの種類 */
   type?: ModalDialogType;
-  /** 見出し */
-  title?: string;
+  /** 見出し。言語切替に追従させる場合は関数で渡す */
+  title?: LabelText;
   /** 表示するメッセージ。配列なら1要素を1段落として表示する。オブジェクトは整形した JSON 風のテキストで表示する */
   message?: ModalDialogMessage | ModalDialogMessage[];
   /** true の場合、見出しと文字列のメッセージを HTML として表示する */
@@ -101,14 +103,14 @@ export interface Props {
   image?: ModalDialogImage | ModalDialogImage[];
   /** 左から順に並べるボタン。未指定なら confirm は Yes と No、それ以外は OK */
   buttons?: ModalDialogButton[];
-  /** OK ボタンの文字 */
-  okLabel?: string;
+  /** OK ボタンの文字。言語切替に追従させる場合は関数で渡す */
+  okLabel?: LabelText;
   /** Yes ボタンの文字 */
-  yesLabel?: string;
+  yesLabel?: LabelText;
   /** No ボタンの文字 */
-  noLabel?: string;
+  noLabel?: LabelText;
   /** Cancel ボタンの文字 */
-  cancelLabel?: string;
+  cancelLabel?: LabelText;
 }
 const props = withDefaults(defineProps<Props>(), {
   type: 'info',
@@ -156,14 +158,18 @@ const focusOrder: ModalDialogButton[] = ['cancel', 'no', 'yes', 'ok'];
 
 const buttons = computed((): ModalDialogButton[] => props.buttons ?? (props.type === 'confirm' ? ['yes', 'no'] : ['ok']));
 
+const title = computed((): string | undefined => props.title == null ? undefined : resolveLabel(props.title));
+
 const labels = computed((): Record<ModalDialogButton, string> => ({
-  ok: props.okLabel,
-  yes: props.yesLabel,
-  no: props.noLabel,
-  cancel: props.cancelLabel
+  ok: resolveLabel(props.okLabel),
+  yes: resolveLabel(props.yesLabel),
+  no: resolveLabel(props.noLabel),
+  cancel: resolveLabel(props.cancelLabel)
 }));
 
-const messages = computed((): ModalDialogMessage[] => props.message == null ? [] : [props.message].flat());
+const messages = computed((): (string | object)[] => {
+  return [props.message ?? []].flat().map((item) => isLabelFunction(item) ? item() : item);
+});
 
 const images = computed((): Exclude<ModalDialogImage, string>[] => [props.image ?? []].flat().map((image) => {
   if (typeof image === 'string') {

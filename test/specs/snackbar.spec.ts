@@ -3,6 +3,7 @@ import { defineComponent, h, nextTick, ref } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { closeAllSnackbars, showSnackbar as showSnackbarOriginal, useSnackbar } from '@/helpers/snackbar';
 import type { ShowSnackbarOptions, SnackbarHandle } from '@/helpers/snackbar';
+import type { LabelText } from '@/helpers/label';
 import { vueCoreOptionsKey } from '@/helpers/vue-core-options';
 import type { VueCoreOptions } from '@/helpers/vue-core-options';
 
@@ -15,7 +16,7 @@ const waitForLeave = async (): Promise<void> => {
 
 // 表示領域はモジュールの中で保持されるため、テストごとに閉じられるようハンドルを覚えておく
 const handles: SnackbarHandle[] = [];
-const showSnackbar = (message: string, options?: ShowSnackbarOptions): SnackbarHandle => {
+const showSnackbar = (message: LabelText, options?: ShowSnackbarOptions): SnackbarHandle => {
   const handle = showSnackbarOriginal(message, options);
   handles.push(handle);
   return handle;
@@ -65,6 +66,35 @@ describe('Snackbar', () => {
       await nextTick();
       const [snackbar] = snackbars();
       expect(snackbar.querySelector('.dwui-snackbar-header')).toBeNull();
+    });
+
+    it('calls the functions of the message, the title, the label and clearLabel on every render', async () => {
+      const locale = ref('en');
+      const texts: Record<string, Record<string, string>> = {
+        en: { message: 'Saved', title: 'Member Info', label: 'Update', clear: 'Clear all' },
+        ja: { message: '保存しました', title: '会員情報', label: '更新', clear: 'すべて消す' }
+      };
+      showSnackbar(() => texts[locale.value].message, {
+        title: () => texts[locale.value].title,
+        label: () => texts[locale.value].label,
+        clearable: true,
+        clearLabel: () => texts[locale.value].clear
+      });
+      await nextTick();
+      const [container] = containers();
+      const [snackbar] = snackbars(container);
+      expect(snackbar.title).toBe('Saved');
+      expect(snackbar.querySelector('.dwui-snackbar-message')!.textContent!.trim()).toBe('Saved');
+      expect(snackbar.querySelector('.dwui-snackbar-title')!.textContent!.trim()).toBe('Member Info');
+      expect(snackbar.querySelector('.dwui-snackbar-label')!.textContent!.trim()).toBe('Update');
+      expect(container.querySelector('.dwui-snackbar-clear-button')!.getAttribute('aria-label')).toBe('Clear all');
+      locale.value = 'ja';
+      await nextTick();
+      expect(snackbar.title).toBe('保存しました');
+      expect(snackbar.querySelector('.dwui-snackbar-message')!.textContent!.trim()).toBe('保存しました');
+      expect(snackbar.querySelector('.dwui-snackbar-title')!.textContent!.trim()).toBe('会員情報');
+      expect(snackbar.querySelector('.dwui-snackbar-label')!.textContent!.trim()).toBe('更新');
+      expect(container.querySelector('.dwui-snackbar-clear-button')!.getAttribute('aria-label')).toBe('すべて消す');
     });
 
     it('adds the container to the page before the snackbar so that it is announced', async () => {

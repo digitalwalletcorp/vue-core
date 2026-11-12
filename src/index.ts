@@ -27,7 +27,9 @@ export type { DataTableControlsPlacement, DataTableCsvColumn, DataTableCsvEncodi
 export { saveFile } from '@/helpers/file';
 export type { SaveFileOptions } from '@/helpers/file';
 export { closeAllFloatingComponents, showFloatingComponent, showFloatingMessage, useFloatingComponent } from '@/helpers/floating-component';
-export type { FloatingComponentContentProps, FloatingComponentHandle, ShowFloatingComponentOptions, ShowFloatingMessageOptions } from '@/helpers/floating-component';
+export type { FloatingComponentContentProps, FloatingComponentHandle, FloatingMessage, ShowFloatingComponentOptions, ShowFloatingMessageOptions } from '@/helpers/floating-component';
+export { resolveLabel } from '@/helpers/label';
+export type { LabelText } from '@/helpers/label';
 export { showConfirmationDialog, showErrorDialog, showInformationDialog, showModalDialog, showWarningDialog } from '@/helpers/modal-dialog';
 export type { ModalDialogButton, ModalDialogImage, ModalDialogMessage, ModalDialogResult, ModalDialogType, ShowModalDialogOptions } from '@/helpers/modal-dialog';
 export { closeAllOverlayBoxes, showOverlayBox, useOverlayBox } from '@/helpers/overlay-box';

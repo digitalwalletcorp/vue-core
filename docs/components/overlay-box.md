@@ -34,11 +34,13 @@ While the box is open, the page behind it does not scroll.
 | Prop              | Type                 | Default   | Description |
 | ----------------- | -------------------- | --------- | ----------- |
 | `open`            | `boolean`            | `false`   | Shows the box while `true`. Use `v-model:open` so that closing the box sets it to `false`. |
-| `title`           | `string`             |           | The title shown in the header. |
+| `title`           | `LabelText`          |           | The title shown in the header. |
 | `dragMode`        | `'body' \| 'header'` |           | Where to grab the window to move it. `header` moves it by the header only, and `body` by the whole window. Without it, the window cannot be moved. |
 | `closeOnBackdrop` | `boolean`            | `false`   | Closes the box when the backdrop is clicked. |
 | `loading`         | `boolean`            | `false`   | Covers the window with a dimmed layer and a spinner, so its contents cannot be used. |
-| `closeLabel`      | `string`             | `'Close'` | The accessible name of the close button. |
+| `closeLabel`      | `LabelText`          | `'Close'` | The accessible name of the close button. |
+
+[`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) is `string | (() => string)`. A function is called each time the box is rendered.
 
 ##### 📤 Events
 
@@ -108,10 +110,10 @@ const onClickSave = async () => {
 
 | Option            | Type                 | Default | Description |
 | ----------------- | -------------------- | ------- | ----------- |
-| `title`           | `string`             |         | Same as the `title` prop. |
+| `title`           | `LabelText`          |         | Same as the `title` prop. |
 | `dragMode`        | `'body' \| 'header'` |         | Same as the `dragMode` prop. |
 | `closeOnBackdrop` | `boolean`            |         | Same as the `closeOnBackdrop` prop. |
-| `closeLabel`      | `string`             |         | Same as the `closeLabel` prop. |
+| `closeLabel`      | `LabelText`          |         | Same as the `closeLabel` prop. |
 | `class`           | `ClassValue`         |         | Classes added to the root element of the box. |
 | `style`           | `StyleValue`         |         | Styles added to the root element of the box. |
 | `appContext`      | `AppContext`         |         | The context of your app. Pass this when the component inside the box uses app-level plugins or `provide`d values (e.g., i18n, a store). `useOverlayBox()` passes it for you. |

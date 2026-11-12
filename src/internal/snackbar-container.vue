@@ -26,7 +26,7 @@ showSnackbar から body 直下に描画して使う。
       <SvgWastebasket />
     </button>
     <button
-      v-for="item of props.items"
+      v-for="item of items"
       :key="item.id"
       type="button"
       class="dwui-snackbar"
@@ -68,6 +68,7 @@ showSnackbar から body 直下に描画して使う。
 <script setup lang="ts">
 import { computed } from 'vue';
 import { SvgWastebasket } from '@digitalwalletcorp/vue-svg-icons';
+import { resolveLabel } from '@/helpers/label';
 import type { SnackbarDirection, SnackbarItem, SnackbarPlacement } from '@/helpers/snackbar';
 
 interface Props {
@@ -99,8 +100,24 @@ const containerClasses = computed(() => {
   ];
 });
 
+/** 文字を解決した snackbar。関数で渡された文字は描画のたびに解決する */
+interface ResolvedSnackbarItem extends Omit<SnackbarItem, 'message' | 'title' | 'label' | 'clearLabel'> {
+  message: string;
+  title?: string;
+  label?: string;
+  clearLabel: string;
+}
+
+const items = computed((): ResolvedSnackbarItem[] => props.items.map((item) => ({
+  ...item,
+  message: resolveLabel(item.message),
+  title: item.title == null ? undefined : resolveLabel(item.title),
+  label: item.label == null ? undefined : resolveLabel(item.label),
+  clearLabel: resolveLabel(item.clearLabel)
+})));
+
 /** 一括消去ボタンの読み上げ名。clearable の snackbar のうち最も新しいものの値を使い、無ければボタンを出さない */
-const clearLabel = computed(() => props.items.filter((item) => item.clearable).at(-1)?.clearLabel);
+const clearLabel = computed(() => items.value.filter((item) => item.clearable).at(-1)?.clearLabel);
 </script>
 
 <style>

@@ -79,6 +79,7 @@ It returns a handle to close the window or switch its loading.
 ##### 🛠️ showFloatingMessage()
 
 Shows a string or an object in a window.
+The message can also be a function that returns a string. It is called each time the window is rendered, so the message follows a change of the language, and the copy button copies its current value.
 The header has a copy button that copies the message.
 An object is shown as formatted text that cannot be parsed back as JSON.
 
@@ -99,12 +100,12 @@ Both functions take the same options, except that `html` is only for `showFloati
 
 | Option            | Type                                  | Default   | Description |
 | ----------------- | ------------------------------------- | --------- | ----------- |
-| `title`           | `string`                              |           | The title shown in the header. |
+| `title`           | `LabelText`                           |           | The title shown in the header. |
 | `anchor`          | `HTMLElement`                         |           | The element to open the window below. |
 | `dragMode`        | `'body' \| 'header'`                  |           | Where to grab the window to move it. `header` moves it by the header only, and `body` by the whole window. Without it, the window cannot be moved. With `body`, the contents cannot be scrolled by touch, because dragging the contents moves the window. |
-| `closeLabel`      | `string`                              | `'Close'` | The accessible name of the close button. |
+| `closeLabel`      | `LabelText`                           | `'Close'` | The accessible name of the close button. |
 | `copyValue`       | `string \| number \| (() => string \| number)` |           | Adds a copy button to the header that copies this value. Passing a function defers evaluation until the moment of click (lazy evaluation). |
-| `copyLabel`       | `string`                              | `'Copy'`  | The accessible name of the copy button. |
+| `copyLabel`       | `LabelText`                           | `'Copy'`  | The accessible name of the copy button. |
 | `html`            | `boolean`                             | `false`   | Shows the string as HTML. An object is shown as formatted text either way. |
 | `closeOnDblClick` | `boolean`                             | `false`   | Closes the window when it is double-clicked. |
 | `lockScroll`      | `boolean`                             | `false`   | Stops the page behind the window from scrolling while the window is open. |
@@ -115,6 +116,8 @@ Both functions take the same options, except that `html` is only for `showFloati
 | `headerStyle`     | `StyleValue`                          |           | Styles added to the header. |
 | `appContext`      | `AppContext`                          |           | The context of your app. Pass this when the component inside the window uses app-level plugins or `provide`d values (e.g., i18n, a store). `useFloatingComponent()` passes it for you. |
 | `onClose`         | `() => void`                          |           | Called once the window has been removed from the page, whether it was closed from the handle, by the user, or by `closeAllFloatingComponents()`. |
+
+[`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) is `string | (() => string)`. A function is called each time the window is rendered.
 
 ##### 🧩 useFloatingComponent()
 

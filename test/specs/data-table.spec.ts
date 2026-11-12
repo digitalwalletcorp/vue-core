@@ -183,6 +183,18 @@ describe('DataTable', () => {
       expect(th.attributes('title')).toBe('tip');
     });
 
+    it('calls the function of the header title on every render', async () => {
+      const locale = ref('en');
+      const tips: Record<string, string> = { en: 'tip', ja: 'ヒント' };
+      const { wrapper } = mountHost({
+        headers: [{ id: 'a', label: 'A', title: () => tips[locale.value] }]
+      });
+      expect(wrapper.find('th').attributes('title')).toBe('tip');
+      locale.value = 'ja';
+      await nextTick();
+      expect(wrapper.find('th').attributes('title')).toBe('ヒント');
+    });
+
     it('shows the loading indicator instead of the rows while loading', () => {
       const { wrapper } = mountHost({ options: { loading: true } });
       expect(bodyRows(wrapper)).toHaveLength(0);

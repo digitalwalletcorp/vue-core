@@ -1,6 +1,8 @@
 import { h } from 'vue';
 import type { AppContext, ClassValue, Component, StyleValue, VNode } from 'vue';
 import FloatingComponent from '@/internal/floating-component.vue';
+import { isLabelFunction } from '@/helpers/label';
+import type { LabelText } from '@/helpers/label';
 import { toMessageText } from '@/internal/message';
 import { mountWindow, useWindowOwner } from '@/internal/window-control';
 import type { MovableWindowContentProps, MovableWindowDragMode, MovableWindowHandle } from '@/internal/window-control';
@@ -12,18 +14,18 @@ export type FloatingComponentContentProps = MovableWindowContentProps;
 export type FloatingComponentHandle = MovableWindowHandle;
 
 export interface ShowFloatingComponentOptions {
-  /** 見出し */
-  title?: string;
+  /** 見出し。言語切替に追従させる場合は関数で渡す */
+  title?: LabelText;
   /** この要素の下に開く。下に収まらなければ上に開く。未指定ならページの表示中の左上に開く */
   anchor?: HTMLElement;
   /** ドラッグで移動するときに掴む範囲 */
   dragMode?: MovableWindowDragMode;
-  /** 閉じるボタンの読み上げ名 */
-  closeLabel?: string;
+  /** 閉じるボタンの読み上げ名。言語切替に追従させる場合は関数で渡す */
+  closeLabel?: LabelText;
   /** 見出しにコピーボタンを置き、この値をコピーする。関数を渡すとクリック時に呼び出して値を得る */
   copyValue?: string | number | (() => string | number);
-  /** コピーボタンの読み上げ名 */
-  copyLabel?: string;
+  /** コピーボタンの読み上げ名。言語切替に追従させる場合は関数で渡す */
+  copyLabel?: LabelText;
   /** ウィンドウのダブルクリックで閉じる */
   closeOnDblClick?: boolean;
   /** 開いている間、背面のページをスクロールさせない */
@@ -90,11 +92,20 @@ const renderComponent = (component: Component, props?: Record<string, unknown>) 
   });
 };
 
-const renderMessage = (message: string | object, html: boolean | undefined) => (): VNode => {
-  if (html && typeof message === 'string') {
-    return h('div', { class: 'dwui-floating-component-message', innerHTML: message });
+/** showFloatingMessage に渡すメッセージ。オブジェクトは整形した JSON で表示する。言語切替に追従させる場合は、描画のたびに呼ばれる関数で渡す */
+export type FloatingMessage = string | object | (() => string);
+
+const renderMessage = (message: FloatingMessage, html: boolean | undefined) => (): VNode => {
+  const content = isLabelFunction(message) ? message() : message;
+  if (html && typeof content === 'string') {
+    return h('div', { class: 'dwui-floating-component-message', innerHTML: content });
   }
-  return h('div', { class: 'dwui-floating-component-message' }, toMessageText(message));
+  return h('div', { class: 'dwui-floating-component-message' }, toMessageText(content));
+};
+
+/** showFloatingMessage のコピーボタンがコピーする値。関数のメッセージはクリック時に呼び出す */
+const copyValueOf = (message: FloatingMessage): string | (() => string) => {
+  return isLabelFunction(message) ? message : toMessageText(message);
 };
 
 /**
@@ -117,14 +128,14 @@ export function showFloatingComponent(component: Component, props?: Record<strin
  * 見出しのコピーボタンは、copyValue を指定しなければ渡した文字列をコピーする。
  * ブラウザでのみ動作する
  *
- * @param {string | object} message 表示する文字列またはオブジェクト
+ * @param {FloatingMessage} message 表示する文字列またはオブジェクト
  * @param {ShowFloatingMessageOptions} [options]
  * @returns {FloatingComponentHandle}
  */
-export function showFloatingMessage(message: string | object, options?: ShowFloatingMessageOptions): FloatingComponentHandle {
+export function showFloatingMessage(message: FloatingMessage, options?: ShowFloatingMessageOptions): FloatingComponentHandle {
   const { html, ...windowOptions } = options ?? {};
   return mountFloatingComponent(renderMessage(message, html), {
-    copyValue: toMessageText(message),
+    copyValue: copyValueOf(message),
     ...windowOptions
   });
 }
@@ -166,7 +177,7 @@ export function useFloatingComponent(): {
     showFloatingMessage: (message, options) => {
       const { html, ...windowOptions } = options ?? {};
       return owner.own((onClosed) => mountFloatingComponent(renderMessage(message, html), withOwner({
-        copyValue: toMessageText(message),
+        copyValue: copyValueOf(message),
         ...windowOptions
       }), onClosed));
     }

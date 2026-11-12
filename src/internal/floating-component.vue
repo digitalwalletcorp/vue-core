@@ -27,7 +27,7 @@ OverlayBox とは開いた順に重なり、後から開いたものが前面に
       @emit:close="emit('update:open', false)"
     >
       <template #title>
-        {{ props.title }}
+        {{ resolveLabel(props.title) }}
       </template>
       <template
         v-if="props.copyValue != null"
@@ -36,7 +36,7 @@ OverlayBox とは開いた順に重なり、後から開いたものが前面に
         <CopyButton
           class="dwui-floating-component-copy-button"
           :value="props.copyValue"
-          :aria-label="props.copyLabel"
+          :aria-label="resolveLabel(props.copyLabel)"
         />
       </template>
       <slot />
@@ -48,28 +48,30 @@ OverlayBox とは開いた順に重なり、後から開いたものが前面に
 import { onMounted, ref } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
 import CopyButton from '@/copy-button.vue';
+import { resolveLabel } from '@/helpers/label';
 import { computeAnchoredPosition } from '@/internal/anchored-position';
 import MovableWindow from '@/internal/movable-window.vue';
 import { nextWindowOrder } from '@/internal/window-control';
+import type { LabelText } from '@/helpers/label';
 import type { MovableWindowDragMode } from '@/internal/window-control';
 
 interface Props {
   /** 表示するか */
   open: boolean;
-  /** 見出し */
-  title?: string;
+  /** 見出し。言語切替に追従させる場合は関数で渡す */
+  title?: LabelText;
   /** この要素の下に開く。下に収まらなければ上に開く。未指定ならページの表示中の左上に開く */
   anchor?: HTMLElement;
   /** ドラッグで移動するときに掴む範囲。未指定なら移動できない */
   dragMode?: MovableWindowDragMode;
   /** ウィンドウに暗幕とスピナーを重ね、中身を操作できなくする */
   loading: boolean;
-  /** 閉じるボタンの読み上げ名 */
-  closeLabel: string;
+  /** 閉じるボタンの読み上げ名。言語切替に追従させる場合は関数で渡す */
+  closeLabel: LabelText;
   /** 見出しにコピーボタンを置き、この値をコピーする */
   copyValue?: string | number | (() => string | number);
-  /** コピーボタンの読み上げ名 */
-  copyLabel: string;
+  /** コピーボタンの読み上げ名。言語切替に追従させる場合は関数で渡す */
+  copyLabel: LabelText;
   /** ウィンドウのダブルクリックで閉じる */
   closeOnDblClick: boolean;
   /** 開いている間、背面のページをスクロールさせない */

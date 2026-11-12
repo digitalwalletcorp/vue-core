@@ -109,4 +109,4 @@ export const labelPresets = {
 | ----------- | -------------------------- | ------- | ----------- |
 | `icon`      | `Component`                |         | The icon component. |
 | `iconProps` | `Record<string, unknown>`  |         | Props passed to the icon component. |
-| `label`     | `string \| (() => string)` |         | `label` accepts either a static `string` or a getter function `() => string`. Use a getter function to support dynamic runtime changes, such as i18n locale updates. |
+| `label`     | `LabelText`                |         | The label. [`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) is `string \| (() => string)`. A function is called each time the label is rendered, so it follows a change of the language. |

@@ -1,6 +1,8 @@
 import { getCurrentInstance, inject, toValue } from 'vue';
 import type { Props } from '@/data-table.vue';
 import { saveFile } from '@/helpers/file';
+import { resolveLabel } from '@/helpers/label';
+import type { LabelText } from '@/helpers/label';
 import { showConfirmationDialog } from '@/helpers/modal-dialog';
 import { showSnackbar } from '@/helpers/snackbar';
 import { vueCoreOptionsKey } from '@/helpers/vue-core-options';
@@ -23,7 +25,7 @@ export interface DataTableCsvColumn<T = unknown> {
   /** 値を取り出すキー。ドット区切りで入れ子を辿る。未指定なら DataTableHeader.id。'$index' は行番号 */
   key?: string;
   /** 列名。未指定なら DataTableHeader.label。言語切替に追従させる場合は関数で渡す */
-  label?: string | (() => string);
+  label?: LabelText;
   /** 値の整形。指定したときは key を使わない */
   format?: (row: T) => unknown;
 }
@@ -35,7 +37,7 @@ export interface DataTableHeader<T = unknown> {
   /** 列を識別するキー。ソートで値を取り出すキーにもなる */
   id: string;
   /** 見出し。言語切替に追従させる場合は関数で渡す */
-  label: string | (() => string);
+  label: LabelText;
   /** true なら label を HTML として描画する */
   html?: boolean;
   /** ソートで値を取り出すキー。id と違うキーで並べるときに指定する。ドット区切りで入れ子を辿る */
@@ -54,8 +56,8 @@ export interface DataTableHeader<T = unknown> {
   rowspan?: string | number;
   /** th の colspan */
   colspan?: string | number;
-  /** th の title 属性 */
-  title?: string;
+  /** th の title 属性。言語切替に追従させる場合は関数で渡す */
+  title?: LabelText;
   /** CSV の出力定義。true なら id の値を label の列名で出力する。未指定なら出力しない */
   csv?: boolean | DataTableCsvColumn<T>[];
 }
@@ -65,31 +67,31 @@ export interface DataTableHeader<T = unknown> {
  */
 export interface DataTableLabels {
   /** 総件数の見出し */
-  totalCount?: string | (() => string);
+  totalCount?: LabelText;
   /** 総件数の後ろに付ける単位 */
-  totalUnit?: string | (() => string);
+  totalUnit?: LabelText;
   /** 1ページあたりの表示件数の見出し */
-  limit?: string | (() => string);
+  limit?: LabelText;
   /** データが無いときの表示 */
-  noData?: string | (() => string);
+  noData?: LabelText;
   /** ページ番号の選択の見出し。showPageSelect のときに表示する */
-  pageNumber?: string | (() => string);
+  pageNumber?: LabelText;
   /** ページダウンロードボタンの title */
-  downloadPage?: string | (() => string);
+  downloadPage?: LabelText;
   /** 全件ダウンロードボタンの title */
-  downloadAll?: string | (() => string);
+  downloadAll?: LabelText;
   /** 先頭ページへ移動するボタンの読み上げ名 */
-  firstPage?: string | (() => string);
+  firstPage?: LabelText;
   /** 前のページへ移動するボタンの読み上げ名 */
-  previousPage?: string | (() => string);
+  previousPage?: LabelText;
   /** 前のページ番号の組へ移動するボタンの読み上げ名 */
-  previousPages?: string | (() => string);
+  previousPages?: LabelText;
   /** 次のページ番号の組へ移動するボタンの読み上げ名 */
-  nextPages?: string | (() => string);
+  nextPages?: LabelText;
   /** 次のページへ移動するボタンの読み上げ名 */
-  nextPage?: string | (() => string);
+  nextPage?: LabelText;
   /** 末尾ページへ移動するボタンの読み上げ名 */
-  lastPage?: string | (() => string);
+  lastPage?: LabelText;
 }
 
 /** 関数を評価した後の文言 */
@@ -121,19 +123,6 @@ export const getValueByPath = (obj: unknown, path: string): unknown => {
     value = (value as Record<string, unknown>)[key];
   }
   return value;
-};
-
-/**
- * 文字列または文字列を返す関数から文字列を得る
- *
- * @param {string | (() => string)} label
- * @returns {string}
- */
-export const resolveLabel = (label: string | (() => string) | undefined): string => {
-  if (typeof label === 'function') {
-    return label();
-  }
-  return label ?? '';
 };
 
 const toBoolean = (value: unknown): boolean => {
@@ -287,9 +276,9 @@ export interface DownloadDataTableAllOptions extends DataTableCsvOptions {
    */
   confirm?: boolean | string | (() => boolean | string);
   /** confirm が true のときの確認ダイアログの文言。言語切替に追従させる場合は関数で渡す。未指定なら英文 */
-  confirmMessage?: string | (() => string);
+  confirmMessage?: LabelText;
   /** 取得中に出す snackbar の文言。言語切替に追従させる場合は関数で渡す。false なら出さない。未指定なら英文 */
-  progress?: string | false | (() => string);
+  progress?: LabelText | false;
   /** 取得中に出す snackbar の時刻のタイムゾーン(IANA名)。未指定か空文字なら UTC、false なら時刻を出さない */
   timezone?: string | false;
 }

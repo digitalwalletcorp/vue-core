@@ -48,7 +48,7 @@
               :key="header.id"
               :rowspan="header.rowspan"
               :colspan="header.colspan"
-              :title="header.title"
+              :title="header.title && resolveLabel(header.title)"
               :style="headerStyle(header)"
               :aria-sort="ariaSort(header.id)"
               scope="col"
@@ -131,7 +131,8 @@ import { computed, inject, onBeforeUnmount, onMounted, ref, shallowRef, watch } 
 import type { ClassValue, StyleValue } from 'vue';
 import { SvgPointingTriangle } from '@digitalwalletcorp/vue-svg-icons';
 import DataTableControls from '@/internal/data-table-controls.vue';
-import { compareValues, getValueByPath, resolveLabel, stringifyValue } from '@/helpers/data-table';
+import { compareValues, getValueByPath, stringifyValue } from '@/helpers/data-table';
+import { resolveLabel } from '@/helpers/label';
 import { vueCoreOptionsKey } from '@/helpers/vue-core-options';
 import type { DataTableOptions } from '@/helpers/vue-core-options';
 import type { DataTableControlsPlacement, DataTableHeader, DataTableLabels, DataTableResolvedLabels, DataTableSortContext, DataTableSortMode } from '@/helpers/data-table';
@@ -344,8 +345,7 @@ const labels = computed((): DataTableResolvedLabels => {
   };
   const resolved = {} as DataTableResolvedLabels;
   for (const key of Object.keys(merged) as (keyof DataTableLabels)[]) {
-    const label = merged[key];
-    resolved[key] = typeof label === 'function' ? label() : label;
+    resolved[key] = resolveLabel(merged[key]);
   }
   return resolved;
 });

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { createApp, defineComponent, h, inject, nextTick } from 'vue';
+import { createApp, defineComponent, h, inject, nextTick, ref } from 'vue';
 import { mount, enableAutoUnmount } from '@vue/test-utils';
 import ModalDialog from '@/modal-dialog.vue';
 import { showConfirmationDialog, showErrorDialog, showInformationDialog, showModalDialog, showWarningDialog } from '@/helpers/modal-dialog';
@@ -133,6 +133,28 @@ describe('ModalDialog', () => {
     it('shows an Error as its name and message', () => {
       const wrapper = mountDialog({ message: new Error('boom') });
       expect(wrapper.find('.dwui-modal-dialog-body pre').text()).toBe('Error: boom');
+    });
+
+    it('calls the functions of the title, the messages and the button labels on every render', async () => {
+      const locale = ref('en');
+      const texts: Record<string, Record<string, string>> = {
+        en: { title: 'Notice', message: 'Saved', ok: 'OK' },
+        ja: { title: 'お知らせ', message: '保存しました', ok: '了解' }
+      };
+      const wrapper = mountDialog({
+        title: () => texts[locale.value].title,
+        message: [() => texts[locale.value].message, { code: 'E001' }],
+        okLabel: () => texts[locale.value].ok
+      });
+      expect(wrapper.find('.dwui-modal-dialog-title').text()).toBe('Notice');
+      expect(wrapper.find('.dwui-modal-dialog-body p').text()).toBe('Saved');
+      expect(wrapper.find('.dwui-modal-dialog-body pre').text()).toBe('{\n  "code": "E001"\n}');
+      expect(wrapper.find('.dwui-modal-dialog-button-ok').text()).toBe('OK');
+      locale.value = 'ja';
+      await nextTick();
+      expect(wrapper.find('.dwui-modal-dialog-title').text()).toBe('お知らせ');
+      expect(wrapper.find('.dwui-modal-dialog-body p').text()).toBe('保存しました');
+      expect(wrapper.find('.dwui-modal-dialog-button-ok').text()).toBe('了解');
     });
 
     it('shows the title and the message as HTML with html', () => {

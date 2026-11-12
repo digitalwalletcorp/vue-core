@@ -1,6 +1,7 @@
 import { getCurrentInstance, h, inject, render, shallowReactive, toValue } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
 import { vueCoreOptionsKey } from '@/helpers/vue-core-options';
+import type { LabelText } from '@/helpers/label';
 import SnackbarContainer from '@/internal/snackbar-container.vue';
 import { formatTimestamp } from '@/internal/date';
 
@@ -13,12 +14,12 @@ export type SnackbarDirection = 'overlap' | 'column' | 'row';
 /** 表示領域に並べる snackbar 1件分の内容 */
 export interface SnackbarItem {
   id: number;
-  message: string;
-  title?: string;
-  label?: string;
+  message: LabelText;
+  title?: LabelText;
+  label?: LabelText;
   timestamp?: string;
   clearable: boolean;
-  clearLabel: string;
+  clearLabel: LabelText;
   class?: ClassValue;
   style?: StyleValue;
 }
@@ -27,10 +28,10 @@ export interface SnackbarItem {
 export type SnackbarCloseReason = 'click' | 'duration' | 'clear' | 'handle';
 
 export interface ShowSnackbarOptions {
-  /** 見出し */
-  title?: string;
-  /** 見出しの右側に出す短い文字 */
-  label?: string;
+  /** 見出し。言語切替に追従させる場合は関数で渡す */
+  title?: LabelText;
+  /** 見出しの右側に出す短い文字。言語切替に追従させる場合は関数で渡す */
+  label?: LabelText;
   /**
    * 右下に出す時刻のタイムゾーン(IANA名)。未指定か空文字なら UTC、false なら時刻を出さない。
    * useSnackbar() から呼ぶときは、未指定なら vueCoreOptionsKey の snackbar.timezone を使う
@@ -44,8 +45,8 @@ export interface ShowSnackbarOptions {
   direction?: SnackbarDirection;
   /** 同じ表示領域に一括消去ボタンを出す */
   clearable?: boolean;
-  /** 一括消去ボタンの読み上げ名 */
-  clearLabel?: string;
+  /** 一括消去ボタンの読み上げ名。言語切替に追従させる場合は関数で渡す */
+  clearLabel?: LabelText;
   /** snackbar に付けるクラス */
   class?: ClassValue;
   /** snackbar に付けるスタイル */
@@ -134,11 +135,11 @@ const openContainer = (placement: SnackbarPlacement, direction: SnackbarDirectio
  *
  * 時刻は timezone で整形する。アプリ既定のタイムゾーンを使うには useSnackbar() から呼ぶ
  *
- * @param {string} message 表示する文字列
+ * @param {LabelText} message 表示する文字列。言語切替に追従させる場合は関数で渡す
  * @param {ShowSnackbarOptions} [options]
  * @returns {SnackbarHandle}
  */
-export function showSnackbar(message: string, options?: ShowSnackbarOptions): SnackbarHandle {
+export function showSnackbar(message: LabelText, options?: ShowSnackbarOptions): SnackbarHandle {
   const {
     placement = 'bottom',
     direction = 'overlap',
