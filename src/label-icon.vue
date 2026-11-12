@@ -95,14 +95,11 @@ const slots = defineSlots<Slots>();
 
 /*
  * flexアイテムになったアイコンにはvertical-alignが効かず、vue-svg-iconsがアイコンを文字の縦位置中央に揃える調整が無効になる。
- * そのため、アイコンを包む要素に幅0の文字を入れてベースラインを持たせ、アイコンの縦位置はその要素の中でvertical-alignにより決める
+ * そのため、アイコンを要素で包み、アイコンの縦位置はその要素の行の中でvertical-alignにより決める。
+ * 包む要素は行のベースラインを持つので、top/bottomではそのベースラインをラベルの1行目・最終行に揃える
  */
 :where(.dwui-label-icon > .dwui-icon) {
   flex: none;
-}
-
-:where(.dwui-label-icon > .dwui-icon)::before {
-  content: '\200b';
 }
 
 /* 長いラベルがアイコンの横の幅を超えて伸びず、折り返しや省略表示ができるようにする */
