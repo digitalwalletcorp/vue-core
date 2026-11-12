@@ -16,7 +16,7 @@ describe('PageTitle', () => {
       slots: { icon: () => h('svg', { 'data-icon': '' }) }
     });
     const label = wrapper.find('.dwui-page-title-label');
-    expect(label.element.firstElementChild?.hasAttribute('data-icon')).toBe(true);
+    expect(label.find('.dwui-icon:first-child > [data-icon]').exists()).toBe(true);
   });
 
   it('renders the default slot in the actions only when it is given', () => {

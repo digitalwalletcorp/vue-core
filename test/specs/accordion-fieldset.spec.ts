@@ -43,7 +43,7 @@ describe('AccordionFieldset', () => {
         slots: { icon: () => h(DummyIcon) }
       });
       const labelIcon = wrapper.find('legend .dwui-label-icon');
-      expect(labelIcon.element.firstElementChild?.hasAttribute('data-dummy-icon')).toBe(true);
+      expect(labelIcon.find('.dwui-icon:first-child > [data-dummy-icon]').exists()).toBe(true);
       expect(labelIcon.find('.dwui-label').text()).toBe('Filtering');
     });
 

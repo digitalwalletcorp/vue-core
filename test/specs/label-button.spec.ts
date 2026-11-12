@@ -18,7 +18,7 @@ describe('LabelButton', () => {
   it('renders the preset inside a button', () => {
     const wrapper = mount(LabelButton, { props: { preset } });
     expect(wrapper.element.tagName).toBe('BUTTON');
-    expect(wrapper.find('button > .dwui-label-icon > svg').exists()).toBe(true);
+    expect(wrapper.find('button > .dwui-label-icon > .dwui-icon > svg').exists()).toBe(true);
     expect(wrapper.text()).toBe('Search');
   });
 
@@ -80,5 +80,10 @@ describe('LabelButton', () => {
     expect(wrapper.find('.dwui-label-icon').attributes('style')).toBe('--dwui-gap-label-icon: 0.5em;');
     expect(wrapper.find('svg').classes()).toContain('icon-part');
     expect(wrapper.find('.label-part').text()).toBe('Search');
+  });
+
+  it('passes iconAlign to the inner label', () => {
+    expect(mount(LabelButton, { props: { preset } }).find('.dwui-label-icon').classes()).toContain('dwui-label-icon-middle');
+    expect(mount(LabelButton, { props: { preset, iconAlign: 'top' } }).find('.dwui-label-icon').classes()).toContain('dwui-label-icon-top');
   });
 });

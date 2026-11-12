@@ -13,6 +13,7 @@
       :icon-style="props.iconStyle"
       :label-class="props.labelClass"
       :label-style="props.labelStyle"
+      :icon-align="props.iconAlign"
     >
       <!-- 渡されたスロットだけを中継する。空のスロットを渡すとpresetの内容が表示されなくなるため -->
       <template
@@ -49,6 +50,8 @@ export interface Props {
   labelClass?: ClassValue;
   /** ラベルに付けるstyle */
   labelStyle?: StyleValue;
+  /** ラベルが複数行になったときのアイコンの縦位置。未指定ならLabelIconの既定値('middle') */
+  iconAlign?: 'top' | 'middle' | 'bottom';
 }
 const props = defineProps<Props>();
 

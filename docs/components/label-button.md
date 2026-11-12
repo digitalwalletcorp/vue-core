@@ -38,6 +38,7 @@ const onClickSearch = () => {
 | `iconStyle`  | `StyleValue`  |         | Style for the preset icon. Same as above for the `#icon` slot. |
 | `labelClass` | `ClassValue`  |         | Class for the element wrapping the label. |
 | `labelStyle` | `StyleValue`  |         | Style for the element wrapping the label. |
+| `iconAlign`  | `'top' \| 'middle' \| 'bottom'` | `'middle'` | Which line of a wrapped label the icon lines up with. See [LabelIcon](./label-icon.md). |
 
 > 💡 Non-prop attributes (`class`, `style`, `aria-*`, etc.) are applied directly to the root `<button>` element.
 

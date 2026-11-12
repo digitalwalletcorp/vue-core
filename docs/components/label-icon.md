@@ -2,12 +2,13 @@
 
 Displays an icon and a text label side by side, centered vertically.
 Since the root element is a `<span>`, it can be safely used inside inline contexts such as `<label>` or `<a>` without breaking the layout.
+A long label wraps next to the icon, and `iconAlign` sets which line the icon lines up with.
 
 ```vue
 <script setup lang="ts">
 import { LabelIcon } from '@digitalwalletcorp/vue-core';
 import type { LabelPreset } from '@digitalwalletcorp/vue-core';
-import { SvgMagnifyingGlass } from '@digitalwalletcorp/vue-svg-icons';
+import { SvgMagnifyingGlass, SvgRoundPushpin } from '@digitalwalletcorp/vue-svg-icons';
 
 const searchPreset: LabelPreset = { icon: SvgMagnifyingGlass, label: 'Search' };
 </script>
@@ -24,7 +25,27 @@ const searchPreset: LabelPreset = { icon: SvgMagnifyingGlass, label: 'Search' };
     <template #icon><SvgMagnifyingGlass direction="top-right" /></template>
     DUPLICATE DETAIL
   </LabelIcon>
+
+  <!-- Keep the icon on the first line of a long note -->
+  <LabelIcon icon-align="top">
+    <template #icon><SvgRoundPushpin /></template>
+    Bank transfers made after 3 p.m. are processed on the next business day.
+  </LabelIcon>
+
+  <!-- Shorten a long label with an ellipsis -->
+  <LabelIcon label-class="truncate" style="max-width: 120px">
+    <template #icon><SvgMagnifyingGlass /></template>
+    customer_registration_date
+  </LabelIcon>
 </template>
+
+<style>
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+</style>
 ```
 
 ##### 🔧 Props
@@ -37,6 +58,7 @@ const searchPreset: LabelPreset = { icon: SvgMagnifyingGlass, label: 'Search' };
 | `iconStyle`  | `StyleValue`  |         | Style for the preset icon. Same as above for the `#icon` slot. |
 | `labelClass` | `ClassValue`  |         | Class for the element wrapping the label. |
 | `labelStyle` | `StyleValue`  |         | Style for the element wrapping the label. |
+| `iconAlign`  | `'top' \| 'middle' \| 'bottom'` | `'middle'` | Which line of a wrapped label the icon lines up with: the first line (`top`), the middle of the label (`middle`), or the last line (`bottom`). |
 
 > 💡 Non-prop attributes (`class`, `style`, `aria-*`, etc.) are applied directly to the root `<span>` element.
 

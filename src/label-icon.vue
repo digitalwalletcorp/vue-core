@@ -4,17 +4,23 @@
 <template>
   <span
     class="dwui-label-icon"
+    :class="`dwui-label-icon-${props.iconAlign}`"
     :style="props.gap == null ? undefined : { '--dwui-gap-label-icon': props.gap }"
   >
-    <slot name="icon">
-      <component
-        :is="props.preset.icon"
-        v-if="props.preset != null"
-        v-bind="props.preset.iconProps"
-        :class="props.iconClass"
-        :style="props.iconStyle"
-      />
-    </slot>
+    <span
+      v-if="slots.icon != null || props.preset != null"
+      class="dwui-icon"
+    >
+      <slot name="icon">
+        <component
+          :is="props.preset.icon"
+          v-if="props.preset != null"
+          v-bind="props.preset.iconProps"
+          :class="props.iconClass"
+          :style="props.iconStyle"
+        />
+      </slot>
+    </span>
     <!-- スロットに複数の要素が入ってもラベルとして1つにまとめ、アイコンとの間隔をラベル側で空ける -->
     <span
       v-if="slots.default != null || props.preset != null"
@@ -55,8 +61,12 @@ export interface Props {
   labelClass?: ClassValue;
   /** ラベルに付けるstyle */
   labelStyle?: StyleValue;
+  /** ラベルが複数行になったときのアイコンの縦位置。top: 1行目、middle: 全体の中央、bottom: 最終行 デフォルト 'middle' */
+  iconAlign?: 'top' | 'middle' | 'bottom';
 }
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+  iconAlign: 'middle'
+});
 
 export interface Slots {
   icon?(): unknown;
@@ -66,20 +76,41 @@ const slots = defineSlots<Slots>();
 </script>
 
 <style>
-/*
- * flexにせず通常のインライン配置に任せる。flexアイテムになるとvertical-alignが無視され、
- * vue-svg-iconsがアイコンを文字の縦位置中央に揃える調整が効かなくなるため
- */
+/* ラベルが折り返しても、アイコンの横の幅に収まるようにflexで並べる */
 :where(.dwui-label-icon) {
-  display: inline-block;
+  display: inline-flex;
 }
 
-/* スロットに複数の要素が入っても1つにまとめ、前後の空白が隙間にならないようinline-blockにする */
+:where(.dwui-label-icon-top) {
+  align-items: first baseline;
+}
+
+:where(.dwui-label-icon-middle) {
+  align-items: center;
+}
+
+:where(.dwui-label-icon-bottom) {
+  align-items: last baseline;
+}
+
+/*
+ * flexアイテムになったアイコンにはvertical-alignが効かず、vue-svg-iconsがアイコンを文字の縦位置中央に揃える調整が無効になる。
+ * そのため、アイコンを包む要素に幅0の文字を入れてベースラインを持たせ、アイコンの縦位置はその要素の中でvertical-alignにより決める
+ */
+:where(.dwui-label-icon > .dwui-icon) {
+  flex: none;
+}
+
+:where(.dwui-label-icon > .dwui-icon)::before {
+  content: '\200b';
+}
+
+/* 長いラベルがアイコンの横の幅を超えて伸びず、折り返しや省略表示ができるようにする */
 :where(.dwui-label-icon > .dwui-label) {
-  display: inline-block;
+  min-width: 0;
 }
 
-/* アイコンとラベルの間隔。gapはflex専用のためmarginで空ける */
+/* アイコンとラベルの間隔 */
 :where(.dwui-label-icon > .dwui-label:not(:first-child)) {
   margin-left: var(--dwui-gap-label-icon, 0.25em);
 }

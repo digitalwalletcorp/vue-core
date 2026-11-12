@@ -87,13 +87,37 @@ describe('LabelIcon', () => {
         style: 'margin: 1px;'
       }
     });
-    expect(wrapper.classes()).toEqual(['dwui-label-icon', 'root-part']);
+    expect(wrapper.classes()).toEqual(['dwui-label-icon', 'dwui-label-icon-middle', 'root-part']);
     expect(wrapper.attributes('style')).toBe('margin: 1px;');
     const svg = wrapper.find('svg');
     expect(svg.classes()).toContain('icon-part');
     expect(svg.attributes('style')).toBe('color: red;');
-    const label = wrapper.find('span > span');
+    const label = wrapper.find('.dwui-label');
     expect(label.classes()).toContain('label-part');
     expect(label.attributes('style')).toBe('font-weight: bold;');
+  });
+
+  it('aligns the icon to the middle unless iconAlign is given', () => {
+    expect(mount(LabelIcon, { props: { preset } }).classes()).toContain('dwui-label-icon-middle');
+    for (const iconAlign of ['top', 'middle', 'bottom'] as const) {
+      const wrapper = mount(LabelIcon, { props: { preset, iconAlign } });
+      expect(wrapper.classes()).toEqual(['dwui-label-icon', `dwui-label-icon-${iconAlign}`]);
+    }
+  });
+
+  it('wraps the icon in an element only when an icon is given', () => {
+    const withPreset = mount(LabelIcon, { props: { preset } });
+    expect(withPreset.find('.dwui-icon > svg').exists()).toBe(true);
+
+    const withSlot = mount(LabelIcon, {
+      slots: {
+        icon: () => h('i', { class: 'slot-icon' }),
+        default: () => 'Search'
+      }
+    });
+    expect(withSlot.find('.dwui-icon > i.slot-icon').exists()).toBe(true);
+
+    const labelOnly = mount(LabelIcon, { slots: { default: () => 'Search' } });
+    expect(labelOnly.find('.dwui-icon').exists()).toBe(false);
   });
 });
