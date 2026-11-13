@@ -13,6 +13,9 @@ export type DataTableValueType = 'boolean' | 'string' | 'number' | 'object';
 /** ソートの方式。page は表示中の行を並べ替えて表示し、remote はソート条件を通知するだけで利用側が再取得する */
 export type DataTableSortMode = 'page' | 'remote';
 
+/** 列幅の決め方。auto は内容に合わせて伸縮し、fixed はヘッダに指定した幅で決まる */
+export type DataTableLayout = 'auto' | 'fixed';
+
 /** コントロール(ページネーション・総件数・表示件数・ダウンロードボタン)を出す位置 */
 export type DataTableControlsPlacement = 'both' | 'top' | 'bottom' | 'none';
 

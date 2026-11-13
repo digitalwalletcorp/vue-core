@@ -36,12 +36,30 @@ import { ref } from 'vue';
 import { downloadDataTablePage } from '@digitalwalletcorp/vue-core';
 import type { DataTableHeader, DataTableSortContext } from '@digitalwalletcorp/vue-core';
 
-interface Member { id: number; name: string; amount: string; }
+interface Member {
+  id: number;
+  name: string;
+  amount: string;
+}
 
 const headers: DataTableHeader<Member>[] = [
-  { id: 'no', label: 'No.', csv: [{ key: '$index' }] },
-  { id: 'name', label: 'Name', csv: true },
-  { id: 'amount', label: 'Amount', type: 'number', width: 120, csv: [{ format: (row) => row.amount.replace(/,/g, '') }] }
+  {
+    id: 'no',
+    label: 'No.',
+    csv: [{ key: '$index' }]
+  },
+  {
+    id: 'name',
+    label: 'Name',
+    csv: true
+  },
+  {
+    id: 'amount',
+    label: 'Amount',
+    type: 'number',
+    width: 120,
+    csv: [{ format: (row) => row.amount.replace(/,/g, '') }]
+  }
 ];
 const dataList = ref<Member[]>([]);
 const selected = ref<Member>();
@@ -101,6 +119,7 @@ const onChangeSort = async (context: DataTableSortContext) => {
 | `resizable`        | `boolean`                               | `true`               | Lets the user resize the columns by dragging the border between headers. |
 | `sortable`         | `boolean`                               | `true`               | Lets the user sort by clicking a header. |
 | `sortMode`         | `'page' \| 'remote'`                    | `'remote'`           | How sorting works. `remote` only emits the sort condition with `emit:changeSort`, so that you fetch the rows sorted on the server, and the condition is kept when `loading` finishes. `page` sorts the rows shown and passes them to the default slot as `rows`, and the sort is reset when `loading` finishes. |
+| `tableLayout`      | `'auto' \| 'fixed'`                     | `'auto'`             | How the column widths are decided. `auto` adjusts them to the content. `fixed` keeps the `width` of each header. |
 | `contentClass`     | `ClassValue`                            |                      | Class for the scrolling area around the table. |
 | `contentStyle`     | `StyleValue`                            |                      | Style for the scrolling area around the table, e.g. `{ maxHeight: '600px' }`. |
 | `tableClass`       | `ClassValue`                            |                      | Class for the `<table>`. |
@@ -120,15 +139,45 @@ const onChangeSort = async (context: DataTableSortContext) => {
 | `sortKey`  | `string`                             |            | Sort property key when different from `id`. Dot notation supported (e.g. `'address.city'`). |
 | `type`     | `'string' \| 'number' \| 'boolean' \| 'object'` | `'string'` | Value comparison type for sorting. `number` parses formatted strings (e.g. `'1,234'`). |
 | `compare`  | `(a: T, b: T) => number`             |            | Custom sort comparator. Overrides `sortKey` and `type`. |
-| `width`    | `string \| number`                   |            | The width of the column. A number is in pixels. |
-| `minWidth` | `string \| number`                   |            | The minimum width of the column. |
-| `maxWidth` | `string \| number`                   |            | The maximum width of the column. |
+| `width`    | `string \| number`                   |            | The width of the column. A number is in pixels. See Column Widths below. |
+| `minWidth` | `string \| number`                   |            | The minimum width of the column. See Column Widths below. |
+| `maxWidth` | `string \| number`                   |            | The upper limit of `width`. See Column Widths below. |
 | `rowspan`  | `string \| number`                   |            | The `rowspan` of the header cell. |
 | `colspan`  | `string \| number`                   |            | The `colspan` of the header cell. |
 | `title`    | `LabelText`                          |            | The `title` attribute of the header cell. |
 | `csv`      | `boolean \| DataTableCsvColumn<T>[]` |            | CSV export column definition. Set `true` to export `id` under `label`. Omit to exclude. |
 
 [`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) is `string | (() => string)`. A function is called each time the table is rendered, so the text follows a change of the language.
+
+**Column Widths**
+
+How `width`, `minWidth` and `maxWidth` work depends on the `tableLayout` prop.
+
+| Property   | `tableLayout="auto"` | `tableLayout="fixed"` |
+| ---------- | -------------------- | --------------------- |
+| `width`    | The column gets narrower than this when the columns do not fit in the table, and wider when its content is longer. | The column keeps this width. When the columns do not fit, the table scrolls horizontally. Content that is too long for the column wraps, including the header label. |
+| `minWidth` | The column never gets narrower than this. | Works only on a column without `width`, which never gets narrower than this. |
+| `maxWidth` | Has no effect on its own. With a `width` in pixels, the smaller of the two is used. | Same as `auto`. |
+
+When the table is wider than the columns need, the columns without `width` take the remaining space.
+If every column has `width`, all the columns get wider in proportion.
+
+With `tableLayout="fixed"`, leave `width` unset on one column so that it takes the remaining space, and set `minWidth` on that column.
+
+A `width` in percent is a share of the table width, so the columns get narrower with the table and the table does not scroll horizontally, even with `tableLayout="fixed"`.
+Combining it with `minWidth` or `maxWidth` makes the resulting width hard to predict.
+
+**Example**
+
+The width of column X in a table of four columns, where the other three have `width: 150` and the table is 500px wide.
+
+| Column X | `tableLayout="auto"` | `tableLayout="fixed"` |
+| --- | --- | --- |
+| `width: 200` | `152px` (shrinks to fit) | `200px` |
+| `minWidth: 200` only | `200px` | `200px` |
+| `maxWidth: 200` only | `50px` (ignored) | `50px` (ignored) |
+| `width: 200` + `minWidth: 100` | `169px` (shrinks, but not below `100px`) | `200px` |
+| `width: 200` + `maxWidth: 300` | `152px` (`maxWidth` ignored) | `200px` (`maxWidth` ignored) |
 
 **`DataTableCsvColumn<T>`**
 

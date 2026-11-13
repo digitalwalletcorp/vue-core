@@ -450,6 +450,49 @@ describe('DataTable', () => {
     });
   });
 
+  describe('tableLayout', () => {
+    const table = (wrapper: ReturnType<typeof mountHost>['wrapper']) => wrapper.find('table');
+
+    it('is auto by default, and does not mark the root or style the table', () => {
+      const { wrapper } = mountHost({ headers: [{ id: 'a', label: 'A', width: 120 }] });
+      expect(wrapper.find('.dwui-data-table').classes()).not.toContain('dwui-table-layout-fixed');
+      expect(table(wrapper).attributes('style')).toBeUndefined();
+    });
+
+    it('marks the root with fixed, and sets the total of the column widths as the minimum width of the table', () => {
+      const { wrapper } = mountHost({
+        headers: [{ id: 'a', label: 'A', width: 40 }, { id: 'b', label: 'B', width: '120.5px' }, { id: 'c', label: 'C', minWidth: 150 }, { id: 'd', label: 'D' }],
+        options: { tableLayout: 'fixed' }
+      });
+      expect(wrapper.find('.dwui-data-table').classes()).toContain('dwui-table-layout-fixed');
+      expect(table(wrapper).attributes('style')).toContain('min-width: 310.5px');
+    });
+
+    it('sets no minimum width when a column is sized in another unit than px', () => {
+      const { wrapper } = mountHost({
+        headers: [{ id: 'a', label: 'A', width: 40 }, { id: 'b', label: 'B', width: '10%' }],
+        options: { tableLayout: 'fixed' }
+      });
+      expect(wrapper.find('.dwui-data-table').classes()).toContain('dwui-table-layout-fixed');
+      expect(table(wrapper).attributes('style')).toBeUndefined();
+    });
+
+    it('lets tableStyle override the minimum width', () => {
+      const { wrapper } = mountHost({
+        headers: [{ id: 'a', label: 'A', width: 40 }],
+        options: { tableLayout: 'fixed', tableStyle: { minWidth: '800px' } }
+      });
+      expect(table(wrapper).attributes('style')).toContain('min-width: 800px');
+      expect(table(wrapper).attributes('style')).not.toContain('min-width: 40px');
+    });
+
+    it('uses the provided dataTable option when the prop is not given, and prefers the prop', () => {
+      const appOptions: VueCoreOptions = { dataTable: { tableLayout: 'fixed' } };
+      expect(mountHost({}, appOptions).wrapper.find('.dwui-data-table').classes()).toContain('dwui-table-layout-fixed');
+      expect(mountHost({ options: { tableLayout: 'auto' } }, appOptions).wrapper.find('.dwui-data-table').classes()).not.toContain('dwui-table-layout-fixed');
+    });
+  });
+
   describe('vueCoreOptionsKey', () => {
     it('uses the provided dataTable options when the props are not given', async () => {
       const { wrapper } = mountHost({}, {

@@ -18,7 +18,7 @@
 <template>
   <section
     class="dwui-data-table"
-    :class="{ 'dwui-selectable': settings.selectable }"
+    :class="{ 'dwui-selectable': settings.selectable, 'dwui-table-layout-fixed': settings.tableLayout === 'fixed' }"
   >
     <DataTableControls
       v-if="settings.controls === 'both' || settings.controls === 'top'"
@@ -39,7 +39,7 @@
     >
       <table
         :class="settings.tableClass"
-        :style="settings.tableStyle"
+        :style="[layoutStyle, settings.tableStyle]"
       >
         <thead ref="refThead">
           <tr>
@@ -135,7 +135,7 @@ import { compareValues, getValueByPath, stringifyValue } from '@/helpers/data-ta
 import { resolveLabel } from '@/helpers/label';
 import { vueCoreOptionsKey } from '@/helpers/vue-core-options';
 import type { DataTableOptions } from '@/helpers/vue-core-options';
-import type { DataTableControlsPlacement, DataTableHeader, DataTableLabels, DataTableResolvedLabels, DataTableSortContext, DataTableSortMode } from '@/helpers/data-table';
+import type { DataTableControlsPlacement, DataTableHeader, DataTableLabels, DataTableLayout, DataTableResolvedLabels, DataTableSortContext, DataTableSortMode } from '@/helpers/data-table';
 
 /**
  * DataTable の props
@@ -181,6 +181,8 @@ export interface Props<T = unknown> {
   sortable?: boolean;
   /** ソートの方式。未指定なら remote */
   sortMode?: DataTableSortMode;
+  /** 列幅の決め方。未指定なら auto */
+  tableLayout?: DataTableLayout;
   /** テーブルをスクロールする領域に付ける class */
   contentClass?: ClassValue;
   /** テーブルをスクロールする領域に付ける style */
@@ -252,6 +254,7 @@ const props = withDefaults(defineProps<Props<T>>(), {
   resizable: undefined,
   sortable: undefined,
   sortMode: undefined,
+  tableLayout: undefined,
   formatTotalCount: undefined,
   contentClass: undefined,
   contentStyle: undefined,
@@ -302,6 +305,7 @@ const DEFAULT_SETTINGS: Omit<DataTableOptions, 'labels'> = {
   resizable: true,
   sortable: true,
   sortMode: 'remote',
+  tableLayout: 'auto',
   contentClass: undefined,
   contentStyle: undefined,
   tableClass: undefined,
@@ -415,6 +419,39 @@ const toCssSize = (size: string | number | undefined): string | undefined => {
   }
   return typeof size === 'number' ? `${size}px` : size;
 };
+
+/**
+ * 列の幅を px の数値にする。幅の指定が無い列は 0、px 以外の単位は undefined を返す
+ */
+const toPixels = (size: string | number | undefined): number | undefined => {
+  if (size == null || size === '') {
+    return 0;
+  }
+  if (typeof size === 'number') {
+    return size;
+  }
+  return /^\d+(\.\d+)?px$/.test(size) ? parseFloat(size) : undefined;
+};
+
+/**
+ * tableLayout が fixed のときに table へ付ける style。
+ * 列幅の合計を最小幅にして、合計が表示領域より大きいときに幅の指定が無い列が潰れないようにする。
+ * px 以外の単位で指定した列があるときは合計を出せないため、最小幅を付けない
+ */
+const layoutStyle = computed((): StyleValue => {
+  if (settings.value.tableLayout !== 'fixed') {
+    return undefined;
+  }
+  let total = 0;
+  for (const header of innerHeaders.value) {
+    const pixels = toPixels(header.width ?? header.minWidth);
+    if (pixels == null) {
+      return undefined;
+    }
+    total += pixels;
+  }
+  return { minWidth: `${total}px` };
+});
 
 const headerStyle = (header: DataTableHeader<T>): StyleValue => {
   return {
@@ -669,6 +706,10 @@ defineExpose({
   width: 100%;
 }
 
+:where(.dwui-data-table.dwui-table-layout-fixed table) {
+  table-layout: fixed;
+}
+
 :where(.dwui-data-table th) {
   position: sticky;
   top: 0;
@@ -680,6 +721,11 @@ defineExpose({
   color: var(--dwui-color-text-data-table-header, inherit);
   text-align: center;
   white-space: nowrap;
+}
+
+:where(.dwui-data-table.dwui-table-layout-fixed th) {
+  white-space: normal;
+  word-break: break-all;
 }
 
 :where(.dwui-data-table th:last-child) {
