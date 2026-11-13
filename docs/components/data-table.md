@@ -74,7 +74,7 @@ const onChangeSort = async (context: DataTableSortContext) => {
 
 > * **Row Selection:** Call `clickRow(row, index)` in your row's `@click` handler. Clicking a row focuses the table, and the `↑` / `↓` keys move the selection while the table has focus. Selection persists across re-fetches if row content is identical. Selection is automatically reset when `loading` changes from `true` to `false`.
 > * **Localization:** Pass strings or reactive getter functions to `labels` and header `label` properties to handle runtime language switches.
-> * **Application-wide Defaults:** You can provide `vueCoreOptionsKey` with `dataTable` to set default props, such as `labels` and `sortMode`, for all `DataTable` components. Props passed directly to a component will override these defaults. See [Application-wide Options](https://github.com/digitalwalletcorp/vue-core/blob/main/README.md#%EF%B8%8F-adapting-to-your-application).
+> * **Application-wide Defaults:** You can set `dataTable` in the options of `VueCore` to set default props, such as `labels` and `sortMode`, for all `DataTable` components. Props passed directly to a component will override these defaults. See [Application-wide Options](https://github.com/digitalwalletcorp/vue-core/blob/main/README.md#%EF%B8%8F-adapting-to-your-application).
 > * **Attributes:** Non-prop attributes (`class`, `style`, etc.) fall through to the root `<section>` element.
 
 ##### 🔧 Props
@@ -237,15 +237,15 @@ The file starts with a BOM, and the lines end with CRLF, so that spreadsheet app
 
 ###### useDataTableDownload()
 
-Returns `downloadDataTablePage()` and `downloadDataTableAll()` that use the `csv` options provided with `vueCoreOptionsKey` as their defaults, and the `snackbar.timezone` as the default `timezone`.
+Returns `downloadDataTablePage()` and `downloadDataTableAll()` that use the `csv` options of `VueCore` as their defaults, and the `snackbar.timezone` as the default `timezone`.
 Call it in `setup()`.
 
 ```ts
 // Nuxt: plugins/vue-core.ts
-import { vueCoreOptionsKey } from '@digitalwalletcorp/vue-core';
+import { VueCore } from '@digitalwalletcorp/vue-core';
 
 export default defineNuxtPlugin((nuxtApp) => {
-  nuxtApp.vueApp.provide(vueCoreOptionsKey, {
+  nuxtApp.vueApp.use(VueCore, {
     csv: {
       // Cell values that are message keys are written as the translated text
       formatValue: (value) => typeof value === 'string' ? nuxtApp.$i18n.t(value) : value,
@@ -266,8 +266,8 @@ const { downloadDataTablePage, downloadDataTableAll } = useDataTableDownload();
 </script>
 ```
 
-An option given to the call wins over the provided value.
-The `csv` property of the options provided with `vueCoreOptionsKey` takes `delimiter`, `encoding`, `formatValue`, `confirmMessage` and `progress`.
+An option given to the call wins over the value of the options.
+The `csv` property of the options of `VueCore` takes `delimiter`, `encoding`, `formatValue`, `confirmMessage` and `progress`.
 
 ###### Lower-level helpers
 

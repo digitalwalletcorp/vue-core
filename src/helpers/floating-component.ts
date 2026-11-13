@@ -4,7 +4,7 @@ import FloatingComponent from '@/internal/floating-component.vue';
 import { isLabelFunction } from '@/helpers/label';
 import type { LabelText } from '@/helpers/label';
 import { toMessageText } from '@/internal/message';
-import { mountWindow, useWindowOwner } from '@/internal/window-control';
+import { mountWindow, unwrapProps, useWindowOwner } from '@/internal/window-control';
 import type { MovableWindowContentProps, MovableWindowDragMode, MovableWindowHandle } from '@/internal/window-control';
 
 /** showFloatingComponent が中身のコンポーネントに props として渡す関数 */
@@ -87,7 +87,7 @@ const mountFloatingComponent = (
 
 const renderComponent = (component: Component, props?: Record<string, unknown>) => (content: FloatingComponentContentProps): VNode => {
   return h(component, {
-    ...props,
+    ...unwrapProps(props),
     ...content
   });
 };
@@ -111,6 +111,7 @@ const copyValueOf = (message: FloatingMessage): string | (() => string) => {
 /**
  * FloatingComponent を body の末尾に描画し、中身にコンポーネントを表示する。
  * 中身のコンポーネントには、渡した props に加えて close と setLoading を props として渡す。
+ * props の直下に ref / computed を渡すと値に置き換えて渡し、その変化に中身が追従する。
  * ブラウザでのみ動作する
  *
  * @param {Component} component 中身に表示するコンポーネント

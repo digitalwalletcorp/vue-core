@@ -1,4 +1,4 @@
-import { defineComponent, getCurrentInstance, h, onBeforeUnmount, ref, render } from 'vue';
+import { defineComponent, getCurrentInstance, h, onBeforeUnmount, ref, render, unref } from 'vue';
 import type { AppContext, VNode } from 'vue';
 import { getDefaultAppContext } from '@/helpers/vue-core-options';
 
@@ -39,6 +39,21 @@ export interface WindowProps {
   loading: boolean;
   'onUpdate:open': (value: boolean) => void;
   'onEmit:close': () => void;
+}
+
+/**
+ * 中身のコンポーネントに渡す props の直下の ref / computed を値に置き換える。
+ * 描画のたびに呼ぶことで、渡した ref の変化に中身が追従する
+ *
+ * @param {Record<string, unknown>} [props]
+ * @returns {Record<string, unknown>}
+ */
+export function unwrapProps(props?: Record<string, unknown>): Record<string, unknown> {
+  const unwrapped: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(props ?? {})) {
+    unwrapped[key] = unref(value);
+  }
+  return unwrapped;
 }
 
 export interface MountWindowOptions {

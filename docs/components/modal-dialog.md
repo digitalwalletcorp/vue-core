@@ -86,7 +86,7 @@ A function is called each time the dialog is rendered, so the message follows a 
 | `cancelLabel` | `LabelText`                              | `'Cancel'` | The text of the Cancel button. |
 | `class`       | `ClassValue`                             |            | Classes added to the dialog. |
 | `style`       | `StyleValue`                             |            | Styles added to the dialog. |
-| `appContext`  | `AppContext`                             |            | The context of your app. Pass this when the `icon` component uses app-level plugins or `provide`d values (e.g., i18n, a store). |
+| `appContext`  | `AppContext`                             |            | The context of your app. Without it, the app that installed `VueCore` is used. Pass this to use another app, or when `VueCore` is not installed and the `icon` component or a message function uses app-level plugins or `provide`d values (e.g., i18n, a store). |
 
 [`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) is `string | (() => string)`. A function is called each time the dialog is rendered.
 

@@ -116,7 +116,7 @@ const onClickSave = async () => {
 | `closeLabel`      | `LabelText`          |         | Same as the `closeLabel` prop. |
 | `class`           | `ClassValue`         |         | Classes added to the root element of the box. |
 | `style`           | `StyleValue`         |         | Styles added to the root element of the box. |
-| `appContext`      | `AppContext`         |         | The context of your app. Pass this when the component inside the box uses app-level plugins or `provide`d values (e.g., i18n, a store). `useOverlayBox()` passes it for you. |
+| `appContext`      | `AppContext`         |         | The context of your app. Without it, the app that installed `VueCore` is used. Pass this to use another app, or when `VueCore` is not installed and the component inside the box uses app-level plugins or `provide`d values (e.g., i18n, a store). `useOverlayBox()` passes it for you. |
 | `onClose`         | `() => void`         |         | Called once the box has been removed from the page, whether it was closed from the handle, by the user, or by `closeAllOverlayBoxes()`. |
 
 | Member                         | Description |

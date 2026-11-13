@@ -2,7 +2,7 @@ import { h } from 'vue';
 import type { AppContext, ClassValue, Component, StyleValue } from 'vue';
 import OverlayBox from '@/overlay-box.vue';
 import type { LabelText } from '@/helpers/label';
-import { mountWindow, useWindowOwner } from '@/internal/window-control';
+import { mountWindow, unwrapProps, useWindowOwner } from '@/internal/window-control';
 import type { MovableWindowContentProps, MovableWindowDragMode, MovableWindowHandle } from '@/internal/window-control';
 
 /** 開いている OverlayBox を開いた順に持つ。Esc では最後に開いたものだけを閉じる */
@@ -59,7 +59,7 @@ const mountOverlayBox = (
     ...windowProps
   }, {
     default: () => h(component, {
-      ...props,
+      ...unwrapProps(props),
       close: handle.close,
       setLoading: handle.setLoading
     })
@@ -69,6 +69,7 @@ const mountOverlayBox = (
 /**
  * OverlayBox を body の末尾に描画し、中身にコンポーネントを表示する。
  * 中身のコンポーネントには、渡した props に加えて close と setLoading を props として渡す。
+ * props の直下に ref / computed を渡すと値に置き換えて渡し、その変化に中身が追従する。
  * テンプレートに置けない処理(ボタンのクリックで画面を開くなど)から呼ぶためのもので、ブラウザでのみ動作する
  *
  * @param {Component} component 中身に表示するコンポーネント

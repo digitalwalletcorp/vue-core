@@ -114,7 +114,7 @@ Both functions take the same options, except that `html` is only for `showFloati
 | `style`           | `StyleValue`                          |           | Styles added to the window. |
 | `headerClass`     | `ClassValue`                          |           | Classes added to the header. |
 | `headerStyle`     | `StyleValue`                          |           | Styles added to the header. |
-| `appContext`      | `AppContext`                          |           | The context of your app. Pass this when the component inside the window uses app-level plugins or `provide`d values (e.g., i18n, a store). `useFloatingComponent()` passes it for you. |
+| `appContext`      | `AppContext`                          |           | The context of your app. Without it, the app that installed `VueCore` is used. Pass this to use another app, or when `VueCore` is not installed and the component inside the window uses app-level plugins or `provide`d values (e.g., i18n, a store). `useFloatingComponent()` passes it for you. |
 | `onClose`         | `() => void`                          |           | Called once the window has been removed from the page, whether it was closed from the handle, by the user, or by `closeAllFloatingComponents()`. |
 
 [`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) is `string | (() => string)`. A function is called each time the window is rendered.

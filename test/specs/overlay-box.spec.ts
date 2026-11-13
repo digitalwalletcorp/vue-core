@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { createApp, defineComponent, h, inject, nextTick, ref } from 'vue';
+import { computed, createApp, defineComponent, h, inject, nextTick, ref } from 'vue';
 import { mount, enableAutoUnmount, flushPromises } from '@vue/test-utils';
 import OverlayBox from '@/overlay-box.vue';
 import { showFloatingComponent } from '@/helpers/floating-component';
@@ -486,6 +486,18 @@ describe('OverlayBox', () => {
       app.provide('app-value', 'from app');
       showOverlayBox(Content, { message: 'hello' }, { appContext: app._context });
       expect(document.body.querySelector('.injected')!.textContent).toBe('from app');
+    });
+
+    it('unwraps refs and computed values in the props and follows their changes', async () => {
+      const name = ref('hello');
+      const upper = computed(() => name.value.toUpperCase());
+      showOverlayBox(Content, { message: upper });
+      await nextTick();
+      const body = document.body.querySelector('.dwui-overlay-box-body')!;
+      expect(body.textContent).toContain('HELLO');
+      name.value = 'bye';
+      await nextTick();
+      expect(body.textContent).toContain('BYE');
     });
 
     it('passes close and setLoading to the content as props', () => {

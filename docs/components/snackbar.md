@@ -23,7 +23,7 @@ Pass `timezone` to show it in another timezone, or `false` to leave it out.
 showSnackbar('The item has been saved.', { timezone: 'Asia/Tokyo' });
 ```
 
-To use the same timezone for every snackbar, provide `snackbar.timezone` with `vueCoreOptionsKey` and show the snackbars with `useSnackbar()`.
+To use the same timezone for every snackbar, set `snackbar.timezone` in the options of `VueCore` and show the snackbars with `useSnackbar()`.
 See [`useSnackbar()`](#-usesnackbar).
 
 Snackbars with the same `placement` and `direction` are shown in the same area, and a new one is added to the end.
@@ -94,15 +94,15 @@ try {
 
 ##### 🛠️ useSnackbar()
 
-Returns `showSnackbar()` that uses the `snackbar` options provided with `vueCoreOptionsKey` as its defaults.
+Returns `showSnackbar()` that uses the `snackbar` options of `VueCore` as its defaults.
 Call it in `setup()`.
 
 ```ts
 // Nuxt: plugins/vue-core.ts
-import { vueCoreOptionsKey } from '@digitalwalletcorp/vue-core';
+import { VueCore } from '@digitalwalletcorp/vue-core';
 
 export default defineNuxtPlugin((nuxtApp) => {
-  nuxtApp.vueApp.provide(vueCoreOptionsKey, {
+  nuxtApp.vueApp.use(VueCore, {
     snackbar: {
       // The timezone the user selected. A ref or a function is read each time a snackbar is shown, so a change is followed.
       timezone: () => userSession.timezone
@@ -124,10 +124,10 @@ const onClickSave = async () => {
 </script>
 ```
 
-`timezone` given to the call wins over the provided value.
-Without the provide, the time is shown in UTC.
+`timezone` given to the call wins over the value of the options.
+Without either, the time is shown in UTC.
 
-The `snackbar` property of the options provided with `vueCoreOptionsKey` has the following members:
+The `snackbar` property of the options of `VueCore` has the following members:
 
 | Property   | Type              | Description |
 | ---------- | ----------------- | ----------- |

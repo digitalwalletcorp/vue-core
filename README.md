@@ -181,17 +181,17 @@ export default defineNuxtConfig({
 });
 ```
 
-**🧭 Application-wide Options (`vueCoreOptionsKey`)**
+**🧭 Application-wide Options (`VueCore`)**
 
-Settings that are the same on every page, such as the texts of `DataTable` or the timezone of the time on snackbars, can be provided once for the whole application instead of being passed to each component.
-Provide `vueCoreOptionsKey` in a component above the components or with `app.provide`.
-A prop wins over the provided value, and without either, the default of the library is used.
+Settings that are the same on every page, such as the texts of `DataTable` or the timezone of the time on snackbars, can be set once for the whole application instead of being passed to each component.
+Install the `VueCore` plugin with `app.use` and pass the options to it.
+A prop wins over the application-wide value, and without either, the default of the library is used.
 
 ```ts
 // Vue: main.ts
-import { vueCoreOptionsKey } from '@digitalwalletcorp/vue-core';
+import { VueCore } from '@digitalwalletcorp/vue-core';
 
-app.provide(vueCoreOptionsKey, {
+app.use(VueCore, {
   dataTable: {
     labels: { totalCount: 'Total', totalUnit: 'records', noData: 'No data' },
     sortMode: 'page'
@@ -201,10 +201,10 @@ app.provide(vueCoreOptionsKey, {
 
 ```ts
 // Nuxt: plugins/vue-core.ts
-import { vueCoreOptionsKey } from '@digitalwalletcorp/vue-core';
+import { VueCore } from '@digitalwalletcorp/vue-core';
 
 export default defineNuxtPlugin((nuxtApp) => {
-  nuxtApp.vueApp.provide(vueCoreOptionsKey, {
+  nuxtApp.vueApp.use(VueCore, {
     dataTable: {
       labels: { totalCount: 'Total', totalUnit: 'records', noData: 'No data' },
       sortMode: 'page'
@@ -222,6 +222,11 @@ export default defineNuxtPlugin((nuxtApp) => {
 | `dataTable` | `DataTableOptions` | Sets default props for [`DataTable`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/data-table.md) components across the application. For example, you can configure default labels or sort behavior. |
 | `snackbar`  | `SnackbarOptions`  | Sets the default `timezone` of the time shown on snackbars, as a string, a ref, or a function that returns it. It applies to the snackbars shown with [`useSnackbar()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/snackbar.md) and to `CopyButton`. |
 | `csv`       | `CsvOptions`       | Sets the defaults of the CSV download of `DataTable`, such as the delimiter, the encoding and the text of the confirmation dialog. It applies to the functions returned by [`useDataTableDownload()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/data-table.md). |
+
+Installing `VueCore` also connects the dialogs, windows and snackbars shown from code to your app, so plugins and `provide`d values such as i18n or a store work inside them.
+Install it without options if you only need this.
+
+To set the options for only a part of the application, `provide` them with `vueCoreOptionsKey` in a component above the components.
 
 #### 🛠️ Helper Functions
 

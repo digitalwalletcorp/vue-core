@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { createApp, defineComponent, h, inject, nextTick, ref } from 'vue';
+import { computed, createApp, defineComponent, h, inject, nextTick, ref } from 'vue';
 import { mount, flushPromises } from '@vue/test-utils';
 import { showOverlayBox } from '@/helpers/overlay-box';
 import {
@@ -161,6 +161,17 @@ describe('FloatingComponent', () => {
       app.provide('app-value', 'from app');
       showFloatingComponent(Content, {}, { appContext: app._context });
       expect(document.body.querySelector('.injected')!.textContent).toBe('from app');
+    });
+
+    it('unwraps refs and computed values in the props and follows their changes', async () => {
+      const name = ref('hello');
+      const upper = computed(() => name.value.toUpperCase());
+      showFloatingComponent(Content, { message: upper });
+      const message = document.body.querySelector('.dwui-floating-component-body .message')!;
+      expect(message.textContent).toBe('HELLO');
+      name.value = 'bye';
+      await nextTick();
+      expect(message.textContent).toBe('BYE');
     });
 
     it('passes close and setLoading to the content as props', () => {
