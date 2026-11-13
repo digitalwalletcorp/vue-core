@@ -28,8 +28,8 @@ export interface ShowOverlayBoxOptions {
   /** ボックスのルート要素に付けるスタイル */
   style?: StyleValue;
   /**
-   * 中身のコンポーネントに引き継ぐアプリのコンテキスト。
-   * 中身でアプリに登録したプラグイン・コンポーネント・provide を使う場合に渡す
+   * 中身のコンポーネントに引き継ぐアプリのコンテキスト。未指定なら VueCore を登録したアプリのコンテキストを使う。
+   * 中身でアプリに登録したプラグイン・コンポーネント・provide を使う場合に要る
    */
   appContext?: AppContext;
   /** ボックスが閉じ終わって取り外されたときに呼ぶ関数。ハンドル・利用者の操作・closeAllOverlayBoxes のどれで閉じても呼ぶ */

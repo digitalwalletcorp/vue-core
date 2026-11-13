@@ -40,6 +40,6 @@ export { closeAllSnackbars, showSnackbar, useSnackbar } from '@/helpers/snackbar
 export type { ShowSnackbarOptions, SnackbarCloseReason, SnackbarDirection, SnackbarHandle, SnackbarPlacement } from '@/helpers/snackbar';
 export type { MovableWindowContentProps, MovableWindowDragMode, MovableWindowHandle } from '@/internal/window-control';
 export type { TabContentStatus } from '@/internal/tab-group';
-export { vueCoreOptionsKey } from '@/helpers/vue-core-options';
+export { VueCore, vueCoreOptionsKey } from '@/helpers/vue-core-options';
 export type { CsvOptions, DataTableOptions, SnackbarOptions, VueCoreOptions } from '@/helpers/vue-core-options';
 export type { PopoverPlacement } from '@/internal/anchored-position';

@@ -44,8 +44,8 @@ export interface ShowFloatingComponentOptions {
   /** 見出しに付けるスタイル */
   headerStyle?: StyleValue;
   /**
-   * 中身のコンポーネントに引き継ぐアプリのコンテキスト。
-   * 中身でアプリに登録したプラグイン・コンポーネント・provide を使う場合に渡す
+   * 中身のコンポーネントに引き継ぐアプリのコンテキスト。未指定なら VueCore を登録したアプリのコンテキストを使う。
+   * 中身でアプリに登録したプラグイン・コンポーネント・provide を使う場合に要る
    */
   appContext?: AppContext;
   /** ウィンドウが閉じ終わって取り外されたときに呼ぶ関数。ハンドル・利用者の操作・closeAllFloatingComponents のどれで閉じても呼ぶ */

@@ -1,4 +1,4 @@
-import type { InjectionKey, MaybeRefOrGetter } from 'vue';
+import type { AppContext, InjectionKey, MaybeRefOrGetter, Plugin } from 'vue';
 import type { Props } from '@/data-table.vue';
 import type { DataTableCsvOptions, DownloadDataTableAllOptions } from '@/helpers/data-table';
 
@@ -39,3 +39,31 @@ export type VueCoreOptions = {
  * provide は任意。画面の上位または app.provide で使う
  */
 export const vueCoreOptionsKey: InjectionKey<VueCoreOptions> = Symbol('dwui-vue-core-options');
+
+let defaultAppContext: AppContext | undefined;
+
+/**
+ * body に描画する部品へ引き継ぐ、アプリのコンテキストの既定値を返す。
+ * VueCore を登録していなければ undefined を返す
+ *
+ * @returns {AppContext | undefined}
+ */
+export const getDefaultAppContext = (): AppContext | undefined => {
+  return defaultAppContext;
+};
+
+/**
+ * アプリ全体の設定を provide し、body に描画する部品へアプリのコンテキストを引き継ぐプラグイン。
+ * 登録すると、show 系の関数で開いた部品の中でも、アプリに登録したプラグイン・コンポーネント・provide を使える。
+ * 複数のアプリに登録した場合は、最後に登録したアプリのコンテキストを引き継ぐ
+ */
+export const VueCore: Plugin<[VueCoreOptions?]> = {
+  install(app, options) {
+    app.provide(vueCoreOptionsKey, options ?? {});
+    // サーバではリクエストごとにアプリが作られるため、コンテキストを保持しない
+    if (typeof document !== 'undefined') {
+      // eslint-disable-next-line no-underscore-dangle -- プラグインからアプリのコンテキストを得る手段が app._context しかないため
+      defaultAppContext = app._context;
+    }
+  }
+};

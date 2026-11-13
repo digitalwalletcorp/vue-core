@@ -1,6 +1,7 @@
 import { h, render } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
 import ScreenLoading from '@/screen-loading.vue';
+import { getDefaultAppContext } from '@/helpers/vue-core-options';
 
 export interface ShowScreenLoadingOptions {
   /** ローディングのルート要素に付けるクラス */
@@ -29,9 +30,11 @@ export function showScreenLoading(options?: ShowScreenLoadingOptions): ScreenLoa
     render(null, container);
     container.remove();
   };
-  render(h(ScreenLoading, {
+  const vnode = h(ScreenLoading, {
     ...options,
     loading: true
-  }), container);
+  });
+  vnode.appContext = getDefaultAppContext() ?? null;
+  render(vnode, container);
   return { close };
 }

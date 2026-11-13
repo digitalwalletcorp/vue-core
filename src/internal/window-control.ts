@@ -1,5 +1,6 @@
 import { defineComponent, getCurrentInstance, h, onBeforeUnmount, ref, render } from 'vue';
 import type { AppContext, VNode } from 'vue';
+import { getDefaultAppContext } from '@/helpers/vue-core-options';
 
 /** ドラッグで移動するときに掴む範囲。body はウィンドウ全体、header は見出しだけ */
 export type MovableWindowDragMode = 'body' | 'header';
@@ -41,7 +42,7 @@ export interface WindowProps {
 }
 
 export interface MountWindowOptions {
-  /** 中身に引き継ぐアプリのコンテキスト */
+  /** 中身に引き継ぐアプリのコンテキスト。未指定なら VueCore を登録したアプリのコンテキストを使う */
   appContext?: AppContext;
   /** 利用者が指定した、閉じ終わったときに呼ぶ関数 */
   onClose?: () => void;
@@ -95,8 +96,9 @@ export function mountWindow(
   });
 
   const vnode = h(Host);
-  if (options.appContext) {
-    vnode.appContext = options.appContext;
+  const context = options.appContext ?? getDefaultAppContext();
+  if (context) {
+    vnode.appContext = context;
   }
   render(vnode, container);
   opened.add(handle);

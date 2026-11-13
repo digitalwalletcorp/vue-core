@@ -142,7 +142,10 @@ Components automatically adapt to your application's color-scheme (supporting bo
 
 - **Follow OS Setting:** Add `:root { color-scheme: light dark; }` to your global CSS.
 - **Custom Theme Switching:** Change the CSS `color-scheme` property on `:root` or a parent container (e.g., `color-scheme: dark`). The components will switch automatically.
-- **No Theme Switching:** If you don't specify `color-scheme`, the components will be displayed in light mode.
+- **No Theme Switching:** Add `:root { color-scheme: light; }` to your global CSS, and the components are displayed in light mode.
+
+> ⚠️ **Declare `color-scheme` even if you don't switch themes**
+> This library uses the CSS `light-dark()` function for theming. Some build tools, when optimizing for older browsers, require a `color-scheme` declaration to correctly process these styles. Without it, default styles (like backgrounds and borders) may be missing in the production build, even if they appear correctly on the development server. To prevent this, please declare `color-scheme` in your global CSS.
 
 **🛠️ Customizing Styles (`--dwui-*` Variables)**
 

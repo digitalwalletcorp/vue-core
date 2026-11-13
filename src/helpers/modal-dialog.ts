@@ -2,6 +2,7 @@ import { h, render } from 'vue';
 import type { AppContext, ClassValue, Component, StyleValue } from 'vue';
 import ModalDialog from '@/modal-dialog.vue';
 import type { LabelText } from '@/helpers/label';
+import { getDefaultAppContext } from '@/helpers/vue-core-options';
 
 /** モーダルダイアログに表示するメッセージ。オブジェクトは整形した JSON 風のテキストで表示する。言語切替に追従させる場合は、描画のたびに呼ばれる関数で渡す */
 export type ModalDialogMessage = string | object | (() => string);
@@ -49,8 +50,8 @@ export interface ShowModalDialogOptions {
   /** ダイアログに付けるスタイル */
   style?: StyleValue;
   /**
-   * icon のコンポーネントに引き継ぐアプリのコンテキスト。
-   * icon でアプリに登録したプラグイン・コンポーネント・provide を使う場合に渡す
+   * ダイアログに引き継ぐアプリのコンテキスト。未指定なら VueCore を登録したアプリのコンテキストを使う。
+   * icon やメッセージの関数でアプリに登録したプラグイン・コンポーネント・provide を使う場合に要る
    */
   appContext?: AppContext;
 }
@@ -77,8 +78,9 @@ export function showModalDialog(message: ModalDialogMessage | ModalDialogMessage
         resolve(result);
       }
     }, icon ? { icon: () => h(icon) } : undefined);
-    if (appContext) {
-      vnode.appContext = appContext;
+    const context = appContext ?? getDefaultAppContext();
+    if (context) {
+      vnode.appContext = context;
     }
     render(vnode, container);
   });

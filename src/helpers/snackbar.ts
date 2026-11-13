@@ -1,6 +1,6 @@
 import { getCurrentInstance, h, inject, render, shallowReactive, toValue } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
-import { vueCoreOptionsKey } from '@/helpers/vue-core-options';
+import { getDefaultAppContext, vueCoreOptionsKey } from '@/helpers/vue-core-options';
 import type { LabelText } from '@/helpers/label';
 import SnackbarContainer from '@/internal/snackbar-container.vue';
 import { formatTimestamp } from '@/internal/date';
@@ -111,7 +111,7 @@ const openContainer = (placement: SnackbarPlacement, direction: SnackbarDirectio
   const items = shallowReactive<SnackbarItem[]>([]);
   containers.set(key, items);
 
-  render(h(SnackbarContainer, {
+  const vnode = h(SnackbarContainer, {
     placement,
     direction,
     items,
@@ -124,7 +124,9 @@ const openContainer = (placement: SnackbarPlacement, direction: SnackbarDirectio
         container.remove();
       }
     }
-  }), container);
+  });
+  vnode.appContext = getDefaultAppContext() ?? null;
+  render(vnode, container);
   return items;
 };
 
