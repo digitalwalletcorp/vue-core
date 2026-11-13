@@ -142,6 +142,7 @@ const onChangeSort = async (context: DataTableSortContext) => {
 | `width`    | `string \| number`                   |            | The width of the column. A number is in pixels. See Column Widths below. |
 | `minWidth` | `string \| number`                   |            | The minimum width of the column. See Column Widths below. |
 | `maxWidth` | `string \| number`                   |            | The upper limit of `width`. See Column Widths below. |
+| `nowrap`   | `boolean`                            |            | Whether the header label stays on one line. By default it stays on one line with `tableLayout="auto"` and wraps with `tableLayout="fixed"`. |
 | `rowspan`  | `string \| number`                   |            | The `rowspan` of the header cell. |
 | `colspan`  | `string \| number`                   |            | The `colspan` of the header cell. |
 | `title`    | `LabelText`                          |            | The `title` attribute of the header cell. |
@@ -167,7 +168,7 @@ With `tableLayout="fixed"`, leave `width` unset on one column so that it takes t
 A `width` in percent is a share of the table width, so the columns get narrower with the table and the table does not scroll horizontally, even with `tableLayout="fixed"`.
 Combining it with `minWidth` or `maxWidth` makes the resulting width hard to predict.
 
-**Example**
+**Column Width Example**
 
 The width of column X in a table of four columns, where the other three have `width: 150` and the table is 500px wide.
 
@@ -178,6 +179,16 @@ The width of column X in a table of four columns, where the other three have `wi
 | `maxWidth: 200` only | `50px` (ignored) | `50px` (ignored) |
 | `width: 200` + `minWidth: 100` | `169px` (shrinks, but not below `100px`) | `200px` |
 | `width: 200` + `maxWidth: 300` | `152px` (`maxWidth` ignored) | `200px` (`maxWidth` ignored) |
+
+**Text Wrapping**
+
+| Text | `tableLayout="auto"` | `tableLayout="fixed"` |
+| --- | --- | --- |
+| Header label | Stays on one line. The column gets wider to fit it. | Wraps. |
+| Header label with `nowrap: true` | Same as above. | Stays on one line. The part that does not fit is cut off with an ellipsis. |
+| Header label with `nowrap: false` | Wraps when the column is narrower than the label. | Wraps. |
+| Cell | Wraps. | Wraps. |
+| Cell with `white-space: nowrap` | Stays on one line. The column gets wider to fit it. | Stays on one line. The part that does not fit is cut off with an ellipsis. |
 
 **`DataTableCsvColumn<T>`**
 
@@ -355,6 +366,7 @@ Header cells are sticky, so they stay visible while the rows scroll inside the a
 | `--dwui-background-data-table-row-hover`                | `#e0f7fa` (light)<br>`#2f4f4f` (dark)                               | Background of a row under the pointer. |
 | `--dwui-background-data-table-row-selected`             | `#fff3b0` (light)<br>`#5a4a00` (dark)                               | Background of the selected row. |
 | `--dwui-color-text-data-table-no-data`                  | `#808080` (light)<br>`#a0a0a0` (dark)                               | Text of the row shown when there is no data. |
+| `--dwui-word-break-data-table`                          | `break-all`                                                         | The `word-break` of the cells and of the header labels that wrap. With `normal`, text wraps between words, and a word longer than the column still breaks. |
 | `--dwui-height-data-table-loading`                      | `120px`                                                             | Minimum height of the scrolling area while loading. |
 | `--dwui-color-text-data-table-total-count`              | `inherit`                                                           | Text of the total count number. |
 | `--dwui-font-weight-data-table-total-count`             | `bold`                                                              | Font weight of the total count number. |

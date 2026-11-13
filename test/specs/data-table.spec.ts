@@ -486,6 +486,13 @@ describe('DataTable', () => {
       expect(table(wrapper).attributes('style')).not.toContain('min-width: 40px');
     });
 
+    it('wraps the header labels with fixed and not with auto, unless nowrap of the header tells otherwise', () => {
+      const headers = [{ id: 'a', label: 'A' }, { id: 'b', label: 'B', nowrap: true }, { id: 'c', label: 'C', nowrap: false }];
+      const wraps = (wrapper: ReturnType<typeof mountHost>['wrapper']) => wrapper.findAll('th').map(th => th.classes().includes('dwui-wrap'));
+      expect(wraps(mountHost({ headers }).wrapper)).toEqual([false, false, true]);
+      expect(wraps(mountHost({ headers, options: { tableLayout: 'fixed' } }).wrapper)).toEqual([true, false, true]);
+    });
+
     it('uses the provided dataTable option when the prop is not given, and prefers the prop', () => {
       const appOptions: VueCoreOptions = { dataTable: { tableLayout: 'fixed' } };
       expect(mountHost({}, appOptions).wrapper.find('.dwui-data-table').classes()).toContain('dwui-table-layout-fixed');

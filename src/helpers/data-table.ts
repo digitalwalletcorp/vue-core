@@ -55,6 +55,8 @@ export interface DataTableHeader<T = unknown> {
   minWidth?: string | number;
   /** 列の最大幅。数値は px */
   maxWidth?: string | number;
+  /** ヘッダの文字を折り返さないか。未指定なら tableLayout が auto のとき折り返さず、fixed のとき折り返す */
+  nowrap?: boolean;
   /** th の rowspan */
   rowspan?: string | number;
   /** th の colspan */

@@ -49,6 +49,7 @@
               :rowspan="header.rowspan"
               :colspan="header.colspan"
               :title="header.title && resolveLabel(header.title)"
+              :class="{ 'dwui-wrap': wrapsHeader(header) }"
               :style="headerStyle(header)"
               :aria-sort="ariaSort(header.id)"
               scope="col"
@@ -69,9 +70,15 @@
                   />
                   <span
                     v-if="header.html"
+                    class="dwui-data-table-label"
                     v-html="resolveLabel(header.label)"
                   />
-                  <span v-else>{{ resolveLabel(header.label) }}</span>
+                  <span
+                    v-else
+                    class="dwui-data-table-label"
+                  >
+                    {{ resolveLabel(header.label) }}
+                  </span>
                 </span>
               </div>
               <div
@@ -453,6 +460,10 @@ const layoutStyle = computed((): StyleValue => {
   return { minWidth: `${total}px` };
 });
 
+const wrapsHeader = (header: DataTableHeader<T>): boolean => {
+  return header.nowrap == null ? settings.value.tableLayout === 'fixed' : !header.nowrap;
+};
+
 const headerStyle = (header: DataTableHeader<T>): StyleValue => {
   return {
     width: toCssSize(header.width),
@@ -723,9 +734,14 @@ defineExpose({
   white-space: nowrap;
 }
 
-:where(.dwui-data-table.dwui-table-layout-fixed th) {
+:where(.dwui-data-table th.dwui-wrap) {
   white-space: normal;
-  word-break: break-all;
+  word-break: var(--dwui-word-break-data-table, break-all);
+  overflow-wrap: anywhere;
+}
+
+:where(.dwui-data-table.dwui-table-layout-fixed th) {
+  overflow: hidden;
 }
 
 :where(.dwui-data-table th:last-child) {
@@ -740,6 +756,17 @@ defineExpose({
 
 :where(.dwui-data-table-sort[role='button']) {
   cursor: pointer;
+}
+
+/* 折り返さないヘッダの文字が列の幅に収まらないときに省略して表示する */
+:where(.dwui-data-table.dwui-table-layout-fixed .dwui-data-table-sort) {
+  max-width: 100%;
+}
+
+:where(.dwui-data-table.dwui-table-layout-fixed .dwui-data-table-label) {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
 }
 
 :where(.dwui-data-table-sort:focus-visible) {
@@ -762,7 +789,14 @@ defineExpose({
   border-top: 1px dotted var(--dwui-border-color-data-table, light-dark(#818181, #5a5a5a));
   border-left: 1px dotted var(--dwui-border-color-data-table, light-dark(#818181, #5a5a5a));
   line-height: 1.2em;
-  word-break: break-all;
+  word-break: var(--dwui-word-break-data-table, break-all);
+  overflow-wrap: anywhere;
+}
+
+/* 折り返さない指定をしたセルの内容が隣の列にはみ出さないようにする */
+:where(.dwui-data-table.dwui-table-layout-fixed td) {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 :where(.dwui-data-table tbody tr:first-child td) {

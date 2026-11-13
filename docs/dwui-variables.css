@@ -21,6 +21,7 @@
   --dwui-background-data-table-row-hover: light-dark(#e0f7fa, #2f4f4f);
   --dwui-background-data-table-row-selected: light-dark(#fff3b0, #5a4a00);
   --dwui-color-text-data-table-no-data: light-dark(#808080, #a0a0a0);
+  --dwui-word-break-data-table: break-all;
   --dwui-height-data-table-loading: 120px;
   --dwui-overlay-color-data-table-loading: transparent;
   --dwui-size-data-table-loading-spinner: 40px;
