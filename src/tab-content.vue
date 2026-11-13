@@ -117,7 +117,7 @@ const setLoading = (value: boolean) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--dwui-overlay-color-tab-loading, transparent);
+  background: var(--dwui-overlay-color-tab-loading, light-dark(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.5)));
 }
 
 :where(.dwui-tab-loading-spinner) {

@@ -95,7 +95,7 @@ watch(() => props.activated, async (activated) => {
 
 | CSS variable        | Default     | Description |
 | ------------------- | ----------- | ----------- |
-| `--dwui-overlay-color-tab-loading`               | `transparent`                                                                                                          | Overlay laid over the contents while loading. |
+| `--dwui-overlay-color-tab-loading`               | `rgba(0, 0, 0, 0.25)` (light)<br>`rgba(0, 0, 0, 0.5)` (dark)                                                           | Overlay laid over the contents while loading. |
 | `--dwui-size-tab-loading-spinner`                | `40px`                                                                                                                 | Size of the default loading spinner. |
 | `--dwui-border-width-tab-loading-spinner`        | `4px`                                                                                                                  | Width of the ring of the default spinner. |
 | `--dwui-border-color-tab-loading-spinner`        | `rgba(0, 0, 0, 0.15)` (light)<br>`rgba(255, 255, 255, 0.2)` (dark)                                                     | Color of the track of the default spinner. |

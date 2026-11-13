@@ -173,7 +173,7 @@ The colors automatically adapt to the page's `color-scheme`, supporting light an
 | CSS variable        | Default     | Description |
 | ------------------- | ----------- | ----------- |
 | `--dwui-z-index-overlay-box`                       | `5000`                                                               | Stacking order of the box. Windows opened later are placed above this value. |
-| `--dwui-background-overlay-box-backdrop`           | `rgba(0, 0, 0, 0.2)` (light)<br>`rgba(0, 0, 0, 0.5)` (dark)          | Background of the backdrop. |
+| `--dwui-background-overlay-box-backdrop`           | `rgba(0, 0, 0, 0.25)` (light)<br>`rgba(0, 0, 0, 0.5)` (dark)         | Background of the backdrop. |
 | `--dwui-background-overlay-box`                    | `Canvas`                                                             | Background of the window. |
 | `--dwui-color-text-overlay-box`                    | `CanvasText`                                                         | Text color of the window. |
 | `--dwui-border-color-overlay-box`                  | `#8f8f8f` (light)<br>`#6b6f76` (dark)                                | Border color of the window and the header. |

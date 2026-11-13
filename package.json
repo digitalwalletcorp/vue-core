@@ -1,6 +1,6 @@
 {
   "name": "@digitalwalletcorp/vue-core",
-  "version": "1.6.6",
+  "version": "1.6.7",
   "type": "module",
   "description": "Basic UI components for Vue 3",
   "main": "lib/index.cjs",

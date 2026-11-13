@@ -113,7 +113,7 @@
   --dwui-color-text-modal-dialog-button: light-dark(#1a1a1a, #e6e6e6);
   /* OverlayBox */
   --dwui-z-index-overlay-box: 5000;
-  --dwui-background-overlay-box-backdrop: light-dark(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.5));
+  --dwui-background-overlay-box-backdrop: light-dark(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.5));
   --dwui-background-overlay-box: Canvas;
   --dwui-color-text-overlay-box: CanvasText;
   --dwui-border-color-overlay-box: light-dark(#8f8f8f, #6b6f76);
@@ -175,7 +175,7 @@
   --dwui-distance-tab-slide: -128px;
   --dwui-duration-tab-slide: 0.35s;
   --dwui-easing-tab-slide: cubic-bezier(0.22, 1, 0.36, 1);
-  --dwui-overlay-color-tab-loading: transparent;
+  --dwui-overlay-color-tab-loading: light-dark(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.5));
   --dwui-size-tab-loading-spinner: 40px;
   --dwui-border-width-tab-loading-spinner: 4px;
   --dwui-border-color-tab-loading-spinner: light-dark(rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.2));

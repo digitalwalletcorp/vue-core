@@ -189,7 +189,7 @@ watch(open, (newValue) => {
 :where(.dwui-overlay-box-backdrop) {
   position: absolute;
   inset: 0;
-  background: var(--dwui-background-overlay-box-backdrop, light-dark(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.5)));
+  background: var(--dwui-background-overlay-box-backdrop, light-dark(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.5)));
 }
 
 :where(.dwui-overlay-box-container) {

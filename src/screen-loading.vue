@@ -76,7 +76,7 @@ watch(() => props.loading, (newValue) => {
   outline: none;
 }
 
-:where(.dwui-screen-loading::backdrop) {
+:where(.dwui-screen-loading)::backdrop {
   background: var(--dwui-background-screen-loading, light-dark(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.5)));
 }
 
