@@ -142,14 +142,20 @@ const place = (): void => {
       width: document.documentElement.clientWidth,
       height: document.documentElement.clientHeight
     };
-    const position = computeAnchoredPosition(props.anchor.getBoundingClientRect(), panel, viewport, {
+    const anchor = props.anchor.getBoundingClientRect();
+    const position = computeAnchoredPosition(anchor, panel, viewport, {
       placement: 'bottom-start',
       offset: 0,
       margin: 0,
       arrowMargin: 0
     });
-    movable.position.x = position.left + scrollLeft;
-    movable.position.y = position.top + scrollTop;
+    // アンカーの上にも下にも収まらないときは縦の中央に、左右のどちらの端をそろえても収まらないときは横の中央に置く
+    const noRoomVertically = anchor.top < panel.height && viewport.height - (anchor.top + anchor.height) < panel.height;
+    const noRoomHorizontally = viewport.width - anchor.left < panel.width && anchor.left + anchor.width < panel.width;
+    const top = noRoomVertically ? Math.max(0, (viewport.height - panel.height) / 2) : position.top;
+    const left = noRoomHorizontally ? Math.max(0, (viewport.width - panel.width) / 2) : position.left;
+    movable.position.x = left + scrollLeft;
+    movable.position.y = top + scrollTop;
   } else {
     movable.position.x = 10 + scrollLeft;
     movable.position.y = 10 + scrollTop;
@@ -187,6 +193,11 @@ onMounted(() => {
   --dwui-size-movable-window-spinner: var(--dwui-size-floating-component-spinner, 48px);
   --dwui-border-color-movable-window-spinner: var(--dwui-border-color-floating-component-spinner, light-dark(rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.2)));
   --dwui-border-color-movable-window-spinner-accent: var(--dwui-border-color-floating-component-spinner-accent, light-dark(rgba(47, 90, 74, 0.8), rgba(140, 200, 170, 0.8)));
+}
+
+/* 長い行のメッセージでも、ウィンドウが画面からはみ出さないようにする */
+:where(.dwui-floating-message) {
+  max-width: var(--dwui-max-width-floating-message, 95vw);
 }
 
 :where(.dwui-floating-component-message) {

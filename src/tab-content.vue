@@ -100,7 +100,7 @@ const setLoading = (value: boolean) => {
   display: none;
 }
 
-:where(.dwui-tab-content[aria-checked='true']) {
+:where(.dwui-tab-content:not([hidden])) {
   display: block;
   /* 読み込み中の覆いを中身の範囲に重ねる基準にする */
   position: relative;

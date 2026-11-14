@@ -22,6 +22,7 @@ const onClickDetail = (event: MouseEvent) => {
 ```
 
 The window opens below `anchor`, aligned to its left edge. When there is no room below, it opens above.
+A window too large to fit on either side of `anchor` opens at the center of the screen in that direction.
 Without `anchor`, it opens at the top left of the visible part of the page.
 The window scrolls together with the page.
 
@@ -163,7 +164,7 @@ router.beforeEach(() => {
 
 The window has the `dwui-floating-component` class.
 The header has `dwui-floating-component-header`, the title `dwui-floating-component-title`, the copy button `dwui-floating-component-copy-button`, the close button `dwui-floating-component-close-button`, and the area for the contents `dwui-floating-component-body`.
-The text shown by `showFloatingMessage()` has `dwui-floating-component-message`.
+The window opened by `showFloatingMessage()` has `dwui-floating-message`, and the text in it has `dwui-floating-component-message`.
 The colors automatically adapt to the page's `color-scheme`, supporting light and dark modes.
 
 | CSS variable        | Default     | Description |
@@ -171,6 +172,7 @@ The colors automatically adapt to the page's `color-scheme`, supporting light an
 | `--dwui-z-index-floating-component`                       | `5000`                                                               | Stacking order of the window. Windows opened later are placed above this value. |
 | `--dwui-min-width-floating-component`                     | `200px`                                                              | Minimum width of the window. |
 | `--dwui-max-height-floating-component`                    | `90vh`                                                               | Maximum height of the window. Contents taller than this scroll inside it. |
+| `--dwui-max-width-floating-message`                       | `95vw`                                                               | Maximum width of the window opened by `showFloatingMessage()`. Lines longer than this wrap. |
 | `--dwui-background-floating-component`                    | `Canvas`                                                             | Background of the window. |
 | `--dwui-color-text-floating-component`                    | `CanvasText`                                                         | Text color of the window. |
 | `--dwui-border-color-floating-component`                  | `#8f8f8f` (light)<br>`#6b6f76` (dark)                                | Border color of the window and the header. |

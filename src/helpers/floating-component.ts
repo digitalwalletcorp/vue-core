@@ -137,7 +137,8 @@ export function showFloatingMessage(message: FloatingMessage, options?: ShowFloa
   const { html, ...windowOptions } = options ?? {};
   return mountFloatingComponent(renderMessage(message, html), {
     copyValue: copyValueOf(message),
-    ...windowOptions
+    ...windowOptions,
+    class: ['dwui-floating-message', windowOptions.class]
   });
 }
 

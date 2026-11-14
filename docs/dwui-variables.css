@@ -48,6 +48,7 @@
   --dwui-z-index-floating-component: 5000;
   --dwui-min-width-floating-component: 200px;
   --dwui-max-height-floating-component: 90vh;
+  --dwui-max-width-floating-message: 95vw;
   --dwui-background-floating-component: Canvas;
   --dwui-color-text-floating-component: CanvasText;
   --dwui-border-color-floating-component: light-dark(#8f8f8f, #6b6f76);

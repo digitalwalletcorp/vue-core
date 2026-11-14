@@ -237,7 +237,7 @@ Each property takes a `LabelText`.
 | Slot      | Slot props | Description |
 | --------- | ---------- | ----------- |
 | `default` | `rows: T[]`<br>`clickRow: (row: T, index: number) => void`<br>`dblclickRow: (row: T, index: number) => void`<br>`rowNumber: (index: number) => number`<br>`selectedIndex: number` | The rows. Render `rows`, which is `dataList` in the sorted order when `sortMode` is `page`, and `dataList` itself otherwise. `clickRow` selects the row, or clears the selection when it is already selected. `rowNumber` returns the 1-based number of the row over all pages. `selectedIndex` is `-1` when nothing is selected. |
-| `loading` | —                                                                                                                                                                  | Shown over the table while `loading` is `true`. Defaults to a spinner. |
+| `loading` | —                                                                                                                                                                  | Shown in place of the rows while `loading` is `true`. Defaults to a spinner. |
 
 ##### 🔌 Exposed
 
@@ -367,7 +367,7 @@ Header cells are sticky, so they stay visible while the rows scroll inside the a
 | `--dwui-background-data-table-row-selected`             | `#fff3b0` (light)<br>`#5a4a00` (dark)                               | Background of the selected row. |
 | `--dwui-color-text-data-table-no-data`                  | `#808080` (light)<br>`#a0a0a0` (dark)                               | Text of the row shown when there is no data. |
 | `--dwui-word-break-data-table`                          | `break-all`                                                         | The `word-break` of the cells and of the header labels that wrap. With `normal`, text wraps between words, and a word longer than the column still breaks. |
-| `--dwui-height-data-table-loading`                      | `120px`                                                             | Minimum height of the scrolling area while loading. |
+| `--dwui-height-data-table-loading`                      | `120px`                                                             | Height of the area below the header that shows the loading indicator. |
 | `--dwui-color-text-data-table-total-count`              | `inherit`                                                           | Text of the total count number. |
 | `--dwui-font-weight-data-table-total-count`             | `bold`                                                              | Font weight of the total count number. |
 | `--dwui-border-color-data-table-button`                 | `#d3d3d3` (light)<br>`#5a5a5a` (dark)                               | Border of the download buttons. |
@@ -380,7 +380,7 @@ Header cells are sticky, so they stay visible while the rows scroll inside the a
 | `--dwui-background-pagination-button-current`           | `linear-gradient(rgba(78, 221, 231, 0.7), rgba(34, 162, 172, 0.7))` | Background of the current page link. |
 | `--dwui-color-text-pagination-button`                   | `inherit`                                                           | Text of the pagination buttons. |
 | `--dwui-color-text-pagination-button-current`           | `inherit`                                                           | Text of the current page link. |
-| `--dwui-overlay-color-data-table-loading`               | `transparent`                                                       | Overlay laid over the table while loading. |
+| `--dwui-overlay-color-data-table-loading`               | `transparent`                                                       | Background of the area that shows the loading indicator. |
 | `--dwui-size-data-table-loading-spinner`                | `40px`                                                              | Size of the default loading spinner. |
 | `--dwui-border-width-data-table-loading-spinner`        | `4px`                                                               | Width of the ring of the default spinner. |
 | `--dwui-border-color-data-table-loading-spinner`        | `rgba(0, 0, 0, 0.15)` (light)<br>`rgba(255, 255, 255, 0.2)` (dark)  | Color of the track of the default spinner. |

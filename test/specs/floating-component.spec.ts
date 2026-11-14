@@ -211,6 +211,20 @@ describe('FloatingComponent', () => {
       expect((await style()).top).toBe('500px');
     });
 
+    it('opens at the center when the window fits on neither side of the anchor', async () => {
+      const anchor = document.createElement('button');
+      vi.spyOn(anchor, 'getBoundingClientRect').mockReturnValue(rect(400, 500, 80, 20));
+      showFloatingComponent(Content, {}, {
+        anchor,
+        initialSize: {
+          width: 900,
+          height: 700
+        }
+      });
+      expect((await style()).top).toBe('50px');
+      expect((await style()).left).toBe('50px');
+    });
+
     it('adds the scroll position of the page', async () => {
       Object.defineProperty(document.documentElement, 'scrollTop', { value: 300, configurable: true });
       Object.defineProperty(document.documentElement, 'scrollLeft', { value: 20, configurable: true });
@@ -313,6 +327,14 @@ describe('FloatingComponent', () => {
       document.body.querySelector<HTMLButtonElement>('.dwui-floating-component-copy-button')!.click();
       await flushPromises();
       expect(writeText).toHaveBeenCalledWith('保存しました');
+    });
+
+    it('marks the window as a message window, keeping the classes of the options', () => {
+      showFloatingMessage('message', { class: 'custom' });
+      expect(windows()[0].classList.contains('dwui-floating-message')).toBe(true);
+      expect(windows()[0].classList.contains('custom')).toBe(true);
+      showFloatingComponent(Content);
+      expect(windows()[1].classList.contains('dwui-floating-message')).toBe(false);
     });
 
     it('shows a string as text, not as HTML', () => {
