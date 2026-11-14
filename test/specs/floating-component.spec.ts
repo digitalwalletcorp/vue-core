@@ -501,6 +501,20 @@ describe('FloatingComponent', () => {
       expect(windows()[0].querySelector('.message')!.textContent).toBe('not owned');
     });
 
+    it('marks only the message window as a message window, and adds a copy button to it', async () => {
+      const wrapper = mount(Owner, {
+        attachTo: document.body,
+        global: { stubs: { transition: false } }
+      });
+      await wrapper.find('.open-component').trigger('click');
+      await wrapper.find('.open-message').trigger('click');
+      const [component, message] = windows();
+      expect(component.classList.contains('dwui-floating-message')).toBe(false);
+      expect(message.classList.contains('dwui-floating-message')).toBe(true);
+      expect(message.querySelector('.dwui-floating-component-copy-button')).not.toBeNull();
+      wrapper.unmount();
+    });
+
     it('gives the content the app context of the owner', async () => {
       const wrapper = mount(Owner, {
         attachTo: document.body,

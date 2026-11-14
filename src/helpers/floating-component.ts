@@ -111,6 +111,21 @@ const copyValueOf = (message: FloatingMessage): string | (() => string) => {
 };
 
 /**
+ * showFloatingMessage のオプションから、ウィンドウに渡すオプションを作る
+ *
+ * @param {FloatingMessage} message
+ * @param {Omit<ShowFloatingMessageOptions, 'html'>} windowOptions html を除いたオプション
+ * @returns {ShowFloatingComponentOptions}
+ */
+const messageWindowOptions = (message: FloatingMessage, windowOptions: Omit<ShowFloatingMessageOptions, 'html'>): ShowFloatingComponentOptions => {
+  return {
+    copyValue: copyValueOf(message),
+    ...windowOptions,
+    class: ['dwui-floating-message', windowOptions.class]
+  };
+};
+
+/**
  * FloatingComponent を body の末尾に描画し、中身にコンポーネントを表示する。
  * 中身のコンポーネントには、渡した props に加えて close と setLoading を props として渡す。
  * props の直下に ref / computed を渡すと値に置き換えて渡し、その変化に中身が追従する。
@@ -137,11 +152,7 @@ export function showFloatingComponent(component: Component, props?: Record<strin
  */
 export function showFloatingMessage(message: FloatingMessage, options?: ShowFloatingMessageOptions): FloatingComponentHandle {
   const { html, ...windowOptions } = options ?? {};
-  return mountFloatingComponent(renderMessage(message, html), {
-    copyValue: copyValueOf(message),
-    ...windowOptions,
-    class: ['dwui-floating-message', windowOptions.class]
-  });
+  return mountFloatingComponent(renderMessage(message, html), messageWindowOptions(message, windowOptions));
 }
 
 /**
@@ -180,10 +191,7 @@ export function useFloatingComponent(): {
     },
     showFloatingMessage: (message, options) => {
       const { html, ...windowOptions } = options ?? {};
-      return owner.own((onClosed) => mountFloatingComponent(renderMessage(message, html), withOwner({
-        copyValue: copyValueOf(message),
-        ...windowOptions
-      }), onClosed));
+      return owner.own((onClosed) => mountFloatingComponent(renderMessage(message, html), withOwner(messageWindowOptions(message, windowOptions)), onClosed));
     }
   };
 }
