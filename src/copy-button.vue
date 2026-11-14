@@ -67,10 +67,9 @@ const onClickCopy = async () => {
 </script>
 
 <style>
+/* flexアイテムになったアイコンにはvertical-alignが効かないため、アイコンが行の中でvertical-alignにより縦位置を決められるようinline-blockにする */
 :where(.dwui-copy-button) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-block;
   padding: 0.17em;
   border: none;
   border-radius: 4px;
