@@ -22,8 +22,8 @@ const onClickDetail = (event: MouseEvent) => {
 ```
 
 The window opens below `anchor`, aligned to its left edge. When there is no room below, it opens above.
-A window too large to fit on either side of `anchor` opens at the center of the screen in that direction.
 Without `anchor`, it opens at the top left of the visible part of the page.
+With `center`, it opens at the center of the screen, whether `anchor` is given or not.
 The window scrolls together with the page.
 
 > 💡 **Usage Notes**
@@ -103,6 +103,7 @@ Both functions take the same options, except that `html` is only for `showFloati
 | ----------------- | ------------------------------------- | --------- | ----------- |
 | `title`           | `LabelText`                           |           | The title shown in the header. |
 | `anchor`          | `HTMLElement`                         |           | The element to open the window below. |
+| `center`          | `boolean`                             | `false`   | Opens the window at the center of the screen. |
 | `dragMode`        | `'body' \| 'header'`                  |           | Where to grab the window to move it. `header` moves it by the header only, and `body` by the whole window. Without it, the window cannot be moved. With `body`, the contents cannot be scrolled by touch, because dragging the contents moves the window. |
 | `closeLabel`      | `LabelText`                           | `'Close'` | The accessible name of the close button. |
 | `copyValue`       | `string \| number \| (() => string \| number)` |           | Adds a copy button to the header that copies this value. Passing a function defers evaluation until the moment of click (lazy evaluation). |

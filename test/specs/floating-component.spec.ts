@@ -225,6 +225,21 @@ describe('FloatingComponent', () => {
       expect((await style()).left).toBe('50px');
     });
 
+    it('opens at the center with center, even when an anchor is given', async () => {
+      const anchor = document.createElement('button');
+      vi.spyOn(anchor, 'getBoundingClientRect').mockReturnValue(rect(100, 50, 80, 20));
+      showFloatingComponent(Content, {}, {
+        anchor,
+        center: true
+      });
+      expect((await style()).top).toBe('300px');
+      expect((await style()).left).toBe('350px');
+
+      showFloatingMessage('message', { center: true });
+      expect((await style(1)).top).toBe('300px');
+      expect((await style(1)).left).toBe('350px');
+    });
+
     it('adds the scroll position of the page', async () => {
       Object.defineProperty(document.documentElement, 'scrollTop', { value: 300, configurable: true });
       Object.defineProperty(document.documentElement, 'scrollLeft', { value: 20, configurable: true });

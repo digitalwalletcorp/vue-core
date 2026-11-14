@@ -18,6 +18,8 @@ export interface ShowFloatingComponentOptions {
   title?: LabelText;
   /** この要素の下に開く。下に収まらなければ上に開く。未指定ならページの表示中の左上に開く */
   anchor?: HTMLElement;
+  /** 画面の中央に開く。anchor より優先する */
+  center?: boolean;
   /** ドラッグで移動するときに掴む範囲 */
   dragMode?: MovableWindowDragMode;
   /** 閉じるボタンの読み上げ名。言語切替に追従させる場合は関数で渡す */

@@ -62,6 +62,8 @@ interface Props {
   title?: LabelText;
   /** この要素の下に開く。下に収まらなければ上に開く。未指定ならページの表示中の左上に開く */
   anchor?: HTMLElement;
+  /** 画面の中央に開く。anchor より優先する */
+  center?: boolean;
   /** ドラッグで移動するときに掴む範囲。未指定なら移動できない */
   dragMode?: MovableWindowDragMode;
   /** ウィンドウに暗幕とスピナーを重ね、中身を操作できなくする */
@@ -132,16 +134,19 @@ const place = (): void => {
 
   const scrollLeft = document.documentElement.scrollLeft;
   const scrollTop = document.documentElement.scrollTop;
-  if (props.anchor) {
-    // 寸法の指定はまだ描画に反映されていないため、指定があればその値で位置を決める
-    const panel = {
-      width,
-      height: 0 <= height ? height : rect.height
-    };
-    const viewport = {
-      width: document.documentElement.clientWidth,
-      height: document.documentElement.clientHeight
-    };
+  // 寸法の指定はまだ描画に反映されていないため、指定があればその値で位置を決める
+  const panel = {
+    width,
+    height: 0 <= height ? height : rect.height
+  };
+  const viewport = {
+    width: document.documentElement.clientWidth,
+    height: document.documentElement.clientHeight
+  };
+  if (props.center) {
+    movable.position.x = Math.max(0, (viewport.width - panel.width) / 2) + scrollLeft;
+    movable.position.y = Math.max(0, (viewport.height - panel.height) / 2) + scrollTop;
+  } else if (props.anchor) {
     const anchor = props.anchor.getBoundingClientRect();
     const position = computeAnchoredPosition(anchor, panel, viewport, {
       placement: 'bottom-start',
