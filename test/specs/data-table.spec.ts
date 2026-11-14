@@ -75,7 +75,7 @@ const exposed = (wrapper: ReturnType<typeof mountHost>['wrapper']) => {
 };
 
 const bodyRows = (wrapper: ReturnType<typeof mountHost>['wrapper']) => {
-  return wrapper.findAll('tbody tr:not(.dwui-data-table-no-data)');
+  return wrapper.findAll('tbody tr:not(.dwui-data-table-no-data, .dwui-data-table-loading)');
 };
 
 describe('DataTable', () => {
@@ -198,7 +198,8 @@ describe('DataTable', () => {
     it('shows the loading indicator instead of the rows while loading', () => {
       const { wrapper } = mountHost({ options: { loading: true } });
       expect(bodyRows(wrapper)).toHaveLength(0);
-      expect(wrapper.find('.dwui-data-table-loading-spinner').exists()).toBe(true);
+      expect(wrapper.find('tbody tr.dwui-data-table-loading td').attributes('colspan')).toBe(String(headers.length));
+      expect(wrapper.find('tbody .dwui-data-table-loading-spinner').exists()).toBe(true);
       expect(wrapper.find('.dwui-data-table-content').classes()).toContain('dwui-loading');
     });
 

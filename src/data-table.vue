@@ -110,16 +110,20 @@
               </td>
             </tr>
           </template>
+          <tr
+            v-else
+            class="dwui-data-table-loading"
+          >
+            <td :colspan="totalColSize">
+              <div class="dwui-data-table-loading-content">
+                <slot name="loading">
+                  <div class="dwui-data-table-loading-spinner" />
+                </slot>
+              </div>
+            </td>
+          </tr>
         </tbody>
       </table>
-      <div
-        v-if="props.loading"
-        class="dwui-data-table-loading"
-      >
-        <slot name="loading">
-          <div class="dwui-data-table-loading-spinner" />
-        </slot>
-      </div>
     </div>
     <DataTableControls
       v-if="settings.controls === 'both' || settings.controls === 'bottom'"
@@ -490,10 +494,10 @@ const rowNumber = (index: number): number => {
   return (props.current - 1) * limit.value + index + 1;
 };
 
-/** スロットが描画した行の要素。データが無い行は含めない */
+/** スロットが描画した行の要素。データが無い行と読み込み中の行は含めない */
 const rowElements = (): HTMLTableRowElement[] => {
   return Array.from(refTbody.value?.children ?? [])
-    .filter((el): el is HTMLTableRowElement => el.tagName === 'TR' && !el.classList.contains('dwui-data-table-no-data'));
+    .filter((el): el is HTMLTableRowElement => el.tagName === 'TR' && !el.classList.contains('dwui-data-table-no-data') && !el.classList.contains('dwui-data-table-loading'));
 };
 
 const cellsOf = (tr: HTMLTableRowElement): HTMLTableCellElement[] => {
@@ -696,7 +700,7 @@ defineExpose({
 
 <style>
 :where(.dwui-data-table-content) {
-  /* 読み込み中の表示と行のスクロール位置の基準にする */
+  /* 行のスクロール位置の基準にする */
   position: relative;
   overflow: auto;
 }
@@ -704,10 +708,6 @@ defineExpose({
 :where(.dwui-data-table-content:focus-visible) {
   outline: var(--dwui-outline-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
   outline-offset: calc(var(--dwui-outline-width-focus-ring, 2px) * -1);
-}
-
-:where(.dwui-data-table-content.dwui-loading) {
-  min-height: var(--dwui-height-data-table-loading, 120px);
 }
 
 :where(.dwui-data-table table) {
@@ -825,7 +825,7 @@ defineExpose({
   cursor: pointer;
 }
 
-:where(.dwui-data-table tbody tr:not(.dwui-selected, .dwui-data-table-no-data):hover) {
+:where(.dwui-data-table tbody tr:not(.dwui-selected, .dwui-data-table-no-data, .dwui-data-table-loading):hover) {
   background: var(--dwui-background-data-table-row-hover, light-dark(#e0f7fa, #2f4f4f));
 }
 
@@ -840,14 +840,24 @@ defineExpose({
   cursor: default;
 }
 
-:where(.dwui-data-table-loading) {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+:where(.dwui-data-table tbody tr.dwui-data-table-loading) {
   background: var(--dwui-overlay-color-data-table-loading, transparent);
+  cursor: default;
+}
+
+:where(.dwui-data-table-loading td) {
+  height: var(--dwui-height-data-table-loading, 120px);
+  padding: 0;
+  border: none;
+}
+
+/* 表が横にスクロールしていても、表示している領域の中央に置く */
+:where(.dwui-data-table-loading-content) {
+  position: sticky;
+  left: 50%;
+  display: flex;
+  width: fit-content;
+  transform: translateX(-50%);
 }
 
 :where(.dwui-data-table-loading-spinner) {
