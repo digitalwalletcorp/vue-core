@@ -16,6 +16,9 @@ export type ModalDialogButton = 'ok' | 'yes' | 'no' | 'cancel';
 /** モーダルダイアログを閉じたボタン。Esc で閉じたときは cancel */
 export type ModalDialogResult = ModalDialogButton;
 
+/** buttons を指定しないときに並べるボタン */
+type DefaultModalDialogButton<T extends ModalDialogType> = T extends 'confirm' ? 'yes' | 'no' : 'ok';
+
 /** モーダルダイアログに表示する画像。文字列は画像の URL */
 export type ModalDialogImage = string | {
   /** 画像の URL */
@@ -24,9 +27,13 @@ export type ModalDialogImage = string | {
   alt: string;
 };
 
-export interface ShowModalDialogOptions {
+/**
+ * モーダルダイアログを開くときのオプション。
+ * 型引数 T はダイアログの種類、B は並べるボタンを表し、どちらも type と buttons の指定から推論される。
+ */
+export interface ShowModalDialogOptions<T extends ModalDialogType = ModalDialogType, B extends ModalDialogButton = ModalDialogButton> {
   /** ダイアログの種類 */
-  type?: ModalDialogType;
+  type?: T;
   /** 見出し。言語切替に追従させる場合は関数で渡す */
   title?: LabelText;
   /** true の場合、見出しとメッセージを HTML として表示する */
@@ -36,7 +43,7 @@ export interface ShowModalDialogOptions {
   /** 種類ごとのアイコンに代えて表示するコンポーネント */
   icon?: Component;
   /** 左から順に並べるボタン。未指定なら confirm は Yes と No、それ以外は OK */
-  buttons?: ModalDialogButton[];
+  buttons?: B[];
   /** OK ボタンの文字。言語切替に追従させる場合は関数で渡す */
   okLabel?: LabelText;
   /** Yes ボタンの文字 */
@@ -60,10 +67,13 @@ export interface ShowModalDialogOptions {
  * ModalDialog を body の末尾に描画して開き、閉じたら取り外す。ブラウザでのみ動作する
  *
  * @param {ModalDialogMessage | ModalDialogMessage[]} message 表示するメッセージ。配列なら1要素を1段落として表示する
- * @param {ShowModalDialogOptions} [options]
- * @returns {Promise<ModalDialogResult>} 閉じたボタン
+ * @param {ShowModalDialogOptions<T, B>} [options]
+ * @returns {Promise<B | 'cancel'>} 閉じたボタン
  */
-export function showModalDialog(message: ModalDialogMessage | ModalDialogMessage[], options?: ShowModalDialogOptions): Promise<ModalDialogResult> {
+export function showModalDialog<T extends ModalDialogType = 'info', B extends ModalDialogButton = DefaultModalDialogButton<T>>(
+  message: ModalDialogMessage | ModalDialogMessage[],
+  options?: ShowModalDialogOptions<T, B>
+): Promise<B | 'cancel'> {
   const { icon, appContext, ...dialogProps } = options ?? {};
   return new Promise((resolve) => {
     const container = document.createElement('div');
@@ -75,7 +85,8 @@ export function showModalDialog(message: ModalDialogMessage | ModalDialogMessage
       'onEmit:close': (result: ModalDialogResult) => {
         render(null, container);
         container.remove();
-        resolve(result);
+        // ダイアログが返すのは、並べたボタンか Esc の cancel だけである
+        resolve(result as B | 'cancel');
       }
     }, icon ? { icon: () => h(icon) } : undefined);
     const context = appContext ?? getDefaultAppContext();
@@ -90,11 +101,14 @@ export function showModalDialog(message: ModalDialogMessage | ModalDialogMessage
  * 情報を伝えるダイアログを開く
  *
  * @param {ModalDialogMessage | ModalDialogMessage[]} message 表示するメッセージ
- * @param {Omit<ShowModalDialogOptions, 'type'>} [options]
- * @returns {Promise<ModalDialogResult>} 閉じたボタン
+ * @param {Omit<ShowModalDialogOptions<'info', B>, 'type'>} [options]
+ * @returns {Promise<B | 'cancel'>} 閉じたボタン
  */
-export function showInformationDialog(message: ModalDialogMessage | ModalDialogMessage[], options?: Omit<ShowModalDialogOptions, 'type'>): Promise<ModalDialogResult> {
-  return showModalDialog(message, {
+export function showInformationDialog<B extends ModalDialogButton = 'ok'>(
+  message: ModalDialogMessage | ModalDialogMessage[],
+  options?: Omit<ShowModalDialogOptions<'info', B>, 'type'>
+): Promise<B | 'cancel'> {
+  return showModalDialog<'info', B>(message, {
     ...options,
     type: 'info'
   });
@@ -104,11 +118,14 @@ export function showInformationDialog(message: ModalDialogMessage | ModalDialogM
  * Yes / No を尋ねるダイアログを開く
  *
  * @param {ModalDialogMessage | ModalDialogMessage[]} message 表示するメッセージ
- * @param {Omit<ShowModalDialogOptions, 'type'>} [options]
- * @returns {Promise<ModalDialogResult>} 閉じたボタン
+ * @param {Omit<ShowModalDialogOptions<'confirm', B>, 'type'>} [options]
+ * @returns {Promise<B | 'cancel'>} 閉じたボタン
  */
-export function showConfirmationDialog(message: ModalDialogMessage | ModalDialogMessage[], options?: Omit<ShowModalDialogOptions, 'type'>): Promise<ModalDialogResult> {
-  return showModalDialog(message, {
+export function showConfirmationDialog<B extends ModalDialogButton = 'yes' | 'no'>(
+  message: ModalDialogMessage | ModalDialogMessage[],
+  options?: Omit<ShowModalDialogOptions<'confirm', B>, 'type'>
+): Promise<B | 'cancel'> {
+  return showModalDialog<'confirm', B>(message, {
     ...options,
     type: 'confirm'
   });
@@ -118,11 +135,14 @@ export function showConfirmationDialog(message: ModalDialogMessage | ModalDialog
  * 警告のダイアログを開く
  *
  * @param {ModalDialogMessage | ModalDialogMessage[]} message 表示するメッセージ
- * @param {Omit<ShowModalDialogOptions, 'type'>} [options]
- * @returns {Promise<ModalDialogResult>} 閉じたボタン
+ * @param {Omit<ShowModalDialogOptions<'warn', B>, 'type'>} [options]
+ * @returns {Promise<B | 'cancel'>} 閉じたボタン
  */
-export function showWarningDialog(message: ModalDialogMessage | ModalDialogMessage[], options?: Omit<ShowModalDialogOptions, 'type'>): Promise<ModalDialogResult> {
-  return showModalDialog(message, {
+export function showWarningDialog<B extends ModalDialogButton = 'ok'>(
+  message: ModalDialogMessage | ModalDialogMessage[],
+  options?: Omit<ShowModalDialogOptions<'warn', B>, 'type'>
+): Promise<B | 'cancel'> {
+  return showModalDialog<'warn', B>(message, {
     ...options,
     type: 'warn'
   });
@@ -132,11 +152,14 @@ export function showWarningDialog(message: ModalDialogMessage | ModalDialogMessa
  * エラーのダイアログを開く
  *
  * @param {ModalDialogMessage | ModalDialogMessage[]} message 表示するメッセージ
- * @param {Omit<ShowModalDialogOptions, 'type'>} [options]
- * @returns {Promise<ModalDialogResult>} 閉じたボタン
+ * @param {Omit<ShowModalDialogOptions<'error', B>, 'type'>} [options]
+ * @returns {Promise<B | 'cancel'>} 閉じたボタン
  */
-export function showErrorDialog(message: ModalDialogMessage | ModalDialogMessage[], options?: Omit<ShowModalDialogOptions, 'type'>): Promise<ModalDialogResult> {
-  return showModalDialog(message, {
+export function showErrorDialog<B extends ModalDialogButton = 'ok'>(
+  message: ModalDialogMessage | ModalDialogMessage[],
+  options?: Omit<ShowModalDialogOptions<'error', B>, 'type'>
+): Promise<B | 'cancel'> {
+  return showModalDialog<'error', B>(message, {
     ...options,
     type: 'error'
   });

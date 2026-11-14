@@ -1,8 +1,9 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, expectTypeOf, beforeEach, afterEach } from 'vitest';
 import { createApp, defineComponent, h, inject, nextTick, ref } from 'vue';
 import { mount, enableAutoUnmount } from '@vue/test-utils';
 import ModalDialog from '@/modal-dialog.vue';
 import { showConfirmationDialog, showErrorDialog, showInformationDialog, showModalDialog, showWarningDialog } from '@/helpers/modal-dialog';
+import type { ModalDialogResult, ModalDialogType } from '@/helpers/modal-dialog';
 
 const findDialog = (): HTMLDialogElement => document.body.querySelector<HTMLDialogElement>('.dwui-modal-dialog')!;
 const findButton = (name: string): HTMLButtonElement => document.body.querySelector<HTMLButtonElement>(`.dwui-modal-dialog-button-${name}`)!;
@@ -367,6 +368,29 @@ describe('ModalDialog', () => {
       expect(findDialog().querySelector('.dwui-modal-dialog-title')!.textContent).toBe('Title');
       findButton(button).click();
       await expect(result).resolves.toBe(button);
+    });
+  });
+
+  describe('result types', () => {
+    // 型だけを検査する。ダイアログが開くので呼び出さない
+    const checkTypes = async (type: ModalDialogType): Promise<void> => {
+      expectTypeOf(await showInformationDialog('Message')).toEqualTypeOf<'ok' | 'cancel'>();
+      expectTypeOf(await showConfirmationDialog('Message')).toEqualTypeOf<'yes' | 'no' | 'cancel'>();
+      expectTypeOf(await showWarningDialog('Message')).toEqualTypeOf<'ok' | 'cancel'>();
+      expectTypeOf(await showErrorDialog('Message')).toEqualTypeOf<'ok' | 'cancel'>();
+      expectTypeOf(await showWarningDialog('Message', { buttons: ['yes', 'no'] })).toEqualTypeOf<'yes' | 'no' | 'cancel'>();
+      expectTypeOf(await showConfirmationDialog('Message', { buttons: ['yes', 'no', 'cancel'] })).toEqualTypeOf<'yes' | 'no' | 'cancel'>();
+      expectTypeOf(await showModalDialog('Message')).toEqualTypeOf<'ok' | 'cancel'>();
+      expectTypeOf(await showModalDialog('Message', { type: 'confirm' })).toEqualTypeOf<'yes' | 'no' | 'cancel'>();
+      expectTypeOf(await showModalDialog('Message', { type })).toEqualTypeOf<ModalDialogResult>();
+      // @ts-expect-error buttons を指定しない警告のダイアログは Yes を返さない
+      expect(await showWarningDialog('Message') === 'yes').toBe(false);
+      // @ts-expect-error 確認のダイアログは OK を返さない
+      expect(await showConfirmationDialog('Message') === 'ok').toBe(false);
+    };
+
+    it('narrows the result to the buttons of the dialog and cancel', () => {
+      expectTypeOf(checkTypes).toBeFunction();
     });
   });
 });
