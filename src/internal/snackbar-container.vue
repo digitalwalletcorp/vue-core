@@ -68,7 +68,7 @@ showSnackbar から body 直下に描画して使う。
 <script setup lang="ts">
 import { computed } from 'vue';
 import { SvgWastebasket } from '@digitalwalletcorp/vue-svg-icons';
-import { resolveLabel } from '@/helpers/label';
+import { useLabelResolver } from '@/helpers/label';
 import type { SnackbarDirection, SnackbarItem, SnackbarPlacement } from '@/helpers/snackbar';
 
 interface Props {
@@ -91,6 +91,8 @@ interface Emits {
 }
 const emit = defineEmits<Emits>();
 
+const { resolveLabel, resolveLibraryText } = useLabelResolver();
+
 const containerClasses = computed(() => {
   const [vertical, horizontal = 'center'] = props.placement.split('-');
   return [
@@ -100,7 +102,7 @@ const containerClasses = computed(() => {
   ];
 });
 
-/** 文字を解決した snackbar。関数で渡された文字は描画のたびに解決する */
+/** 文字を解決した snackbar */
 interface ResolvedSnackbarItem extends Omit<SnackbarItem, 'message' | 'title' | 'label' | 'clearLabel'> {
   message: string;
   title?: string;
@@ -113,7 +115,7 @@ const items = computed((): ResolvedSnackbarItem[] => props.items.map((item) => (
   message: resolveLabel(item.message),
   title: item.title == null ? undefined : resolveLabel(item.title),
   label: item.label == null ? undefined : resolveLabel(item.label),
-  clearLabel: resolveLabel(item.clearLabel)
+  clearLabel: resolveLibraryText('dwui.snackbar.clear-all', item.clearLabel)
 })));
 
 /** 一括消去ボタンの読み上げ名。clearable の snackbar のうち最も新しいものの値を使い、無ければボタンを出さない */

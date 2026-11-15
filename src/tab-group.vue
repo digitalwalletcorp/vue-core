@@ -44,7 +44,7 @@ TabContentを並べてタブで切り替える
               >
                 <component :is="tab.icon" />
               </template>
-              {{ tab.label }}
+              {{ resolveLabel(tab.label) }}
             </LabelIcon>
           </label>
         </template>
@@ -61,7 +61,9 @@ import { computed, onMounted, provide, ref, useId } from 'vue';
 import type { ClassValue, Slot, StyleValue, VNode } from 'vue';
 import LabelIcon from '@/label-icon.vue';
 import TabContent from '@/tab-content.vue';
+import { resolveLabel } from '@/helpers/label';
 import { tabGroupContextKey } from '@/internal/tab-group';
+import type { LabelText } from '@/helpers/label';
 import type { TabContentStatus } from '@/internal/tab-group';
 
 export interface Props {
@@ -94,7 +96,7 @@ const slots = defineSlots<Slots>();
 /** タブの見出しの描画に使う、TabContentの指定 */
 interface TabHeader {
   tabId: string;
-  label: string;
+  label: LabelText;
   disabled: boolean;
   status?: TabContentStatus;
   headerClass?: ClassValue;

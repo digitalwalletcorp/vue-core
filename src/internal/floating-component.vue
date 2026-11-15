@@ -18,7 +18,7 @@ OverlayBox とは開いた順に重なり、後から開いたものが前面に
       :style="{ '--dwui-order-window': order }"
       :drag-mode="props.dragMode"
       :loading="props.loading"
-      :close-label="props.closeLabel"
+      :close-label="resolveLibraryText('dwui.floating-component.close', props.closeLabel)"
       :clamp-bottom="false"
       :header-class="props.headerClass"
       :header-style="props.headerStyle"
@@ -36,7 +36,7 @@ OverlayBox とは開いた順に重なり、後から開いたものが前面に
         <CopyButton
           class="dwui-floating-component-copy-button"
           :value="props.copyValue"
-          :aria-label="resolveLabel(props.copyLabel)"
+          :aria-label="resolveLibraryText('dwui.floating-component.copy', props.copyLabel)"
         />
       </template>
       <slot />
@@ -48,7 +48,7 @@ OverlayBox とは開いた順に重なり、後から開いたものが前面に
 import { onMounted, ref } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
 import CopyButton from '@/copy-button.vue';
-import { resolveLabel } from '@/helpers/label';
+import { useLabelResolver } from '@/helpers/label';
 import { computeAnchoredPosition } from '@/internal/anchored-position';
 import MovableWindow from '@/internal/movable-window.vue';
 import { nextWindowOrder } from '@/internal/window-control';
@@ -58,7 +58,7 @@ import type { MovableWindowDragMode } from '@/internal/window-control';
 interface Props {
   /** 表示するか */
   open: boolean;
-  /** 見出し。言語切替に追従させる場合は関数で渡す */
+  /** 見出し */
   title?: LabelText;
   /** この要素の下に開く。下に収まらなければ上に開く。未指定ならページの表示中の左上に開く */
   anchor?: HTMLElement;
@@ -68,12 +68,12 @@ interface Props {
   dragMode?: MovableWindowDragMode;
   /** ウィンドウに暗幕とスピナーを重ね、中身を操作できなくする */
   loading: boolean;
-  /** 閉じるボタンの読み上げ名。言語切替に追従させる場合は関数で渡す */
-  closeLabel: LabelText;
+  /** 閉じるボタンの読み上げ名 */
+  closeLabel?: LabelText;
   /** 見出しにコピーボタンを置き、この値をコピーする */
   copyValue?: string | number | (() => string | number);
-  /** コピーボタンの読み上げ名。言語切替に追従させる場合は関数で渡す */
-  copyLabel: LabelText;
+  /** コピーボタンの読み上げ名 */
+  copyLabel?: LabelText;
   /** ウィンドウのダブルクリックで閉じる */
   closeOnDblClick: boolean;
   /** 開いている間、背面のページをスクロールさせない */
@@ -97,6 +97,8 @@ interface Emits {
   (e: 'emit:close'): void;
 }
 const emit = defineEmits<Emits>();
+
+const { resolveLabel, resolveLibraryText } = useLabelResolver();
 
 const refWindow = ref<InstanceType<typeof MovableWindow>>();
 const order = ref(nextWindowOrder());

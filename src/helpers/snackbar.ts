@@ -19,7 +19,7 @@ export interface SnackbarItem {
   label?: LabelText;
   timestamp?: string;
   clearable: boolean;
-  clearLabel: LabelText;
+  clearLabel?: LabelText;
   class?: ClassValue;
   style?: StyleValue;
 }
@@ -28,9 +28,9 @@ export interface SnackbarItem {
 export type SnackbarCloseReason = 'click' | 'duration' | 'clear' | 'handle';
 
 export interface ShowSnackbarOptions {
-  /** 見出し。言語切替に追従させる場合は関数で渡す */
+  /** 見出し */
   title?: LabelText;
-  /** 見出しの右側に出す短い文字。言語切替に追従させる場合は関数で渡す */
+  /** 見出しの右側に出す短い文字 */
   label?: LabelText;
   /**
    * 右下に出す時刻のタイムゾーン(IANA名)。未指定か空文字なら UTC、false なら時刻を出さない。
@@ -45,7 +45,7 @@ export interface ShowSnackbarOptions {
   direction?: SnackbarDirection;
   /** 同じ表示領域に一括消去ボタンを出す */
   clearable?: boolean;
-  /** 一括消去ボタンの読み上げ名。言語切替に追従させる場合は関数で渡す */
+  /** 一括消去ボタンの読み上げ名 */
   clearLabel?: LabelText;
   /** snackbar に付けるクラス */
   class?: ClassValue;
@@ -137,7 +137,7 @@ const openContainer = (placement: SnackbarPlacement, direction: SnackbarDirectio
  *
  * 時刻は timezone で整形する。アプリ既定のタイムゾーンを使うには useSnackbar() から呼ぶ
  *
- * @param {LabelText} message 表示する文字列。言語切替に追従させる場合は関数で渡す
+ * @param {LabelText} message 表示する文字
  * @param {ShowSnackbarOptions} [options]
  * @returns {SnackbarHandle}
  */
@@ -147,7 +147,6 @@ export function showSnackbar(message: LabelText, options?: ShowSnackbarOptions):
     direction = 'overlap',
     duration,
     clearable = false,
-    clearLabel = 'Clear all',
     timezone,
     onClose,
     ...content
@@ -163,8 +162,7 @@ export function showSnackbar(message: LabelText, options?: ShowSnackbarOptions):
     id,
     message,
     timestamp,
-    clearable,
-    clearLabel
+    clearable
   });
   entries.set(id, {
     timer: duration ? setTimeout(() => removeItem(items, id, 'duration'), duration) : undefined,

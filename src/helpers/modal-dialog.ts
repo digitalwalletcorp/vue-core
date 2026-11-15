@@ -4,8 +4,8 @@ import ModalDialog from '@/modal-dialog.vue';
 import type { LabelText } from '@/helpers/label';
 import { getDefaultAppContext } from '@/helpers/vue-core-options';
 
-/** モーダルダイアログに表示するメッセージ。オブジェクトは整形した JSON 風のテキストで表示する。言語切替に追従させる場合は、描画のたびに呼ばれる関数で渡す */
-export type ModalDialogMessage = string | object | (() => string);
+/** モーダルダイアログに表示するメッセージ。LabelCode 以外のオブジェクトは整形した JSON 風のテキストで表示する */
+export type ModalDialogMessage = LabelText | object;
 
 /** モーダルダイアログの種類 */
 export type ModalDialogType = 'info' | 'confirm' | 'warn' | 'error';
@@ -34,7 +34,7 @@ export type ModalDialogImage = string | {
 export interface ShowModalDialogOptions<T extends ModalDialogType = ModalDialogType, B extends ModalDialogButton = ModalDialogButton> {
   /** ダイアログの種類 */
   type?: T;
-  /** 見出し。言語切替に追従させる場合は関数で渡す */
+  /** 見出し */
   title?: LabelText;
   /** true の場合、見出しとメッセージを HTML として表示する */
   html?: boolean;
@@ -44,7 +44,7 @@ export interface ShowModalDialogOptions<T extends ModalDialogType = ModalDialogT
   icon?: Component;
   /** 左から順に並べるボタン。未指定なら confirm は Yes と No、それ以外は OK */
   buttons?: B[];
-  /** OK ボタンの文字。言語切替に追従させる場合は関数で渡す */
+  /** OK ボタンの文字 */
   okLabel?: LabelText;
   /** Yes ボタンの文字 */
   yesLabel?: LabelText;

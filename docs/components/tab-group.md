@@ -76,7 +76,7 @@ watch(() => props.activated, async (activated) => {
 | Prop          | Type                | Default | Description |
 | ------------- | ------------------- | ------- | ----------- |
 | `tabId`       | `string`            |         | Identifies the tab. Required. |
-| `label`       | `string`            |         | The header text. Required. |
+| `label`       | `LabelText`         |         | The header text. Required. |
 | `disabled`    | `boolean`           |         | Makes the tab unselectable and does not render its contents. |
 | `status`      | `'warn' \| 'error'` |         | Changes the header color. |
 | `headerClass` | `ClassValue`        |         | Class for the header of this tab. |

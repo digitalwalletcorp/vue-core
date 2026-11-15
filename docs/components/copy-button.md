@@ -52,8 +52,8 @@ Without `copiedMessage`, the component only copies the value, and you can show y
 | Prop    | Type                                           | Default | Description |
 | ------- | ---------------------------------------------- | ------- | ----------- |
 | `value` | `string \| number \| (() => string \| number)` |          | Required. The value to copy. Passing a function defers evaluation until clicked (lazy evaluation), ensuring dynamic data is generated at the exact moment of click without rendering overhead. |
-| `label` | `string`                                       | `'Copy'` | The accessible name of the button. Not used when the default slot gives the button text. |
-| `copiedMessage`  | `string` |        | The message shown in a snackbar after a successful copy. Without it, no snackbar is shown. The time of the snackbar follows `snackbar.timezone` set in the options of `VueCore`. |
+| `label` | `LabelText`                                    | `'Copy'` | The accessible name of the button. Not used when the default slot gives the button text. Translated by `dwui.copy-button.copy`. |
+| `copiedMessage`  | `LabelText` |        | The message shown in a snackbar after a successful copy. Without it, no snackbar is shown. The time of the snackbar follows `snackbar.timezone` set in the options of `VueCore`. |
 | `copiedDuration` | `number` | `5000` | The time in milliseconds before the snackbar of `copiedMessage` closes by itself. |
 
 ##### 📤 Events

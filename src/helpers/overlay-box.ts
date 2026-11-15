@@ -15,13 +15,13 @@ export type OverlayBoxContentProps = MovableWindowContentProps;
 export type OverlayBoxHandle = MovableWindowHandle;
 
 export interface ShowOverlayBoxOptions {
-  /** 見出し。言語切替に追従させる場合は関数で渡す */
+  /** 見出し */
   title?: LabelText;
   /** ドラッグで移動するときに掴む範囲 */
   dragMode?: MovableWindowDragMode;
   /** 暗幕のクリックで閉じる */
   closeOnBackdrop?: boolean;
-  /** 閉じるボタンの読み上げ名。言語切替に追従させる場合は関数で渡す */
+  /** 閉じるボタンの読み上げ名 */
   closeLabel?: LabelText;
   /** ボックスのルート要素に付けるクラス */
   class?: ClassValue;

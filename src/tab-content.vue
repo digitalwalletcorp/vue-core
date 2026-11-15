@@ -37,6 +37,7 @@ TabGroupの中に置くタブ1つ分の中身
 import { computed, inject, ref } from 'vue';
 import type { ClassValue, Slot, StyleValue } from 'vue';
 import { tabGroupContextKey } from '@/internal/tab-group';
+import type { LabelText } from '@/helpers/label';
 import type { TabContentStatus } from '@/internal/tab-group';
 
 // tabId・label・header*・status・#iconは、TabGroupが見出しを描画するために読む
@@ -44,7 +45,7 @@ export interface Props {
   /** タブを識別するID。TabGroupのselectedTabIdに渡す値 */
   tabId: string;
   /** タブの見出しの文字 */
-  label: string;
+  label: LabelText;
   /** trueの場合、タブを選べなくし、中身も描画しない */
   disabled?: boolean;
   /** タブの見出しの状態。見出しの色が変わる */

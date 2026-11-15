@@ -1,7 +1,7 @@
 import { getCurrentInstance, inject, toValue } from 'vue';
 import type { Props } from '@/data-table.vue';
 import { saveFile } from '@/helpers/file';
-import { resolveLabel } from '@/helpers/label';
+import { resolveLabel, resolveLibraryText } from '@/helpers/label';
 import type { LabelText } from '@/helpers/label';
 import { showConfirmationDialog } from '@/helpers/modal-dialog';
 import { showSnackbar } from '@/helpers/snackbar';
@@ -27,7 +27,7 @@ export interface DataTableCsvColumn<T = unknown> {
   disabled?: boolean;
   /** 値を取り出すキー。ドット区切りで入れ子を辿る。未指定なら DataTableHeader.id。'$index' は行番号 */
   key?: string;
-  /** 列名。未指定なら DataTableHeader.label。言語切替に追従させる場合は関数で渡す */
+  /** 列名。未指定なら DataTableHeader.label */
   label?: LabelText;
   /** 値の整形。指定したときは key を使わない */
   format?: (row: T) => unknown;
@@ -39,7 +39,7 @@ export interface DataTableCsvColumn<T = unknown> {
 export interface DataTableHeader<T = unknown> {
   /** 列を識別するキー。ソートで値を取り出すキーにもなる */
   id: string;
-  /** 見出し。言語切替に追従させる場合は関数で渡す */
+  /** 見出し */
   label: LabelText;
   /** true なら label を HTML として描画する */
   html?: boolean;
@@ -61,14 +61,14 @@ export interface DataTableHeader<T = unknown> {
   rowspan?: string | number;
   /** th の colspan */
   colspan?: string | number;
-  /** th の title 属性。言語切替に追従させる場合は関数で渡す */
+  /** th の title 属性 */
   title?: LabelText;
   /** CSV の出力定義。true なら id の値を label の列名で出力する。未指定なら出力しない */
   csv?: boolean | DataTableCsvColumn<T>[];
 }
 
 /**
- * 表示する文言。言語切替に追従させる場合は関数で渡す
+ * 表示する文言。未指定の項目は、アプリの翻訳、英語の既定の順に採る
  */
 export interface DataTableLabels {
   /** 総件数の見出し */
@@ -280,17 +280,15 @@ export interface DownloadDataTableAllOptions extends DataTableCsvOptions {
    * 関数なら呼んだ結果で決める。未指定なら確認しない
    */
   confirm?: boolean | string | (() => boolean | string);
-  /** confirm が true のときの確認ダイアログの文言。言語切替に追従させる場合は関数で渡す。未指定なら英文 */
+  /** confirm が true のときの確認ダイアログの文言。未指定ならアプリの翻訳、英語の既定の順に採る */
   confirmMessage?: LabelText;
-  /** 取得中に出す snackbar の文言。言語切替に追従させる場合は関数で渡す。false なら出さない。未指定なら英文 */
+  /** 取得中に出す snackbar の文言。false なら出さない。未指定ならアプリの翻訳、英語の既定の順に採る */
   progress?: LabelText | false;
   /** 取得中に出す snackbar の時刻のタイムゾーン(IANA名)。未指定か空文字なら UTC、false なら時刻を出さない */
   timezone?: string | false;
 }
 
 const DEFAULT_DELIMITER = '\t';
-const DEFAULT_CONFIRM_MESSAGE = 'This may take a while. Do you want to continue?';
-const DEFAULT_PROGRESS_MESSAGE = 'Downloading all data. Please wait a moment.';
 /** 取得中の snackbar を出しておく時間(ミリ秒) */
 const PROGRESS_DURATION = 10000;
 
@@ -371,14 +369,15 @@ export const downloadDataTablePage = <T>(filename: string, rows: T[], table: Dat
 export const downloadDataTableAll = async <T>(filename: string, rows: DataTableRowsSource<T>, table: Pick<DataTableCsvSource<T>, 'headers'>, options?: DownloadDataTableAllOptions): Promise<void> => {
   const confirm = typeof options?.confirm === 'function' ? options.confirm() : options?.confirm;
   if (confirm) {
-    const message = typeof confirm === 'string' ? confirm : resolveLabel(options?.confirmMessage) || DEFAULT_CONFIRM_MESSAGE;
+    const message = typeof confirm === 'string' ? confirm : () => resolveLibraryText('dwui.data-table.confirm-download-all', options?.confirmMessage);
     if (await showConfirmationDialog(message) !== 'yes') {
       return;
     }
   }
   if (options?.progress !== false) {
-    showSnackbar(resolveLabel(options?.progress) || DEFAULT_PROGRESS_MESSAGE, {
-      title: 'Download',
+    const progress = options?.progress;
+    showSnackbar(() => resolveLibraryText('dwui.data-table.downloading-all', progress), {
+      title: () => resolveLibraryText('dwui.data-table.download'),
       timezone: options?.timezone,
       duration: PROGRESS_DURATION
     });

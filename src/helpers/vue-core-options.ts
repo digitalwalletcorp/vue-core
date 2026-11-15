@@ -24,8 +24,19 @@ export type SnackbarOptions = {
  */
 export type CsvOptions = DataTableCsvOptions & Pick<DownloadDataTableAllOptions, 'confirmMessage' | 'progress'>;
 
+/**
+ * 翻訳キーを文言にする関数。翻訳が無いキーは、そのまま返す
+ *
+ * @param {string} key 翻訳キー
+ * @param {unknown[]} [params] メッセージに埋め込む値
+ * @returns {string}
+ */
+export type VueCoreTranslate = (key: string, params?: unknown[]) => string;
+
 /** アプリ全体の設定 */
 export type VueCoreOptions = {
+  /** 表示する文字の翻訳。未指定なら、アプリのグローバルプロパティの $t と $te で翻訳する */
+  translate?: VueCoreTranslate;
   /** DataTable のアプリ既定の設定 */
   dataTable?: DataTableOptions;
   /** snackbar のアプリ既定の設定 */
@@ -39,6 +50,45 @@ export type VueCoreOptions = {
  * provide は任意。画面の上位または app.provide で使う
  */
 export const vueCoreOptionsKey: InjectionKey<VueCoreOptions> = Symbol('dwui-vue-core-options');
+
+/**
+ * ライブラリが表示する文言の英語の既定。翻訳キーと文言の対応
+ * アプリの翻訳ファイルに展開すると、翻訳の元にできる
+ */
+export const vueCoreMessages = {
+  'dwui.modal-dialog.ok': 'OK',
+  'dwui.modal-dialog.yes': 'YES',
+  'dwui.modal-dialog.no': 'NO',
+  'dwui.modal-dialog.cancel': 'CANCEL',
+  'dwui.overlay-box.close': 'Close',
+  'dwui.floating-component.close': 'Close',
+  'dwui.floating-component.copy': 'Copy',
+  'dwui.snackbar.clear-all': 'Clear all',
+  'dwui.copy-button.copy': 'Copy',
+  'dwui.help-popper.help': 'Help',
+  'dwui.help-button.help': 'Help',
+  'dwui.warning-popper.warning': 'Warning',
+  'dwui.dark-mode-selector.dark-mode': 'Dark mode',
+  'dwui.data-table.total-count': 'Total',
+  'dwui.data-table.total-unit': '',
+  'dwui.data-table.limit': 'Rows per page',
+  'dwui.data-table.no-data': 'No data found',
+  'dwui.data-table.page-number': 'Page',
+  'dwui.data-table.download-page': 'Download this page',
+  'dwui.data-table.download-all': 'Download all',
+  'dwui.data-table.first-page': 'First page',
+  'dwui.data-table.previous-page': 'Previous page',
+  'dwui.data-table.previous-pages': 'Previous pages',
+  'dwui.data-table.next-pages': 'Next pages',
+  'dwui.data-table.next-page': 'Next page',
+  'dwui.data-table.last-page': 'Last page',
+  'dwui.data-table.confirm-download-all': 'This may take a while. Do you want to continue?',
+  'dwui.data-table.downloading-all': 'Downloading all data. Please wait a moment.',
+  'dwui.data-table.download': 'Download'
+} as const;
+
+/** ライブラリが表示する文言のキー */
+export type VueCoreMessageKey = keyof typeof vueCoreMessages;
 
 let defaultAppContext: AppContext | undefined;
 

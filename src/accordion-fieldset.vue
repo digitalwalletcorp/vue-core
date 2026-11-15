@@ -26,7 +26,7 @@
             v-if="props.legend != null || slots.legend != null"
             #default
           >
-            <slot name="legend">{{ props.legend }}</slot>
+            <slot name="legend">{{ resolveLabel(props.legend) }}</slot>
           </template>
         </LabelIcon>
       </button>
@@ -44,11 +44,13 @@
 import { computed, ref } from 'vue';
 import { SvgTriangleButton } from '@digitalwalletcorp/vue-svg-icons';
 import LabelIcon from '@/label-icon.vue';
+import { resolveLabel } from '@/helpers/label';
 import { useShrinkable } from '@/internal/use-shrinkable';
+import type { LabelText } from '@/helpers/label';
 
 export interface Props {
   /** 凡例の文字。HTMLを含める場合は#legendスロットを使う */
-  legend?: string;
+  legend?: LabelText;
   /** trueの場合、fieldsetを無効にする */
   disabled?: boolean;
   /** trueの場合、開いた状態で表示する デフォルト false。v-model:expanded で束縛しないときの初期値 */

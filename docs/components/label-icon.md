@@ -86,17 +86,16 @@ Defining presets with `satisfies` gives you full type safety—typos like `label
 // label-presets.ts (in your application)
 import type { LabelPreset } from '@digitalwalletcorp/vue-core';
 import { SvgCrossMark, SvgDownload, SvgMagnifyingGlass } from '@digitalwalletcorp/vue-svg-icons';
-// t() is the translate function of your i18n library
 
 export const labelPresets = {
   search: {
     icon: SvgMagnifyingGlass,
-    label: () => t('button.search')
+    label: 'button.search'
   },
   download: {
     icon: SvgDownload,
     iconProps: { size: 16 },
-    label: () => t('button.download')
+    label: 'button.download'
   },
   close: {
     icon: SvgCrossMark,
@@ -109,4 +108,4 @@ export const labelPresets = {
 | ----------- | -------------------------- | ------- | ----------- |
 | `icon`      | `Component`                |         | The icon component. |
 | `iconProps` | `Record<string, unknown>`  |         | Props passed to the icon component. |
-| `label`     | `LabelText`                |         | The label. [`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) is `string \| (() => string)`. A function is called each time the label is rendered, so it follows a change of the language. |
+| `label`     | `LabelText`                |         | The label. A [`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md). A string that is a translation key of your app is translated. |

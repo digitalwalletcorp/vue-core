@@ -29,7 +29,7 @@ export type { SaveFileOptions } from '@/helpers/file';
 export { closeAllFloatingComponents, showFloatingComponent, showFloatingMessage, useFloatingComponent } from '@/helpers/floating-component';
 export type { FloatingComponentContentProps, FloatingComponentHandle, FloatingMessage, ShowFloatingComponentOptions, ShowFloatingMessageOptions } from '@/helpers/floating-component';
 export { resolveLabel } from '@/helpers/label';
-export type { LabelText } from '@/helpers/label';
+export type { LabelCode, LabelText } from '@/helpers/label';
 export { showConfirmationDialog, showErrorDialog, showInformationDialog, showModalDialog, showWarningDialog } from '@/helpers/modal-dialog';
 export type { ModalDialogButton, ModalDialogImage, ModalDialogMessage, ModalDialogResult, ModalDialogType, ShowModalDialogOptions } from '@/helpers/modal-dialog';
 export { closeAllOverlayBoxes, showOverlayBox, useOverlayBox } from '@/helpers/overlay-box';
@@ -40,6 +40,6 @@ export { closeAllSnackbars, showSnackbar, useSnackbar } from '@/helpers/snackbar
 export type { ShowSnackbarOptions, SnackbarCloseReason, SnackbarDirection, SnackbarHandle, SnackbarPlacement } from '@/helpers/snackbar';
 export type { MovableWindowContentProps, MovableWindowDragMode, MovableWindowHandle } from '@/internal/window-control';
 export type { TabContentStatus } from '@/internal/tab-group';
-export { VueCore, vueCoreOptionsKey } from '@/helpers/vue-core-options';
-export type { CsvOptions, DataTableOptions, SnackbarOptions, VueCoreOptions } from '@/helpers/vue-core-options';
+export { VueCore, vueCoreMessages, vueCoreOptionsKey } from '@/helpers/vue-core-options';
+export type { CsvOptions, DataTableOptions, SnackbarOptions, VueCoreMessageKey, VueCoreOptions, VueCoreTranslate } from '@/helpers/vue-core-options';
 export type { PopoverPlacement } from '@/internal/anchored-position';

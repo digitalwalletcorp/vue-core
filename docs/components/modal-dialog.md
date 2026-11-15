@@ -47,7 +47,8 @@ When the dialog closes, focus returns to the element that had it before.
 > 💡 **Usage Notes**
 > * Plain text formatting, such as line breaks and tabs, are preserved automatically (`white-space: pre-wrap`).
 > * With `html: true`, the title and a string message are shown as raw HTML instead of escaped text.
-> * An object message is shown as formatted text that cannot be parsed back as JSON.
+> * An object message is shown as formatted text that cannot be parsed back as JSON. An object that has only `code`, or only `code` and `bind`, is not shown this way. It is translated as a [`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md).
+> * An error thrown by axios is shown as one line of its method, URL, status and message.
 > * `image` takes URLs that the browser can load. To show an image in your project's assets, import it to get its URL.
 > * Call these functions only in the browser, not during server-side rendering.
 
@@ -69,8 +70,8 @@ const result = await showModalDialog(['Do you want to replace the image?', 'This
 });
 ```
 
-The message is a string, a function that returns a string, or an object. When it is an array, each item is shown as a paragraph.
-A function is called each time the dialog is rendered, so the message follows a change of the language.
+The message is a [`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) or an object. When it is an array, each item is shown as a paragraph.
+A string that is a translation key of your app is translated, so the message follows a change of the language.
 
 | Option        | Type                                     | Default    | Description |
 | ------------- | ---------------------------------------- | ---------- | ----------- |
@@ -80,15 +81,15 @@ A function is called each time the dialog is rendered, so the message follows a 
 | `image`       | `ModalDialogImage \| ModalDialogImage[]` |            | Images shown below the message. Each is a URL, or an object with `src` and `alt`. |
 | `icon`        | `Component`                              |            | A component shown in place of the icon of the `type`. |
 | `buttons`     | `('ok' \| 'yes' \| 'no' \| 'cancel')[]`  | `['yes', 'no']` (confirm)<br>`['ok']` (others) | The buttons, from left to right. |
-| `okLabel`     | `LabelText`                              | `'OK'`     | The text of the OK button. |
-| `yesLabel`    | `LabelText`                              | `'Yes'`    | The text of the Yes button. |
-| `noLabel`     | `LabelText`                              | `'No'`     | The text of the No button. |
-| `cancelLabel` | `LabelText`                              | `'Cancel'` | The text of the Cancel button. |
+| `okLabel`     | `LabelText`                              | `'OK'`     | The text of the OK button. Translated by `dwui.modal-dialog.ok`. |
+| `yesLabel`    | `LabelText`                              | `'YES'`    | The text of the Yes button. Translated by `dwui.modal-dialog.yes`. |
+| `noLabel`     | `LabelText`                              | `'NO'`     | The text of the No button. Translated by `dwui.modal-dialog.no`. |
+| `cancelLabel` | `LabelText`                              | `'CANCEL'` | The text of the Cancel button. Translated by `dwui.modal-dialog.cancel`. |
 | `class`       | `ClassValue`                             |            | Classes added to the dialog. |
 | `style`       | `StyleValue`                             |            | Styles added to the dialog. |
 | `appContext`  | `AppContext`                             |            | The context of your app. Without it, the app that installed `VueCore` is used. Pass this to use another app, or when `VueCore` is not installed and the `icon` component or a message function uses app-level plugins or `provide`d values (e.g., i18n, a store). |
 
-[`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) is `string | (() => string)`. A function is called each time the dialog is rendered.
+[`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) is a string, a `{ code, bind }` object or a function. A string that is a translation key of your app is translated.
 
 ##### 🧩 Component
 
@@ -130,7 +131,7 @@ const onCloseDialog = async (result: ModalDialogResult) => {
 | Prop      | Type                 | Default | Description |
 | --------- | -------------------- | ------- | ----------- |
 | `open`    | `boolean`            | `false` | Shows the dialog while `true`. Use `v-model:open` so that closing the dialog sets it to `false`. |
-| `message` | `ModalDialogMessage \| ModalDialogMessage[]` |         | The message. When it is an array, each item is shown as a paragraph. An object is shown as formatted text. A function can be passed for dynamic language changes. |
+| `message` | `ModalDialogMessage \| ModalDialogMessage[]` |         | The message. When it is an array, each item is shown as a paragraph. An object is shown as formatted text. |
 
 | Event         | Payload             | Description |
 | ------------- | ------------------- | ----------- |

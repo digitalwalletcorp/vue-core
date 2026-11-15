@@ -24,7 +24,7 @@ On touch devices, tapping the icon shows the tooltip and tapping again, or tappi
 | ----------- | ----------- | --------- | ----------- |
 | `placement` | `PopoverPlacement` | `'right'` | Where to show the tooltip relative to the icon. |
 | `arrow`     | `boolean`          | `true`    | Adds an arrow pointing at the icon to the tooltip. |
-| `label`     | `string`           | `'Help'`  | The accessible name of the icon. An `aria-label` attribute takes precedence. |
+| `label`     | `LabelText`        | `'Help'`  | The accessible name of the icon. Translated by `dwui.help-popper.help`. An `aria-label` attribute takes precedence. |
 
 ```vue
 <!-- To the right of the icon, vertically centered (default) -->

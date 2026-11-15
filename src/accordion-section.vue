@@ -55,7 +55,9 @@ import { computed, ref } from 'vue';
 import type { Component, Slot } from 'vue';
 import { SvgTriangleButton } from '@digitalwalletcorp/vue-svg-icons';
 import LabelIcon from '@/label-icon.vue';
+import { useLabelResolver } from '@/helpers/label';
 import { useShrinkable } from '@/internal/use-shrinkable';
+import type { LabelText } from '@/helpers/label';
 import type { LabelPreset } from '@/label-icon.vue';
 
 // 開閉ボタンのアイコンとラベルは別々に決める。どちらも、スロット/ラベルの指定 > プリセット の順で使う
@@ -68,9 +70,9 @@ export interface Props {
   /** trueの場合、縮めたときに中身の下側をぼかさない */
   noGradient?: boolean;
   /** 縮めているときの開閉ボタン(開く)のラベル */
-  expandLabel?: string;
+  expandLabel?: LabelText;
   /** 開いているときの開閉ボタン(閉じる)のラベル */
-  collapseLabel?: string;
+  collapseLabel?: LabelText;
   /** 縮めているときの開閉ボタン(開く)のアイコンとラベル */
   expandPreset?: LabelPreset;
   /** 開いているときの開閉ボタン(閉じる)のアイコンとラベル */
@@ -101,6 +103,7 @@ const expanded = computed({
   }
 });
 const shrinkable = useShrinkable(refContents);
+const { resolveLabel } = useLabelResolver();
 
 const togglePreset = computed((): LabelPreset | undefined => expanded.value ? props.collapsePreset : props.expandPreset);
 
@@ -126,12 +129,8 @@ const toggleIconProps = (): Record<string, unknown> | undefined => {
 };
 
 const toggleLabel = computed((): string | undefined => {
-  const label = expanded.value ? props.collapseLabel : props.expandLabel;
-  if (label != null) {
-    return label;
-  }
-  const presetLabel = togglePreset.value?.label;
-  return typeof presetLabel === 'function' ? presetLabel() : presetLabel;
+  const label = (expanded.value ? props.collapseLabel : props.expandLabel) ?? togglePreset.value?.label;
+  return label == null ? undefined : resolveLabel(label);
 });
 
 const onClickToggle = () => {

@@ -85,17 +85,17 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, useId, watch } from 'vue';
 import { SvgCritical, SvgInfo, SvgQuestion, SvgWarningSign } from '@digitalwalletcorp/vue-svg-icons';
-import { isLabelFunction, resolveLabel } from '@/helpers/label';
-import { toMessageText } from '@/internal/message';
+import { useLabelResolver } from '@/helpers/label';
+import { toMessageContent, toMessageText } from '@/internal/message';
 import type { LabelText } from '@/helpers/label';
 import type { ModalDialogButton, ModalDialogImage, ModalDialogMessage, ModalDialogResult, ModalDialogType } from '@/helpers/modal-dialog';
 
 export interface Props {
   /** ダイアログの種類 */
   type?: ModalDialogType;
-  /** 見出し。言語切替に追従させる場合は関数で渡す */
+  /** 見出し */
   title?: LabelText;
-  /** 表示するメッセージ。配列なら1要素を1段落として表示する。オブジェクトは整形した JSON 風のテキストで表示する */
+  /** 表示するメッセージ。配列なら1要素を1段落として表示する。LabelCode 以外のオブジェクトは整形した JSON 風のテキストで表示する */
   message?: ModalDialogMessage | ModalDialogMessage[];
   /** true の場合、見出しと文字列のメッセージを HTML として表示する */
   html?: boolean;
@@ -103,7 +103,7 @@ export interface Props {
   image?: ModalDialogImage | ModalDialogImage[];
   /** 左から順に並べるボタン。未指定なら confirm は Yes と No、それ以外は OK */
   buttons?: ModalDialogButton[];
-  /** OK ボタンの文字。言語切替に追従させる場合は関数で渡す */
+  /** OK ボタンの文字 */
   okLabel?: LabelText;
   /** Yes ボタンの文字 */
   yesLabel?: LabelText;
@@ -119,10 +119,10 @@ const props = withDefaults(defineProps<Props>(), {
   html: false,
   image: undefined,
   buttons: undefined,
-  okLabel: 'OK',
-  yesLabel: 'Yes',
-  noLabel: 'No',
-  cancelLabel: 'Cancel'
+  okLabel: undefined,
+  yesLabel: undefined,
+  noLabel: undefined,
+  cancelLabel: undefined
 });
 
 export interface Emits {
@@ -141,6 +141,8 @@ defineSlots<Slots>();
 
 /** 表示するか。ボタンか Esc で閉じると false になる */
 const open = defineModel<boolean>('open', { default: false });
+
+const { resolveLabel, resolveLibraryText } = useLabelResolver();
 
 const refDialog = ref<HTMLDialogElement>();
 const refButtons = ref<HTMLElement>();
@@ -161,14 +163,14 @@ const buttons = computed((): ModalDialogButton[] => props.buttons ?? (props.type
 const title = computed((): string | undefined => props.title == null ? undefined : resolveLabel(props.title));
 
 const labels = computed((): Record<ModalDialogButton, string> => ({
-  ok: resolveLabel(props.okLabel),
-  yes: resolveLabel(props.yesLabel),
-  no: resolveLabel(props.noLabel),
-  cancel: resolveLabel(props.cancelLabel)
+  ok: resolveLibraryText('dwui.modal-dialog.ok', props.okLabel),
+  yes: resolveLibraryText('dwui.modal-dialog.yes', props.yesLabel),
+  no: resolveLibraryText('dwui.modal-dialog.no', props.noLabel),
+  cancel: resolveLibraryText('dwui.modal-dialog.cancel', props.cancelLabel)
 }));
 
 const messages = computed((): (string | object)[] => {
-  return [props.message ?? []].flat().map((item) => isLabelFunction(item) ? item() : item);
+  return [props.message ?? []].flat().map((item) => toMessageContent(item, resolveLabel));
 });
 
 const images = computed((): Exclude<ModalDialogImage, string>[] => [props.image ?? []].flat().map((image) => {

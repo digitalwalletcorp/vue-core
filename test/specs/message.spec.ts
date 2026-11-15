@@ -1,7 +1,37 @@
 import { describe, it, expect } from 'vitest';
-import { toMessageText } from '@/internal/message';
+import { toMessageContent, toMessageText } from '@/internal/message';
 
 describe('message', () => {
+  describe('toMessageContent', () => {
+    const resolveLabel = (): string => 'resolved';
+
+    it('resolves a string, a function and a LabelCode', () => {
+      expect(toMessageContent('text', resolveLabel)).toBe('resolved');
+      expect(toMessageContent(() => 'text', resolveLabel)).toBe('resolved');
+      expect(toMessageContent({ code: 'key', bind: [1] }, resolveLabel)).toBe('resolved');
+    });
+
+    it('returns an object that is not a LabelCode as it is', () => {
+      const response = { code: 'E001', message: 'Invalid' };
+      const error = new Error('boom');
+      expect(toMessageContent(response, resolveLabel)).toBe(response);
+      expect(toMessageContent(error, resolveLabel)).toBe(error);
+    });
+
+    it('formats an error of axios, and omits the parts that have no value', () => {
+      expect(toMessageContent({
+        isAxiosError: true,
+        message: 'Request failed',
+        config: {
+          method: 'post',
+          url: '/api/save'
+        },
+        response: { status: 500 }
+      }, resolveLabel)).toBe('[post] /api/save [500] Request failed');
+      expect(toMessageContent({ name: 'AxiosError', message: 'Network Error', config: { url: '/api/save' } }, resolveLabel)).toBe('/api/save Network Error');
+    });
+  });
+
   describe('toMessageText', () => {
     it('returns a string as it is', () => {
       expect(toMessageText('line1\nline2')).toBe('line1\nline2');

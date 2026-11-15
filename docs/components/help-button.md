@@ -30,7 +30,7 @@ It stays next to the button when the page is scrolled or the window is resized.
 | ----------- | ----------- | ---------------- | ----------- |
 | `placement` | `PopoverPlacement` | `'bottom-start'` | Where to show the popover relative to the button. |
 | `arrow`     | `boolean`          | `false`          | Adds an arrow pointing at the button to the popover. |
-| `label`     | `string`           | `'Help'`         | The accessible name of the button. An `aria-label` attribute takes precedence. |
+| `label`     | `LabelText`        | `'Help'`         | The accessible name of the button. Translated by `dwui.help-button.help`. An `aria-label` attribute takes precedence. |
 
 ```vue
 <!-- Below the button, left edges aligned (default) -->

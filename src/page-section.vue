@@ -18,7 +18,7 @@
             />
           </slot>
         </template>
-        {{ props.title }}
+        {{ resolveLabel(props.title) }}
       </LabelIcon>
     </div>
     <div class="dwui-page-section-content">
@@ -32,13 +32,15 @@ import { computed } from 'vue';
 import type { ClassValue, Component, StyleValue } from 'vue';
 import { SvgCircle, SvgDiamond, SvgPushpin, SvgRoundPushpin, SvgSquare } from '@digitalwalletcorp/vue-svg-icons';
 import LabelIcon from '@/label-icon.vue';
+import { resolveLabel } from '@/helpers/label';
+import type { LabelText } from '@/helpers/label';
 
 /** 見出しのアイコンとして選べるもの */
 type PageSectionIcon = 'diamond' | 'circle' | 'square' | 'pushpin' | 'round-pushpin';
 
 export interface Props {
   /** 見出しの文字。未指定なら見出しを表示しない */
-  title?: string;
+  title?: LabelText;
   /** 見出しのアイコン。これ以外のアイコンは#iconスロットで渡す デフォルト 'diamond' */
   icon?: PageSectionIcon;
   /** diamond・circle・squareの大きさ。未指定ならアイコンの既定値(large) */

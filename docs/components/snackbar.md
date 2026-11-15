@@ -50,7 +50,7 @@ With `clearable`, a button at the start of the area closes all of its snackbars.
 ##### 🛠️ showSnackbar()
 
 Shows a snackbar.
-The message is a string or a function that returns a string. A function is called each time the snackbar is rendered, so the message follows a change of the language.
+The message is a [`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md). A string that is a translation key of your app is translated, so the message follows a change of the language.
 
 | Option       | Type                                    | Default       | Description |
 | ------------ | --------------------------------------- | ------------- | ----------- |
@@ -61,12 +61,12 @@ The message is a string or a function that returns a string. A function is calle
 | `placement`  | `'top' \| 'top-start' \| 'top-end' \| 'bottom' \| 'bottom-start' \| 'bottom-end'` | `'bottom'`    | Where to show the snackbar. |
 | `direction`  | `'overlap' \| 'column' \| 'row'`        | `'overlap'`   | How to line up the snackbars in the area. `overlap` shows them on top of each other with the newest in front, `column` stacks them vertically, and `row` lines them up horizontally and wraps at the edge of the screen. |
 | `clearable`  | `boolean`                               | `false`       | Shows a button that closes all the snackbars in the area. |
-| `clearLabel` | `LabelText`                             | `'Clear all'` | The accessible name of the button. |
+| `clearLabel` | `LabelText`                             | `'Clear all'` | The accessible name of the button. Translated by `dwui.snackbar.clear-all`. |
 | `class`      | `ClassValue`                            |               | Classes added to the snackbar. |
 | `style`      | `StyleValue`                            |               | Styles added to the snackbar. |
 | `onClose`    | `(reason: SnackbarCloseReason) => void` |               | Called when the snackbar closes. |
 
-[`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) is `string | (() => string)`. A function is called each time the snackbar is rendered.
+[`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) is a string, a `{ code, bind }` object or a function. A string that is a translation key of your app is translated.
 
 `reason` tells how the snackbar was closed.
 

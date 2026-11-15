@@ -8,7 +8,7 @@
     popover-class="dwui-warning-popper-popover"
     :placement="props.placement"
     :arrow="props.arrow"
-    :label="props.label"
+    :label="resolveLibraryText('dwui.warning-popper.warning', props.label)"
     @emit:open="emit('emit:open')"
     @emit:close="emit('emit:close')"
   >
@@ -24,6 +24,8 @@
 <script setup lang="ts">
 import { SvgWarningSign } from '@digitalwalletcorp/vue-svg-icons';
 import IconPopper from '@/internal/icon-popper.vue';
+import { useLabelResolver } from '@/helpers/label';
+import type { LabelText } from '@/helpers/label';
 import type { PopoverPlacement } from '@/internal/anchored-position';
 
 export interface Props {
@@ -32,12 +34,12 @@ export interface Props {
   /** アイコンを指す矢印をパネルに付ける */
   arrow?: boolean;
   /** アイコンの読み上げ名 */
-  label?: string;
+  label?: LabelText;
 }
 const props = withDefaults(defineProps<Props>(), {
   placement: 'right',
   arrow: true,
-  label: 'Warning'
+  label: undefined
 });
 
 export interface Emits {
@@ -45,6 +47,8 @@ export interface Emits {
   (e: 'emit:close'): void;
 }
 const emit = defineEmits<Emits>();
+
+const { resolveLibraryText } = useLabelResolver();
 
 export interface Slots {
   /** アイコン */

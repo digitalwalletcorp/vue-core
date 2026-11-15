@@ -10,7 +10,7 @@ SSRではライトの状態で描画されるため、一瞬ちらつきが発�
     type="button"
     role="switch"
     class="dwui-dark-mode-selector"
-    :aria-label="props.label"
+    :aria-label="resolveLibraryText('dwui.dark-mode-selector.dark-mode', props.label)"
     :aria-checked="isDark"
     @click="onClickToggle"
   >
@@ -25,6 +25,8 @@ SSRではライトの状態で描画されるため、一瞬ちらつきが発�
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { SvgHighBrightness, SvgMoonPhases } from '@digitalwalletcorp/vue-svg-icons';
+import { useLabelResolver } from '@/helpers/label';
+import type { LabelText } from '@/helpers/label';
 
 type ColorScheme = 'light' | 'dark';
 
@@ -32,11 +34,11 @@ export interface Props {
   /** 選んだモードを保存する localStorage のキー */
   storageKey?: string;
   /** スイッチの読み上げ名 */
-  label?: string;
+  label?: LabelText;
 }
 const props = withDefaults(defineProps<Props>(), {
   storageKey: 'dwui-color-scheme',
-  label: 'Dark mode'
+  label: undefined
 });
 
 export interface Emits {
@@ -44,6 +46,8 @@ export interface Emits {
   (e: 'emit:change', value: ColorScheme): void;
 }
 const emit = defineEmits<Emits>();
+
+const { resolveLibraryText } = useLabelResolver();
 
 export interface Slots {
   'icon-light'?(): unknown;

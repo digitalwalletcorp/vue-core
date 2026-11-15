@@ -219,6 +219,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 
 | Property    | Type               | Description |
 | ----------- | ------------------ | ----------- |
+| `translate` | `VueCoreTranslate` | Translates the texts with your own function instead of vue-i18n. See **Translation** below. |
 | `dataTable` | `DataTableOptions` | Sets default props for [`DataTable`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/data-table.md) components across the application. For example, you can configure default labels or sort behavior. |
 | `snackbar`  | `SnackbarOptions`  | Sets the default `timezone` of the time shown on snackbars, as a string, a ref, or a function that returns it. It applies to the snackbars shown with [`useSnackbar()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/snackbar.md) and to `CopyButton`. |
 | `csv`       | `CsvOptions`       | Sets the defaults of the CSV download of `DataTable`, such as the delimiter, the encoding and the text of the confirmation dialog. It applies to the functions returned by [`useDataTableDownload()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/data-table.md). |
@@ -227,6 +228,83 @@ Installing `VueCore` also connects the dialogs, windows and snackbars shown from
 Install it without options if you only need this.
 
 To set the options for only a part of the application, `provide` them with `vueCoreOptionsKey` in a component above the components.
+
+**🌐 Translation**
+
+This library works with [vue-i18n](https://vue-i18n.intlify.dev/) (in Composition API mode) for automatic translation, without depending on it.
+
+When your app uses vue-i18n, you can pass translation keys directly as strings to any prop or option that accepts `LabelText`, such as `title` and `label`.
+The library translates them, and the texts follow a change of the language.
+See [Label Helpers](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) for the forms of a text.
+
+```ts
+// 'message.saved' and 'title.member' are translated automatically.
+showSnackbar('message.saved', { title: 'title.member' });
+```
+
+The texts of the components, such as the buttons of a dialog, are English by default and are translated by the keys below.
+`vueCoreMessages` holds the keys with the English texts.
+Spread it into your messages, and translate the texts in the other locales.
+
+```ts
+import { createI18n } from 'vue-i18n';
+import { vueCoreMessages } from '@digitalwalletcorp/vue-core';
+
+const i18n = createI18n({
+  legacy: false,
+  locale: 'en',
+  messages: {
+    en: { ...vueCoreMessages },
+    ja: {
+      'dwui.modal-dialog.yes': 'はい',
+      'dwui.modal-dialog.no': 'いいえ'
+    }
+  }
+});
+```
+
+A text set where the component is used wins, then the application-wide options of `VueCore`, then the translation, and then the English text.
+
+To translate with another i18n library, pass `translate` to `VueCore`.
+It receives a key and the values to put into the message, and returns the key as it is when it has no message for the key.
+
+```ts
+app.use(VueCore, {
+  translate: (key, params) => myI18n.has(key) ? myI18n.translate(key, params) : key
+});
+```
+
+| Key                                    | English |
+| -------------------------------------- | ------- |
+| `dwui.modal-dialog.ok`                 | `OK` |
+| `dwui.modal-dialog.yes`                | `YES` |
+| `dwui.modal-dialog.no`                 | `NO` |
+| `dwui.modal-dialog.cancel`             | `CANCEL` |
+| `dwui.overlay-box.close`               | `Close` |
+| `dwui.floating-component.close`        | `Close` |
+| `dwui.floating-component.copy`         | `Copy` |
+| `dwui.snackbar.clear-all`              | `Clear all` |
+| `dwui.copy-button.copy`                | `Copy` |
+| `dwui.help-popper.help`                | `Help` |
+| `dwui.help-button.help`                | `Help` |
+| `dwui.warning-popper.warning`          | `Warning` |
+| `dwui.dark-mode-selector.dark-mode`    | `Dark mode` |
+| `dwui.data-table.total-count`          | `Total` |
+| `dwui.data-table.total-unit`           | (empty) |
+| `dwui.data-table.limit`                | `Rows per page` |
+| `dwui.data-table.no-data`              | `No data found` |
+| `dwui.data-table.page-number`          | `Page` |
+| `dwui.data-table.download-page`        | `Download this page` |
+| `dwui.data-table.download-all`         | `Download all` |
+| `dwui.data-table.first-page`           | `First page` |
+| `dwui.data-table.previous-page`        | `Previous page` |
+| `dwui.data-table.previous-pages`       | `Previous pages` |
+| `dwui.data-table.next-pages`           | `Next pages` |
+| `dwui.data-table.next-page`            | `Next page` |
+| `dwui.data-table.last-page`            | `Last page` |
+| `dwui.data-table.confirm-download-all` | `This may take a while. Do you want to continue?` |
+| `dwui.data-table.downloading-all`      | `Downloading all data. Please wait a moment.` |
+| `dwui.data-table.download`             | `Download` |
 
 #### 🛠️ Helper Functions
 
@@ -254,12 +332,13 @@ const onClickDelete = async () => {
 | [`downloadDataTablePage()` / `downloadDataTableAll()` / `dataTableToCsv()` / `useDataTableDownload()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/data-table.md) | Saves the rows of a `DataTable` as a CSV file. |
 | [`headersToCsvColumns()` / `rowToCsvColumns()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/data-table.md) | Converts `DataTable` headers and rows into CSV columns. |
 | [`saveFile()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/file.md) | Saves a `Blob`, an `ArrayBuffer` or a data URL as a file through the download of the browser. |
-| [`resolveLabel()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) | Returns the text of a `LabelText`, a string or a function that returns a string. |
+| [`resolveLabel()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) | Resolves a `LabelText` into a string. |
 
 Functions that help you implement components, such as waiting for an element to appear or finding the first field to focus, are listed in [Component Helpers](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/component.md).
 
-Many components and helper functions accept text labels as `LabelText`, which is a `string` or a function `() => string`.
-Passing a function allows for dynamic text that updates with your application's locale, for example when using an i18n library.
+Many components and helper functions accept texts as `LabelText`.
+It can be a `string`, which is translated when it is a translation key of your app, a `{ code, bind }` object for a translation with parameters, or a function.
+This allows texts to follow language changes automatically.
 See [Label Helpers](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) for more details.
 
 #### 🧰 Components

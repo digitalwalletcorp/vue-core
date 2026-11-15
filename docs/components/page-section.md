@@ -26,7 +26,7 @@ A section of a page with a heading.
 
 | Prop          | Type                             | Default     | Description |
 | ------------- | -------------------------------- | ----------- | ----------- |
-| `title`       | `string`                         |             | The heading text. The heading is not rendered when omitted. |
+| `title`       | `LabelText`                      |             | The heading text. The heading is not rendered when omitted. |
 | `icon`        | `'diamond' \| 'circle' \| 'square' \| 'pushpin' \| 'round-pushpin'` | `'diamond'` | The icon before the heading. Use the `#icon` slot for any other icon. |
 | `iconVariant` | `'large' \| 'medium' \| 'small'` |             | The size of `diamond`, `circle` and `square`. The icon's default (`large`) applies when omitted. |
 | `iconColor`   | `string`                         | `#1a44b6` (diamond)<br>`#e78b2f` (circle)<br>`#d13a2b` (square) | The color of `diamond`, `circle` and `square`. |

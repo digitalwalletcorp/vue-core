@@ -29,7 +29,7 @@ Content shorter than the collapsed height will not be shrunk.
 
 | Prop            | Type      | Default | Description |
 | --------------- | --------- | ------- | ----------- |
-| `legend`        | `string`  |         | The legend text. It is rendered as plain text. Use the `#legend` slot for markup. |
+| `legend`        | `LabelText` |         | The legend text. It is rendered as plain text. Use the `#legend` slot for markup. |
 | `disabled`      | `boolean` |         | Disables the form controls in the contents. The toggle in the legend stays usable, so the contents can still be expanded and read. |
 | `initialExpand` | `boolean` | `false` | Shows the contents expanded at first. Used when `expanded` is not bound. |
 | `expanded`      | `boolean` |         | The expanded state. Bind it with `v-model:expanded` to expand or collapse the contents from the parent. |

@@ -6,7 +6,7 @@ copiedMessage を指定すると、コピーした後に snackbar で知らせ�
   <button
     type="button"
     class="dwui-copy-button"
-    :aria-label="slots.default ? undefined : props.label"
+    :aria-label="slots.default ? undefined : resolveLibraryText('dwui.copy-button.copy', props.label)"
     @click="onClickCopy"
   >
     <slot>
@@ -17,20 +17,22 @@ copiedMessage を指定すると、コピーした後に snackbar で知らせ�
 
 <script setup lang="ts">
 import { SvgMemo } from '@digitalwalletcorp/vue-svg-icons';
+import { useLabelResolver } from '@/helpers/label';
 import { useSnackbar } from '@/helpers/snackbar';
+import type { LabelText } from '@/helpers/label';
 
 export interface Props {
   /** コピーする値。関数を渡すとクリック時に呼び出して値を得る */
   value: string | number | (() => string | number);
   /** ボタンの読み上げ名。スロットで文字を渡したときは使わない */
-  label?: string;
-  /** コピーした後に snackbar で表示する文字列。未指定なら表示しない */
-  copiedMessage?: string;
+  label?: LabelText;
+  /** コピーした後に snackbar で表示する文字。未指定なら表示しない */
+  copiedMessage?: LabelText;
   /** copiedMessage の snackbar が自動で閉じるまでの時間(ミリ秒) */
   copiedDuration?: number;
 }
 const props = withDefaults(defineProps<Props>(), {
-  label: 'Copy',
+  label: undefined,
   copiedMessage: undefined,
   copiedDuration: 5000
 });
@@ -50,6 +52,7 @@ export interface Slots {
 const slots = defineSlots<Slots>();
 
 const { showSnackbar } = useSnackbar();
+const { resolveLibraryText } = useLabelResolver();
 
 const onClickCopy = async () => {
   const value = String(typeof props.value === 'function' ? props.value() : props.value);

@@ -23,7 +23,7 @@ The title bar of a page. The contents of the default slot are shown on its right
 
 | Prop    | Type     | Default | Description |
 | ------- | -------- | ------- | ----------- |
-| `title` | `string` |         | The title text. Required. |
+| `title` | `LabelText` |         | The title text. Required. |
 
 > 💡 Non-prop attributes (`class`, `style`, `aria-*`, etc.) are applied directly to the root `<section>` element. Use `style` to change the width of one title bar.
 

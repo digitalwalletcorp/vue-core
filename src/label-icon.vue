@@ -28,13 +28,14 @@
       :class="props.labelClass"
       :style="props.labelStyle"
     >
-      <slot>{{ typeof props.preset?.label === 'function' ? props.preset.label() : props.preset?.label }}</slot>
+      <slot>{{ resolveLabel(props.preset?.label) }}</slot>
     </span>
   </span>
 </template>
 
 <script setup lang="ts">
 import type { ClassValue, Component, StyleValue } from 'vue';
+import { resolveLabel } from '@/helpers/label';
 import type { LabelText } from '@/helpers/label';
 
 /**
@@ -45,7 +46,7 @@ export interface LabelPreset {
   icon: Component;
   /** アイコンに渡すProps */
   iconProps?: Record<string, unknown>;
-  /** ラベル。言語切替に追従させる場合は、描画のたびに呼ばれる関数で渡す */
+  /** ラベル */
   label: LabelText;
 }
 

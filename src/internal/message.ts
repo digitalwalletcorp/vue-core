@@ -1,5 +1,62 @@
+import { isLabelCode, isLabelFunction } from '@/helpers/label';
+import type { LabelText } from '@/helpers/label';
+
 /** オブジェクト・配列を表す JSON 文字列か判定するためのパターン */
 const JSON_LIKE_PATTERN = /^\s*[[{]/;
+
+/** axios が投げるエラーのうち、表示に使う項目 */
+interface AxiosErrorLike {
+  message: string;
+  config?: {
+    method?: string;
+    url?: string;
+  };
+  response?: {
+    status?: number;
+  };
+}
+
+/**
+ * axios が投げるエラーかを判定する
+ *
+ * @param {object} value
+ * @returns {boolean}
+ */
+const isAxiosError = (value: object): value is AxiosErrorLike => {
+  const { isAxiosError: flag, name } = value as Record<string, unknown>;
+  return flag === true || name === 'AxiosError';
+};
+
+/**
+ * axios が投げるエラーを、リクエストの内容が分かる1行のテキストにする
+ *
+ * @param {AxiosErrorLike} error
+ * @returns {string} [メソッド] URL [ステータス] メッセージ。値の無い項目は省く
+ */
+const formatAxiosError = (error: AxiosErrorLike): string => {
+  const parts = [
+    error.config?.method == null ? undefined : `[${error.config.method}]`,
+    error.config?.url,
+    error.response?.status == null ? undefined : `[${error.response.status}]`,
+    error.message
+  ];
+  return parts.filter((part) => part != null && part !== '').join(' ');
+};
+
+/**
+ * ダイアログやウィンドウに渡されたメッセージを、表示する文字列かオブジェクトにする。
+ * LabelText は文字列に解決し、axios が投げるエラーは1行のテキストにする。それ以外のオブジェクトはそのまま返す
+ *
+ * @param {LabelText | object} message
+ * @param {(label: LabelText) => string} resolveLabel LabelText を文字列にする関数
+ * @returns {string | object}
+ */
+export function toMessageContent(message: LabelText | object, resolveLabel: (label: LabelText) => string): string | object {
+  if (typeof message === 'string' || isLabelFunction(message) || isLabelCode(message)) {
+    return resolveLabel(message);
+  }
+  return isAxiosError(message) ? formatAxiosError(message) : message;
+}
 
 /**
  * 文字列またはオブジェクトを、ダイアログやウィンドウに表示するテキストにする

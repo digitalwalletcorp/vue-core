@@ -1,6 +1,7 @@
 import { describe, it, expect, expectTypeOf, beforeEach, afterEach } from 'vitest';
 import { createApp, defineComponent, h, inject, nextTick, ref } from 'vue';
 import { mount, enableAutoUnmount } from '@vue/test-utils';
+import { createI18n } from 'vue-i18n';
 import ModalDialog from '@/modal-dialog.vue';
 import { showConfirmationDialog, showErrorDialog, showInformationDialog, showModalDialog, showWarningDialog } from '@/helpers/modal-dialog';
 import type { ModalDialogResult, ModalDialogType } from '@/helpers/modal-dialog';
@@ -76,7 +77,7 @@ describe('ModalDialog', () => {
       });
       expect(findDialog().classList).toContain('dwui-modal-dialog-confirm');
       const buttons = [...document.body.querySelectorAll('.dwui-modal-dialog-button')].map((element) => element.textContent!.trim());
-      expect(buttons).toEqual(['Yes', 'No']);
+      expect(buttons).toEqual(['YES', 'NO']);
     });
 
     it('uses the given button labels', () => {
@@ -96,7 +97,7 @@ describe('ModalDialog', () => {
         cancelLabel: 'キャンセル'
       });
       const buttons = [...document.body.querySelectorAll('.dwui-modal-dialog-button')];
-      expect(buttons.map((element) => element.textContent!.trim())).toEqual(['Yes', 'No', 'キャンセル']);
+      expect(buttons.map((element) => element.textContent!.trim())).toEqual(['YES', 'NO', 'キャンセル']);
       expect(buttons[2].classList).toContain('dwui-modal-dialog-button-cancel');
     });
 
@@ -144,18 +145,87 @@ describe('ModalDialog', () => {
       };
       const wrapper = mountDialog({
         title: () => texts[locale.value].title,
-        message: [() => texts[locale.value].message, { code: 'E001' }],
+        message: [() => texts[locale.value].message, { status: 'E001' }],
         okLabel: () => texts[locale.value].ok
       });
       expect(wrapper.find('.dwui-modal-dialog-title').text()).toBe('Notice');
       expect(wrapper.find('.dwui-modal-dialog-body p').text()).toBe('Saved');
-      expect(wrapper.find('.dwui-modal-dialog-body pre').text()).toBe('{\n  "code": "E001"\n}');
+      expect(wrapper.find('.dwui-modal-dialog-body pre').text()).toBe('{\n  "status": "E001"\n}');
       expect(wrapper.find('.dwui-modal-dialog-button-ok').text()).toBe('OK');
       locale.value = 'ja';
       await nextTick();
       expect(wrapper.find('.dwui-modal-dialog-title').text()).toBe('お知らせ');
       expect(wrapper.find('.dwui-modal-dialog-body p').text()).toBe('保存しました');
       expect(wrapper.find('.dwui-modal-dialog-button-ok').text()).toBe('了解');
+    });
+
+    it('shows an object that has only code and bind as a paragraph of its code', () => {
+      const wrapper = mountDialog({ message: [{ code: 'E001' }, { code: 'E002', bind: ['a'] }] });
+      expect(wrapper.findAll('.dwui-modal-dialog-body p').map((paragraph) => paragraph.text())).toEqual(['E001', 'E002']);
+      expect(wrapper.find('.dwui-modal-dialog-body pre').exists()).toBe(false);
+    });
+
+    it('shows an error of axios as a line of its request and message', () => {
+      const error = Object.assign(new Error('Request failed with status code 404'), {
+        name: 'AxiosError',
+        isAxiosError: true,
+        config: {
+          method: 'get',
+          url: '/api/users'
+        },
+        response: { status: 404 }
+      });
+      const wrapper = mountDialog({ message: error });
+      expect(wrapper.find('.dwui-modal-dialog-body p').text()).toBe('[get] /api/users [404] Request failed with status code 404');
+    });
+
+    it('translates the title, the messages and the button labels with vue-i18n of the application', async () => {
+      const i18n = createI18n({
+        legacy: false,
+        locale: 'ja',
+        fallbackLocale: 'en',
+        missingWarn: false,
+        fallbackWarn: false,
+        messages: {
+          ja: {
+            title: 'お知らせ',
+            item: { name: '氏名' },
+            message: { confirm: '{0} を更新しますか？' },
+            dwui: {
+              'modal-dialog': {
+                yes: 'はい',
+                no: 'いいえ'
+              }
+            }
+          },
+          en: {
+            title: 'Notice',
+            item: { name: 'Name' },
+            message: { confirm: 'Update {0} ?' }
+          }
+        }
+      });
+      const wrapper = mount(ModalDialog, {
+        props: {
+          open: true,
+          type: 'confirm',
+          title: 'title',
+          message: [{ code: 'message.confirm', bind: ['item.name'] }, 'Plain text', { code: 'E001', detail: 'x' }],
+          noLabel: 'Back'
+        },
+        global: { plugins: [i18n] },
+        attachTo: document.body
+      });
+      expect(wrapper.find('.dwui-modal-dialog-title').text()).toBe('お知らせ');
+      expect(wrapper.findAll('.dwui-modal-dialog-body p').map((paragraph) => paragraph.text())).toEqual(['氏名 を更新しますか？', 'Plain text']);
+      expect(wrapper.find('.dwui-modal-dialog-body pre').text()).toBe('{\n  "code": "E001",\n  "detail": "x"\n}');
+      expect(wrapper.find('.dwui-modal-dialog-button-yes').text()).toBe('はい');
+      expect(wrapper.find('.dwui-modal-dialog-button-no').text()).toBe('Back');
+      i18n.global.locale.value = 'en';
+      await nextTick();
+      expect(wrapper.find('.dwui-modal-dialog-title').text()).toBe('Notice');
+      expect(wrapper.find('.dwui-modal-dialog-body p').text()).toBe('Update Name ?');
+      expect(wrapper.find('.dwui-modal-dialog-button-yes').text()).toBe('YES');
     });
 
     it('shows the title and the message as HTML with html', () => {

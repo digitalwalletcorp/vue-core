@@ -91,7 +91,7 @@ const onChangeSort = async (context: DataTableSortContext) => {
 > `DataTable` is a controlled component. It does not mutate your data directly, handle emitted events (`@emit:change-sort`, `@emit:change-page`, etc.) to update your application state.
 
 > * **Row Selection:** Call `clickRow(row, index)` in your row's `@click` handler. Clicking a row focuses the table, and the `↑` / `↓` keys move the selection while the table has focus. Selection persists across re-fetches if row content is identical. Selection is automatically reset when `loading` changes from `true` to `false`.
-> * **Localization:** Pass strings or reactive getter functions to `labels` and header `label` properties to handle runtime language switches.
+> * **Localization:** Pass translation keys of your app to header `label` properties, and they follow runtime language switches. The texts of the table are translated by the `dwui.data-table.*` keys. See [Translation](https://github.com/digitalwalletcorp/vue-core/blob/main/README.md#%EF%B8%8F-adapting-to-your-application).
 > * **Application-wide Defaults:** You can set `dataTable` in the options of `VueCore` to set default props, such as `labels` and `sortMode`, for all `DataTable` components. Props passed directly to a component will override these defaults. See [Application-wide Options](https://github.com/digitalwalletcorp/vue-core/blob/main/README.md#%EF%B8%8F-adapting-to-your-application).
 > * **Attributes:** Non-prop attributes (`class`, `style`, etc.) fall through to the root `<section>` element.
 
@@ -148,7 +148,7 @@ const onChangeSort = async (context: DataTableSortContext) => {
 | `title`    | `LabelText`                          |            | The `title` attribute of the header cell. |
 | `csv`      | `boolean \| DataTableCsvColumn<T>[]` |            | CSV export column definition. Set `true` to export `id` under `label`. Omit to exclude. |
 
-[`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) is `string | (() => string)`. A function is called each time the table is rendered, so the text follows a change of the language.
+[`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) is a string, a `{ code, bind }` object or a function. A string that is a translation key of your app is translated.
 
 **Column Widths**
 
@@ -202,6 +202,7 @@ The width of column X in a table of four columns, where the other three have `wi
 **`DataTableLabels`**
 
 Each property takes a `LabelText`.
+A property that is not set is translated by its key, and the default is the English text.
 
 | Property       | Default                | Description |
 | -------------- | ---------------------- | ----------- |
@@ -291,8 +292,8 @@ The file starts with a BOM, and the lines end with CRLF, so that spreadsheet app
 | `encoding`       | `'utf-16' \| 'utf-8'`                          | `'utf-16'`                                      | The encoding of the file. |
 | `formatValue`    | `(value: unknown) => unknown`                  |                                                 | Converts each cell value before it is written, for example to translate a message key. |
 | `confirm`        | `boolean \| string \| (() => boolean \| string)` | `false`                                       | `downloadDataTableAll()` only. Asks the user before loading when `true` or a string. A string is used as the text of the dialog, and a function is called to decide. |
-| `confirmMessage` | `LabelText`                                    | `'This may take a while. Do you want to continue?'` | `downloadDataTableAll()` only. The text of the dialog when `confirm` is `true`. A function is called each time the dialog is shown, so a change of the language is followed. |
-| `progress`       | `LabelText \| false`                           | `'Downloading all data. Please wait a moment.'` | `downloadDataTableAll()` only. The snackbar shown while loading. `false` shows none. A function is called each time the snackbar is shown, so a change of the language is followed. |
+| `confirmMessage` | `LabelText`                                    | `'This may take a while. Do you want to continue?'` | `downloadDataTableAll()` only. The text of the dialog when `confirm` is `true`. Translated by `dwui.data-table.confirm-download-all`. |
+| `progress`       | `LabelText \| false`                           | `'Downloading all data. Please wait a moment.'` | `downloadDataTableAll()` only. The snackbar shown while loading. `false` shows none. Translated by `dwui.data-table.downloading-all`. |
 | `timezone`       | `string \| false`                              |                                                 | `downloadDataTableAll()` only. The timezone of the time on the snackbar. Without it, the time is shown in UTC. `false` shows no time. |
 
 ###### useDataTableDownload()

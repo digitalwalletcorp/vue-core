@@ -80,9 +80,9 @@ It returns a handle to close the window or switch its loading.
 ##### 🛠️ showFloatingMessage()
 
 Shows a string or an object in a window.
-The message can also be a function that returns a string. It is called each time the window is rendered, so the message follows a change of the language, and the copy button copies its current value.
+A string that is a translation key of your app is translated, so the message follows a change of the language, and the copy button copies the text as it is shown.
 The header has a copy button that copies the message.
-An object is shown as formatted text that cannot be parsed back as JSON.
+An object is shown as formatted text that cannot be parsed back as JSON. An object that has only `code`, or only `code` and `bind`, is translated as a [`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) instead.
 
 ```ts
 import { showFloatingMessage } from '@digitalwalletcorp/vue-core';
@@ -105,9 +105,9 @@ Both functions take the same options, except that `html` is only for `showFloati
 | `anchor`          | `HTMLElement`                         |           | The element to open the window below. |
 | `center`          | `boolean`                             | `false`   | Opens the window at the center of the screen. |
 | `dragMode`        | `'body' \| 'header'`                  |           | Where to grab the window to move it. `header` moves it by the header only, and `body` by the whole window. Without it, the window cannot be moved. With `body`, the contents cannot be scrolled by touch, because dragging the contents moves the window. |
-| `closeLabel`      | `LabelText`                           | `'Close'` | The accessible name of the close button. |
+| `closeLabel`      | `LabelText`                           | `'Close'` | The accessible name of the close button. Translated by `dwui.floating-component.close`. |
 | `copyValue`       | `string \| number \| (() => string \| number)` |           | Adds a copy button to the header that copies this value. Passing a function defers evaluation until the moment of click (lazy evaluation). |
-| `copyLabel`       | `LabelText`                           | `'Copy'`  | The accessible name of the copy button. |
+| `copyLabel`       | `LabelText`                           | `'Copy'`  | The accessible name of the copy button. Translated by `dwui.floating-component.copy`. |
 | `html`            | `boolean`                             | `false`   | Shows the string as HTML. An object is shown as formatted text either way. |
 | `closeOnDblClick` | `boolean`                             | `false`   | Closes the window when it is double-clicked. |
 | `lockScroll`      | `boolean`                             | `false`   | Stops the page behind the window from scrolling while the window is open. |
@@ -119,7 +119,7 @@ Both functions take the same options, except that `html` is only for `showFloati
 | `appContext`      | `AppContext`                          |           | The context of your app. Without it, the app that installed `VueCore` is used. Pass this to use another app, or when `VueCore` is not installed and the component inside the window uses app-level plugins or `provide`d values (e.g., i18n, a store). `useFloatingComponent()` passes it for you. |
 | `onClose`         | `() => void`                          |           | Called once the window has been removed from the page, whether it was closed from the handle, by the user, or by `closeAllFloatingComponents()`. |
 
-[`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) is `string | (() => string)`. A function is called each time the window is rendered.
+[`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) is a string, a `{ code, bind }` object or a function. A string that is a translation key of your app is translated.
 
 ##### 🧩 useFloatingComponent()
 

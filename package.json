@@ -1,6 +1,6 @@
 {
   "name": "@digitalwalletcorp/vue-core",
-  "version": "1.6.15",
+  "version": "1.7.0",
   "type": "module",
   "description": "Basic UI components for Vue 3",
   "main": "lib/index.cjs",
@@ -115,6 +115,7 @@
     "vitest": "3.2.4",
     "vue": "^3.5.29",
     "vue-eslint-parser": "10.4.1",
+    "vue-i18n": "^11.4.20",
     "vue-tsc": "3.1.5"
   },
   "resolutions": {

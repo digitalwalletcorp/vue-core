@@ -38,9 +38,9 @@ While the box is open, the page behind it does not scroll.
 | `dragMode`        | `'body' \| 'header'` |           | Where to grab the window to move it. `header` moves it by the header only, and `body` by the whole window. Without it, the window cannot be moved. |
 | `closeOnBackdrop` | `boolean`            | `false`   | Closes the box when the backdrop is clicked. |
 | `loading`         | `boolean`            | `false`   | Covers the window with a dimmed layer and a spinner, so its contents cannot be used. |
-| `closeLabel`      | `LabelText`          | `'Close'` | The accessible name of the close button. |
+| `closeLabel`      | `LabelText`          | `'Close'` | The accessible name of the close button. Translated by `dwui.overlay-box.close`. |
 
-[`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) is `string | (() => string)`. A function is called each time the box is rendered.
+[`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) is a string, a `{ code, bind }` object or a function. A string that is a translation key of your app is translated.
 
 ##### 📤 Events
 

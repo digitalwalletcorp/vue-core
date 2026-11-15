@@ -48,8 +48,8 @@ const longText = 'Lorem ipsum dolor sit amet, ...';
 | `initialExpand`  | `boolean`     | `false` | Shows the contents expanded at first. Used when `expanded` is not bound. |
 | `expanded`       | `boolean`     |         | The expanded state. Bind it with `v-model:expanded` to expand or collapse the contents from the parent. |
 | `noGradient`     | `boolean`     |         | Does not fade the bottom of the collapsed contents. |
-| `expandLabel`    | `string`      |         | The label of the toggle while collapsed. |
-| `collapseLabel`  | `string`      |         | The label of the toggle while expanded. |
+| `expandLabel`    | `LabelText`   |         | The label of the toggle while collapsed. |
+| `collapseLabel`  | `LabelText`   |         | The label of the toggle while expanded. |
 | `expandPreset`   | `LabelPreset` |         | The icon and label of the toggle while collapsed. |
 | `collapsePreset` | `LabelPreset` |         | The icon and label of the toggle while expanded. |
 

@@ -1,9 +1,9 @@
 import { h } from 'vue';
 import type { AppContext, ClassValue, Component, StyleValue, VNode } from 'vue';
 import FloatingComponent from '@/internal/floating-component.vue';
-import { isLabelFunction } from '@/helpers/label';
+import { resolveLabel } from '@/helpers/label';
 import type { LabelText } from '@/helpers/label';
-import { toMessageText } from '@/internal/message';
+import { toMessageContent, toMessageText } from '@/internal/message';
 import { mountWindow, unwrapProps, useWindowOwner } from '@/internal/window-control';
 import type { MovableWindowContentProps, MovableWindowDragMode, MovableWindowHandle } from '@/internal/window-control';
 
@@ -14,7 +14,7 @@ export type FloatingComponentContentProps = MovableWindowContentProps;
 export type FloatingComponentHandle = MovableWindowHandle;
 
 export interface ShowFloatingComponentOptions {
-  /** 見出し。言語切替に追従させる場合は関数で渡す */
+  /** 見出し */
   title?: LabelText;
   /** この要素の下に開く。下に収まらなければ上に開く。未指定ならページの表示中の左上に開く */
   anchor?: HTMLElement;
@@ -22,11 +22,11 @@ export interface ShowFloatingComponentOptions {
   center?: boolean;
   /** ドラッグで移動するときに掴む範囲 */
   dragMode?: MovableWindowDragMode;
-  /** 閉じるボタンの読み上げ名。言語切替に追従させる場合は関数で渡す */
+  /** 閉じるボタンの読み上げ名 */
   closeLabel?: LabelText;
   /** 見出しにコピーボタンを置き、この値をコピーする。関数を渡すとクリック時に呼び出して値を得る */
   copyValue?: string | number | (() => string | number);
-  /** コピーボタンの読み上げ名。言語切替に追従させる場合は関数で渡す */
+  /** コピーボタンの読み上げ名 */
   copyLabel?: LabelText;
   /** ウィンドウのダブルクリックで閉じる */
   closeOnDblClick?: boolean;
@@ -76,8 +76,6 @@ const mountFloatingComponent = (
 ): FloatingComponentHandle => {
   const { appContext, onClose, ...windowProps } = options ?? {};
   return mountWindow((stateProps, handle) => h(FloatingComponent, {
-    closeLabel: 'Close',
-    copyLabel: 'Copy',
     closeOnDblClick: false,
     lockScroll: false,
     ...windowProps,
@@ -94,20 +92,20 @@ const renderComponent = (component: Component, props?: Record<string, unknown>) 
   });
 };
 
-/** showFloatingMessage に渡すメッセージ。オブジェクトは整形した JSON で表示する。言語切替に追従させる場合は、描画のたびに呼ばれる関数で渡す */
-export type FloatingMessage = string | object | (() => string);
+/** showFloatingMessage に渡すメッセージ。LabelCode 以外のオブジェクトは整形した JSON で表示する */
+export type FloatingMessage = LabelText | object;
 
 const renderMessage = (message: FloatingMessage, html: boolean | undefined) => (): VNode => {
-  const content = isLabelFunction(message) ? message() : message;
+  const content = toMessageContent(message, (label) => resolveLabel(label));
   if (html && typeof content === 'string') {
     return h('div', { class: 'dwui-floating-component-message', innerHTML: content });
   }
   return h('div', { class: 'dwui-floating-component-message' }, toMessageText(content));
 };
 
-/** showFloatingMessage のコピーボタンがコピーする値。関数のメッセージはクリック時に呼び出す */
-const copyValueOf = (message: FloatingMessage): string | (() => string) => {
-  return isLabelFunction(message) ? message : toMessageText(message);
+/** showFloatingMessage のコピーボタンがコピーする値。クリック時に、表示と同じ文字列にする */
+const copyValueOf = (message: FloatingMessage): () => string => {
+  return () => toMessageText(toMessageContent(message, (label) => resolveLabel(label)));
 };
 
 /**

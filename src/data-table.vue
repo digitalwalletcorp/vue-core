@@ -143,9 +143,9 @@ import type { ClassValue, StyleValue } from 'vue';
 import { SvgPointingTriangle } from '@digitalwalletcorp/vue-svg-icons';
 import DataTableControls from '@/internal/data-table-controls.vue';
 import { compareValues, getValueByPath, stringifyValue } from '@/helpers/data-table';
-import { resolveLabel } from '@/helpers/label';
+import { useLabelResolver } from '@/helpers/label';
 import { vueCoreOptionsKey } from '@/helpers/vue-core-options';
-import type { DataTableOptions } from '@/helpers/vue-core-options';
+import type { DataTableOptions, VueCoreMessageKey } from '@/helpers/vue-core-options';
 import type { DataTableControlsPlacement, DataTableHeader, DataTableLabels, DataTableLayout, DataTableResolvedLabels, DataTableSortContext, DataTableSortMode } from '@/helpers/data-table';
 
 /**
@@ -279,6 +279,7 @@ const emit = defineEmits<Emits<T>>();
 defineSlots<Slots<T>>();
 
 const appOptions = inject(vueCoreOptionsKey, {});
+const { resolveLabel, resolveLibraryText } = useLabelResolver();
 
 const refContent = ref<HTMLDivElement>();
 const refThead = ref<HTMLTableSectionElement>();
@@ -340,27 +341,28 @@ const settings = computed((): DataTableSettings => {
   return resolved;
 });
 
+/** 文言の項目と、ライブラリの文言のキーの対応 */
+const LABEL_MESSAGE_KEYS: Record<keyof DataTableLabels, VueCoreMessageKey> = {
+  totalCount: 'dwui.data-table.total-count',
+  totalUnit: 'dwui.data-table.total-unit',
+  limit: 'dwui.data-table.limit',
+  noData: 'dwui.data-table.no-data',
+  pageNumber: 'dwui.data-table.page-number',
+  downloadPage: 'dwui.data-table.download-page',
+  downloadAll: 'dwui.data-table.download-all',
+  firstPage: 'dwui.data-table.first-page',
+  previousPage: 'dwui.data-table.previous-page',
+  previousPages: 'dwui.data-table.previous-pages',
+  nextPages: 'dwui.data-table.next-pages',
+  nextPage: 'dwui.data-table.next-page',
+  lastPage: 'dwui.data-table.last-page'
+};
+
+/** 表示する文言。props、vueCoreOptionsKey の dataTable、アプリの翻訳、英語の既定の順に、指定のあるものを使う */
 const labels = computed((): DataTableResolvedLabels => {
-  const merged: Required<DataTableLabels> = {
-    totalCount: 'Total',
-    totalUnit: '',
-    limit: 'Rows per page',
-    noData: 'No data found',
-    pageNumber: 'Page',
-    downloadPage: 'Download this page',
-    downloadAll: 'Download all',
-    firstPage: 'First page',
-    previousPage: 'Previous page',
-    previousPages: 'Previous pages',
-    nextPages: 'Next pages',
-    nextPage: 'Next page',
-    lastPage: 'Last page',
-    ...appOptions.dataTable?.labels,
-    ...props.labels
-  };
   const resolved = {} as DataTableResolvedLabels;
-  for (const key of Object.keys(merged) as (keyof DataTableLabels)[]) {
-    resolved[key] = resolveLabel(merged[key]);
+  for (const [key, messageKey] of Object.entries(LABEL_MESSAGE_KEYS) as [keyof DataTableLabels, VueCoreMessageKey][]) {
+    resolved[key] = resolveLibraryText(messageKey, props.labels?.[key] ?? appOptions.dataTable?.labels?.[key]);
   }
   return resolved;
 });

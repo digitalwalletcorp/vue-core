@@ -11,7 +11,7 @@
       >
         <slot name="icon" />
       </template>
-      {{ props.title }}
+      {{ resolveLabel(props.title) }}
     </LabelIcon>
     <span
       v-if="slots.default != null"
@@ -24,10 +24,12 @@
 
 <script setup lang="ts">
 import LabelIcon from '@/label-icon.vue';
+import { resolveLabel } from '@/helpers/label';
+import type { LabelText } from '@/helpers/label';
 
 export interface Props {
   /** タイトルの文字 */
-  title: string;
+  title: LabelText;
 }
 const props = defineProps<Props>();
 

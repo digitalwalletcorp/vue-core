@@ -1,31 +1,40 @@
 #### Label Helpers
 
-The type and the function for texts that can follow a change of the language.
+The type and the function for the texts that the components show.
 
 ```ts
 import { resolveLabel } from '@digitalwalletcorp/vue-core';
-import type { LabelText } from '@digitalwalletcorp/vue-core';
+import type { LabelCode, LabelText } from '@digitalwalletcorp/vue-core';
 ```
 
 ##### 🔤 LabelText
 
-`LabelText` is `string | (() => string)`.
-The texts that the components and the helper functions show, such as the title of a dialog, the message of a snackbar and the label of a `DataTable` header, take this type.
-A string is shown as it is.
-A function is called each time the text is rendered, so a text that reads the locale of your app follows a change of the language while it is shown.
+The texts that the components and the helper functions show, such as the title of a dialog, the message of a snackbar and the label of a `DataTable` header, take a `LabelText`.
+Pass a translation key of your app, and the text is translated and follows a change of the language.
 
 ```ts
-import { useI18n } from 'vue-i18n';
 import { showConfirmationDialog } from '@digitalwalletcorp/vue-core';
 
-const { t } = useI18n();
-
-const result = await showConfirmationDialog(() => t('message.confirm-delete'), {
-  title: () => t('title.delete'),
-  yesLabel: () => t('button.yes'),
-  noLabel: () => t('button.no')
+const result = await showConfirmationDialog({ code: 'message.confirm-delete', bind: [userName] }, {
+  title: 'title.delete'
 });
 ```
+
+| Form | Shown as |
+| ---- | -------- |
+| `string` | The translation when the string is a translation key of your app. Otherwise the string as it is. |
+| `{ code: string; bind?: unknown[] }` (`LabelCode`) | The translation of `code` with the values of `bind` put into the message. A string in `bind` is also translated when it is a translation key. When `code` is not a translation key, `code` is shown as it is. |
+| `() => string` | The string that the function returns, as it is. The function is called each time the text is rendered. |
+
+The translation works when your app uses [vue-i18n](https://vue-i18n.intlify.dev/) with the Composition API mode (`legacy: false`) and the global injection, which is on by default.
+No setting is needed for the components in your templates.
+For the dialogs, windows and snackbars shown from code, install the [`VueCore`](https://github.com/digitalwalletcorp/vue-core/blob/main/README.md#%EF%B8%8F-adapting-to-your-application) plugin.
+Without vue-i18n, every text is shown as it is.
+To translate with another i18n library, pass `translate` to `VueCore`.
+
+> 💡 **Usage Notes**
+> * A string that only happens to be the same as a translation key is also translated. Pass a function to show such a string as it is.
+> * Use a function for a text that is built from several translations, such as `` () => `${t('item.name')}: ${name}` ``.
 
 ##### 🛠️ resolveLabel()
 
@@ -47,7 +56,7 @@ const props = defineProps<{ label?: LabelText }>();
 
 | Parameter | Type        | Default | Description |
 | --------- | ----------- | ------- | ----------- |
-| `label`   | `LabelText` |         | The text, or the function that returns it. |
+| `label`   | `LabelText` |         | The text. |
 
 | Returns  | Description |
 | -------- | ----------- |

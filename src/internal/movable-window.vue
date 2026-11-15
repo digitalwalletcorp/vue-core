@@ -34,7 +34,7 @@
           type="button"
           class="dwui-movable-window-close-button"
           :class="`${props.name}-close-button`"
-          :aria-label="resolveLabel(props.closeLabel)"
+          :aria-label="props.closeLabel"
           @click="emit('emit:close')"
         >
           <SvgNegativeSquaredCrossMark />
@@ -78,9 +78,7 @@
 import { computed, ref, useId } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
 import { SvgCornerDiagonal, SvgNegativeSquaredCrossMark } from '@digitalwalletcorp/vue-svg-icons';
-import { resolveLabel } from '@/helpers/label';
 import { useMovableWindow } from '@/internal/use-movable-window';
-import type { LabelText } from '@/helpers/label';
 import type { MovableWindowCorner } from '@/internal/use-movable-window';
 import type { MovableWindowDragMode } from '@/internal/window-control';
 
@@ -91,8 +89,8 @@ interface Props {
   dragMode?: MovableWindowDragMode;
   /** ウィンドウに暗幕とスピナーを重ね、中身を操作できなくする */
   loading: boolean;
-  /** 閉じるボタンの読み上げ名。言語切替に追従させる場合は関数で渡す */
-  closeLabel: LabelText;
+  /** 閉じるボタンの読み上げ名 */
+  closeLabel: string;
   /** ドラッグ終了時に下端も画面内へ戻す */
   clampBottom: boolean;
   /** 見出しに付けるクラス */
