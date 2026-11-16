@@ -47,7 +47,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import MovableWindow from '@/internal/movable-window.vue';
 import { useLabelResolver } from '@/helpers/label';
 import { openedOverlayBoxes } from '@/helpers/overlay-box';
-import { nextWindowOrder } from '@/internal/window-control';
+import { bringWindowToFront, releaseWindowOrder } from '@/internal/window-control';
 import type { LabelText } from '@/helpers/label';
 import type { MovableWindowDragMode } from '@/internal/window-control';
 
@@ -129,6 +129,7 @@ const onAfterLeaveOverlayBox = (): void => {
 };
 
 const removeFromOpenedBoxes = (): void => {
+  releaseWindowOrder(order);
   const index = openedOverlayBoxes.indexOf(boxKey);
   if (0 <= index) {
     openedOverlayBoxes.splice(index, 1);
@@ -136,7 +137,7 @@ const removeFromOpenedBoxes = (): void => {
 };
 
 const activate = (): void => {
-  order.value = nextWindowOrder();
+  bringWindowToFront(order);
   const movable = refWindow.value;
   const rect = movable?.element?.getBoundingClientRect();
   if (movable) {

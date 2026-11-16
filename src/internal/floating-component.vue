@@ -45,13 +45,13 @@ OverlayBox とは開いた順に重なり、後から開いたものが前面に
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
 import CopyButton from '@/copy-button.vue';
 import { useLabelResolver } from '@/helpers/label';
 import { computeAnchoredPosition } from '@/internal/anchored-position';
 import MovableWindow from '@/internal/movable-window.vue';
-import { nextWindowOrder } from '@/internal/window-control';
+import { bringWindowToFront, releaseWindowOrder } from '@/internal/window-control';
 import type { LabelText } from '@/helpers/label';
 import type { MovableWindowDragMode } from '@/internal/window-control';
 
@@ -101,10 +101,11 @@ const emit = defineEmits<Emits>();
 const { resolveLabel, resolveLibraryText } = useLabelResolver();
 
 const refWindow = ref<InstanceType<typeof MovableWindow>>();
-const order = ref(nextWindowOrder());
+const order = ref(0);
+bringWindowToFront(order);
 
 const onPointerDownWindow = (): void => {
-  order.value = nextWindowOrder();
+  bringWindowToFront(order);
 };
 
 const onDblClickWindow = (): void => {
@@ -173,6 +174,10 @@ onMounted(() => {
   if (props.open) {
     place();
   }
+});
+
+onBeforeUnmount(() => {
+  releaseWindowOrder(order);
 });
 </script>
 

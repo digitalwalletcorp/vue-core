@@ -417,6 +417,18 @@ describe('FloatingComponent', () => {
       expect(order(second) < order(first)).toBe(true);
     });
 
+    it('keeps the order within the number of open windows', async () => {
+      showFloatingComponent(Content);
+      showFloatingComponent(Content);
+      const [first, second] = windows();
+      for (let i = 0; i < 5; i++) {
+        first.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+        second.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      }
+      await nextTick();
+      expect([order(first), order(second)]).toEqual([1, 2]);
+    });
+
     it('puts a window opened from an OverlayBox in front of the box', async () => {
       showOverlayBox(Content);
       await nextTick();

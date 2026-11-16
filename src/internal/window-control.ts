@@ -1,5 +1,5 @@
 import { defineComponent, getCurrentInstance, h, onBeforeUnmount, ref, render, unref } from 'vue';
-import type { AppContext, VNode } from 'vue';
+import type { AppContext, Ref, VNode } from 'vue';
 import { getDefaultAppContext } from '@/helpers/vue-core-options';
 
 /** ドラッグで移動するときに掴む範囲。body はウィンドウ全体、header は見出しだけ */
@@ -21,16 +21,45 @@ export interface MovableWindowHandle {
   setLoading: (loading: boolean) => void;
 }
 
-let lastOrder = 0;
+/** 開いているウィンドウ(OverlayBox / FloatingComponent)の重なり順。背面から前面の順に並べる */
+const windowOrders: Ref<number>[] = [];
 
 /**
- * ウィンドウ(OverlayBox / FloatingComponent)の重なり順を返す。後から呼んだものほど大きく、前面に出る
- *
- * @returns {number}
+ * 重なり順を 1 からの連番に振り直す。
+ * 番号を増やし続けると z-index が他の階層(snackbar など)に届くため、開いているウィンドウの数に収める
  */
-export const nextWindowOrder = (): number => {
-  lastOrder += 1;
-  return lastOrder;
+const renumberWindowOrders = (): void => {
+  windowOrders.forEach((order, index) => {
+    order.value = index + 1;
+  });
+};
+
+/**
+ * ウィンドウを最前面にする。開いたときと、押されたときに呼ぶ
+ *
+ * @param {Ref<number>} order ウィンドウの重なり順。最前面の番号に書き換える
+ */
+export const bringWindowToFront = (order: Ref<number>): void => {
+  const index = windowOrders.indexOf(order);
+  if (0 <= index) {
+    windowOrders.splice(index, 1);
+  }
+  windowOrders.push(order);
+  renumberWindowOrders();
+};
+
+/**
+ * 閉じたウィンドウを重なり順から外す。
+ * 閉じるアニメーションの間に背面へ回らないよう、外したウィンドウ自身の番号は変えない
+ *
+ * @param {Ref<number>} order ウィンドウの重なり順
+ */
+export const releaseWindowOrder = (order: Ref<number>): void => {
+  const index = windowOrders.indexOf(order);
+  if (0 <= index) {
+    windowOrders.splice(index, 1);
+    renumberWindowOrders();
+  }
 };
 
 /** ウィンドウのコンポーネントに渡す、開閉とローディングの props とリスナー */
