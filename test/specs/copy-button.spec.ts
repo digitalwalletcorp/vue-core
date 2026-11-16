@@ -22,12 +22,44 @@ describe('CopyButton', () => {
     await flushPromises();
   });
 
-  it('renders a non-submit button with the memo icon', () => {
+  it('renders a focusable element of the button role with the memo icon', () => {
     const wrapper = mount(CopyButton, { props: { value: 'abc' } });
-    expect(wrapper.element.tagName).toBe('BUTTON');
-    expect(wrapper.attributes('type')).toBe('button');
+    expect(wrapper.element.tagName).toBe('SPAN');
+    expect(wrapper.attributes('role')).toBe('button');
+    expect(wrapper.attributes('tabindex')).toBe('0');
+    expect(wrapper.attributes('aria-disabled')).toBeUndefined();
     expect(wrapper.classes()).toEqual(['dwui-copy-button']);
     expect(wrapper.find('svg').exists()).toBe(true);
+  });
+
+  it('copies the value with the Enter key and the Space key', async () => {
+    const wrapper = mount(CopyButton, { props: { value: 'abc' } });
+    await wrapper.trigger('keydown', { key: 'Enter' });
+    await wrapper.trigger('keydown', { key: ' ' });
+    await flushPromises();
+    expect(writeText).toHaveBeenCalledTimes(2);
+  });
+
+  it('stays usable in a disabled fieldset', async () => {
+    const wrapper = mount({
+      components: { CopyButton },
+      template: '<fieldset disabled><CopyButton value="abc" /></fieldset>'
+    }, { attachTo: document.body });
+    wrapper.find<HTMLElement>('.dwui-copy-button').element.click();
+    await flushPromises();
+    expect(writeText).toHaveBeenCalledWith('abc');
+    wrapper.unmount();
+  });
+
+  it('does not copy and leaves the tab order when disabled is true', async () => {
+    const wrapper = mount(CopyButton, { props: { value: 'abc', disabled: true } });
+    expect(wrapper.attributes('aria-disabled')).toBe('true');
+    expect(wrapper.attributes('tabindex')).toBeUndefined();
+    await wrapper.trigger('click');
+    await wrapper.trigger('keydown', { key: 'Enter' });
+    await flushPromises();
+    expect(writeText).not.toHaveBeenCalled();
+    expect(wrapper.emitted('emit:copy')).toBeUndefined();
   });
 
   it('copies the value as a string and emits copied', async () => {
@@ -62,14 +94,10 @@ describe('CopyButton', () => {
   it('passes attributes through to the button', async () => {
     const wrapper = mount(CopyButton, {
       props: { value: 'abc' },
-      attrs: { class: 'ml4', title: 'Copy', disabled: true }
+      attrs: { class: 'ml4', title: 'Copy' }
     });
     expect(wrapper.classes()).toEqual(['dwui-copy-button', 'ml4']);
     expect(wrapper.attributes('title')).toBe('Copy');
-    expect(wrapper.attributes('disabled')).toBeDefined();
-    await wrapper.trigger('click');
-    await flushPromises();
-    expect(writeText).not.toHaveBeenCalled();
   });
 
   it('names the button with label only while it shows the default icon', () => {

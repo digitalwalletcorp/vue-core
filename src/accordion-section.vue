@@ -17,12 +17,15 @@
       v-if="shrinkable"
       class="dwui-accordion-section-control"
     >
-      <button
-        type="button"
+      <span
+        role="button"
         class="dwui-accordion-section-toggle"
-        :disabled="props.disabled"
+        :tabindex="props.disabled ? undefined : 0"
+        :aria-disabled="props.disabled || undefined"
         :aria-expanded="expanded"
         @click.stop="onClickToggle"
+        @keydown.enter.prevent="onClickToggle"
+        @keydown.space.prevent="onClickToggle"
       >
         <LabelIcon v-if="toggleIcon() != null || toggleLabel != null">
           <template
@@ -45,7 +48,7 @@
           v-else
           :direction="expanded ? 'up' : 'down'"
         />
-      </button>
+      </span>
     </div>
   </div>
 </template>
@@ -134,6 +137,9 @@ const toggleLabel = computed((): string | undefined => {
 });
 
 const onClickToggle = () => {
+  if (props.disabled) {
+    return;
+  }
   expanded.value = !expanded.value;
 };
 </script>
@@ -180,14 +186,11 @@ const onClickToggle = () => {
 :where(.dwui-accordion-section-toggle) {
   display: inline-flex;
   align-items: center;
-  padding: 0;
-  border: none;
-  background: none;
-  color: inherit;
   cursor: pointer;
+  user-select: none;
 }
 
-:where(.dwui-accordion-section-toggle:disabled) {
+:where(.dwui-accordion-section-toggle[aria-disabled='true']) {
   opacity: 0.6;
   cursor: not-allowed;
 }

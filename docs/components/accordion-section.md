@@ -44,7 +44,7 @@ const longText = 'Lorem ipsum dolor sit amet, ...';
 
 | Prop            | Type          | Default | Description |
 | --------------- | ------------- | ------- | ----------- |
-| `disabled`       | `boolean`     |         | Disables the toggle. |
+| `disabled`       | `boolean`     |         | Disables the toggle. The toggle remains usable inside a disabled `<fieldset>` unless this prop is set to true. |
 | `initialExpand`  | `boolean`     | `false` | Shows the contents expanded at first. Used when `expanded` is not bound. |
 | `expanded`       | `boolean`     |         | The expanded state. Bind it with `v-model:expanded` to expand or collapse the contents from the parent. |
 | `noGradient`     | `boolean`     |         | Does not fade the bottom of the collapsed contents. |

@@ -41,31 +41,31 @@ describe('AccordionSection', () => {
     it('follows v-model:expanded and asks the parent to update it', async () => {
       const onUpdate = vi.fn();
       const wrapper = await mountShrinkable({ props: { expanded: false, 'onUpdate:expanded': onUpdate } });
-      expect(wrapper.find('button').attributes('aria-expanded')).toBe('false');
-      await wrapper.find('button').trigger('click');
+      expect(wrapper.find('[role="button"]').attributes('aria-expanded')).toBe('false');
+      await wrapper.find('[role="button"]').trigger('click');
       expect(onUpdate).toHaveBeenCalledExactlyOnceWith(true);
-      expect(wrapper.find('button').attributes('aria-expanded')).toBe('false');
+      expect(wrapper.find('[role="button"]').attributes('aria-expanded')).toBe('false');
 
       await wrapper.setProps({ expanded: true });
-      expect(wrapper.find('button').attributes('aria-expanded')).toBe('true');
+      expect(wrapper.find('[role="button"]').attributes('aria-expanded')).toBe('true');
       expect(wrapper.find('.dwui-accordion-section-contents').classes()).toContain('dwui-expanded');
     });
 
     it('is collapsed by default and expanded when initialExpand is true', async () => {
       const collapsed = await mountShrinkable();
-      expect(collapsed.find('button').attributes('aria-expanded')).toBe('false');
+      expect(collapsed.find('[role="button"]').attributes('aria-expanded')).toBe('false');
       expect(collapsed.find('.dwui-accordion-section-contents').classes()).toContain('dwui-shrunk');
 
       const expanded = await mountShrinkable({ props: { initialExpand: true } });
-      expect(expanded.find('button').attributes('aria-expanded')).toBe('true');
+      expect(expanded.find('[role="button"]').attributes('aria-expanded')).toBe('true');
       expect(expanded.find('.dwui-accordion-section-contents').classes()).toContain('dwui-expanded');
     });
 
     it('toggles the contents', async () => {
       const wrapper = await mountShrinkable();
-      await wrapper.find('button').trigger('click');
+      await wrapper.find('[role="button"]').trigger('click');
       expect(wrapper.find('.dwui-accordion-section-contents').classes()).toContain('dwui-expanded');
-      await wrapper.find('button').trigger('click');
+      await wrapper.find('[role="button"]').trigger('click');
       expect(wrapper.find('.dwui-accordion-section-contents').classes()).toContain('dwui-shrunk');
     });
 
@@ -74,7 +74,7 @@ describe('AccordionSection', () => {
       const wrapper = mount(AccordionSection);
       resize(30);
       await nextTick();
-      expect(wrapper.find('button').exists()).toBe(false);
+      expect(wrapper.find('[role="button"]').exists()).toBe(false);
       expect(wrapper.find('.dwui-accordion-section-contents').classes()).not.toContain('dwui-shrunk');
     });
 
@@ -84,11 +84,11 @@ describe('AccordionSection', () => {
       // 隠れたタブの中にあるなど、表示されていない間は高さが0になる
       resize(0);
       await nextTick();
-      expect(wrapper.find('button').exists()).toBe(false);
+      expect(wrapper.find('[role="button"]').exists()).toBe(false);
 
       resize(100);
       await nextTick();
-      expect(wrapper.find('button').exists()).toBe(true);
+      expect(wrapper.find('[role="button"]').exists()).toBe(true);
     });
 
     it('marks the contents not to be faded when noGradient is true', async () => {
@@ -98,46 +98,61 @@ describe('AccordionSection', () => {
 
     it('disables the toggle', async () => {
       const wrapper = await mountShrinkable({ props: { disabled: true } });
-      expect(wrapper.find('button').attributes('disabled')).toBeDefined();
+      const toggle = wrapper.find('[role="button"]');
+      expect(toggle.attributes('aria-disabled')).toBe('true');
+      expect(toggle.attributes('tabindex')).toBeUndefined();
+      await toggle.trigger('click');
+      await toggle.trigger('keydown', { key: 'Enter' });
+      expect(toggle.attributes('aria-expanded')).toBe('false');
+    });
+
+    it('toggles with the Enter key and the Space key', async () => {
+      const wrapper = await mountShrinkable();
+      const toggle = wrapper.find('[role="button"]');
+      expect(toggle.attributes('tabindex')).toBe('0');
+      await toggle.trigger('keydown', { key: 'Enter' });
+      expect(toggle.attributes('aria-expanded')).toBe('true');
+      await toggle.trigger('keydown', { key: ' ' });
+      expect(toggle.attributes('aria-expanded')).toBe('false');
     });
   });
 
   describe('toggle contents', () => {
     it('shows the triangle when nothing is given', async () => {
       const wrapper = await mountShrinkable();
-      expect(wrapper.find('button .dwui-label-icon').exists()).toBe(false);
-      expect(wrapper.find('button svg').exists()).toBe(true);
+      expect(wrapper.find('[role="button"] .dwui-label-icon').exists()).toBe(false);
+      expect(wrapper.find('[role="button"] svg').exists()).toBe(true);
     });
 
     it('shows only the icons from the slots', async () => {
       const wrapper = await mountShrinkable({
         slots: { 'expand-icon': () => h('i', { 'data-slot-open': '' }), 'collapse-icon': () => h('i', { 'data-slot-close': '' }) }
       });
-      expect(wrapper.find('button [data-slot-open]').exists()).toBe(true);
-      expect(wrapper.find('button .dwui-label').exists()).toBe(false);
+      expect(wrapper.find('[role="button"] [data-slot-open]').exists()).toBe(true);
+      expect(wrapper.find('[role="button"] .dwui-label').exists()).toBe(false);
 
-      await wrapper.find('button').trigger('click');
-      expect(wrapper.find('button [data-slot-close]').exists()).toBe(true);
-      expect(wrapper.find('button [data-slot-open]').exists()).toBe(false);
+      await wrapper.find('[role="button"]').trigger('click');
+      expect(wrapper.find('[role="button"] [data-slot-close]').exists()).toBe(true);
+      expect(wrapper.find('[role="button"] [data-slot-open]').exists()).toBe(false);
     });
 
     it('shows only the labels', async () => {
       const wrapper = await mountShrinkable({ props: { expandLabel: 'More', collapseLabel: 'Less' } });
-      expect(wrapper.find('button .dwui-label').text()).toBe('More');
-      expect(wrapper.find('button svg').exists()).toBe(false);
+      expect(wrapper.find('[role="button"] .dwui-label').text()).toBe('More');
+      expect(wrapper.find('[role="button"] svg').exists()).toBe(false);
 
-      await wrapper.find('button').trigger('click');
-      expect(wrapper.find('button .dwui-label').text()).toBe('Less');
+      await wrapper.find('[role="button"]').trigger('click');
+      expect(wrapper.find('[role="button"] .dwui-label').text()).toBe('Less');
     });
 
     it('shows the icon and the label of the presets', async () => {
       const wrapper = await mountShrinkable({ props: { expandPreset, collapsePreset } });
-      expect(wrapper.find('button [data-expand-icon]').attributes('data-size')).toBe('12px');
-      expect(wrapper.find('button .dwui-label').text()).toBe('OPEN');
+      expect(wrapper.find('[role="button"] [data-expand-icon]').attributes('data-size')).toBe('12px');
+      expect(wrapper.find('[role="button"] .dwui-label').text()).toBe('OPEN');
 
-      await wrapper.find('button').trigger('click');
-      expect(wrapper.find('button [data-collapse-icon]').exists()).toBe(true);
-      expect(wrapper.find('button .dwui-label').text()).toBe('CLOSE');
+      await wrapper.find('[role="button"]').trigger('click');
+      expect(wrapper.find('[role="button"] [data-collapse-icon]').exists()).toBe(true);
+      expect(wrapper.find('[role="button"] .dwui-label').text()).toBe('CLOSE');
     });
 
     it('prefers the slot and the label to the preset, separately', async () => {
@@ -145,13 +160,13 @@ describe('AccordionSection', () => {
         props: { expandPreset },
         slots: { 'expand-icon': () => h('i', { 'data-slot-open': '' }) }
       });
-      expect(iconOnly.find('button [data-slot-open]').exists()).toBe(true);
-      expect(iconOnly.find('button [data-expand-icon]').exists()).toBe(false);
-      expect(iconOnly.find('button .dwui-label').text()).toBe('OPEN');
+      expect(iconOnly.find('[role="button"] [data-slot-open]').exists()).toBe(true);
+      expect(iconOnly.find('[role="button"] [data-expand-icon]').exists()).toBe(false);
+      expect(iconOnly.find('[role="button"] .dwui-label').text()).toBe('OPEN');
 
       const labelOnly = await mountShrinkable({ props: { expandPreset, expandLabel: 'More' } });
-      expect(labelOnly.find('button [data-expand-icon]').exists()).toBe(true);
-      expect(labelOnly.find('button .dwui-label').text()).toBe('More');
+      expect(labelOnly.find('[role="button"] [data-expand-icon]').exists()).toBe(true);
+      expect(labelOnly.find('[role="button"] .dwui-label').text()).toBe('More');
     });
   });
 

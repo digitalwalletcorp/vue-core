@@ -43,8 +43,8 @@ The snackbar is shown after a successful copy and closes by itself after `copied
 Without `copiedMessage`, the component only copies the value, and you can show your own notification from the `emit:copy` handler as above.
 
 > 💡 **Usage Notes**
-> * The button has `type="button"`, so it never submits a form.
-> * Attributes such as `class`, `style`, `title`, and `disabled` are passed directly through to the `<button>` element.
+> * The button stays usable inside a disabled `<fieldset>`.
+> * Attributes such as `class`, `style`, and `title` are passed directly through to the root element.
 > * The clipboard is available only in a secure context (HTTPS or `localhost`). Otherwise `emit:error` is emitted.
 
 ##### 🔧 Props
@@ -55,6 +55,7 @@ Without `copiedMessage`, the component only copies the value, and you can show y
 | `label` | `LabelText`                                    | `'Copy'` | The accessible name of the button. Not used when the default slot gives the button text. Translated by `dwui.copy-button.copy`. |
 | `copiedMessage`  | `LabelText` |        | The message shown in a snackbar after a successful copy. Without it, no snackbar is shown. The time of the snackbar follows `snackbar.timezone` set in the options of `VueCore`. |
 | `copiedDuration` | `number` | `5000` | The time in milliseconds before the snackbar of `copiedMessage` closes by itself. |
+| `disabled` | `boolean` | | Disables the button. |
 
 ##### 📤 Events
 
@@ -71,7 +72,7 @@ Without `copiedMessage`, the component only copies the value, and you can show y
 
 ##### 🎨 Styling
 
-The root `<button>` has the `dwui-copy-button` class. It has no border and no background, so it blends into the text next to it.
+The root element has the `dwui-copy-button` class. It has no border and no background, so it blends into the text next to it.
 
 | CSS variable        | Default     | Description |
 | ------------------- | ----------- | ----------- |

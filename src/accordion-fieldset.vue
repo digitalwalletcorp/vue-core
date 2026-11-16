@@ -7,11 +7,14 @@
     :disabled="props.disabled"
   >
     <legend class="dwui-accordion-legend">
-      <button
-        type="button"
+      <span
+        role="button"
         class="dwui-accordion-toggle"
+        tabindex="0"
         :aria-expanded="expanded"
         @click="onClickToggle"
+        @keydown.enter.prevent="onClickToggle"
+        @keydown.space.prevent="onClickToggle"
       >
         <SvgTriangleButton :direction="expanded ? 'up' : 'down'" />
         <LabelIcon v-if="props.legend != null || slots.legend != null || slots.icon != null">
@@ -29,7 +32,7 @@
             <slot name="legend">{{ resolveLabel(props.legend) }}</slot>
           </template>
         </LabelIcon>
-      </button>
+      </span>
     </legend>
     <div
       ref="refContents"
@@ -98,16 +101,8 @@ const onClickToggle = () => {
   align-items: center;
   gap: 0.33em;
   margin-left: 0.33em;
-  padding: 0;
-  border: none;
-  background: none;
-  color: inherit;
   cursor: pointer;
-}
-
-:where(.dwui-accordion-toggle:disabled) {
-  opacity: 0.6;
-  cursor: not-allowed;
+  user-select: none;
 }
 
 :where(.dwui-accordion-toggle:focus-visible) {

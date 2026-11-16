@@ -3,16 +3,20 @@
 copiedMessage を指定すると、コピーした後に snackbar で知らせる
 -->
 <template>
-  <button
-    type="button"
+  <span
+    role="button"
     class="dwui-copy-button"
+    :tabindex="props.disabled ? undefined : 0"
+    :aria-disabled="props.disabled || undefined"
     :aria-label="slots.default ? undefined : resolveLibraryText('dwui.copy-button.copy', props.label)"
     @click="onClickCopy"
+    @keydown.enter.prevent="onClickCopy"
+    @keydown.space.prevent="onClickCopy"
   >
     <slot>
       <SvgMemo />
     </slot>
-  </button>
+  </span>
 </template>
 
 <script setup lang="ts">
@@ -24,6 +28,8 @@ import type { LabelText } from '@/helpers/label';
 export interface Props {
   /** コピーする値。関数を渡すとクリック時に呼び出して値を得る */
   value: string | number | (() => string | number);
+  /** trueの場合、ボタンを無効にする */
+  disabled?: boolean;
   /** ボタンの読み上げ名。スロットで文字を渡したときは使わない */
   label?: LabelText;
   /** コピーした後に snackbar で表示する文字。未指定なら表示しない */
@@ -55,6 +61,9 @@ const { showSnackbar } = useSnackbar();
 const { resolveLibraryText } = useLabelResolver();
 
 const onClickCopy = async () => {
+  if (props.disabled) {
+    return;
+  }
   const value = String(typeof props.value === 'function' ? props.value() : props.value);
   try {
     await navigator.clipboard.writeText(value);
@@ -74,25 +83,21 @@ const onClickCopy = async () => {
 :where(.dwui-copy-button) {
   display: inline-block;
   padding: 0.17em;
-  border: none;
   border-radius: 4px;
-  background-color: transparent;
-  background-image: none;
-  color: inherit;
-  font: inherit;
   line-height: 0;
   cursor: pointer;
+  user-select: none;
 }
 
-:where(.dwui-copy-button:not(:disabled):hover) {
+:where(.dwui-copy-button:not([aria-disabled='true']):hover) {
   background: var(--dwui-background-copy-button-hover, light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.12)));
 }
 
-:where(.dwui-copy-button:not(:disabled):active) {
+:where(.dwui-copy-button:not([aria-disabled='true']):active) {
   transform: translate(1px, 1px);
 }
 
-:where(.dwui-copy-button:disabled) {
+:where(.dwui-copy-button[aria-disabled='true']) {
   opacity: 0.4;
   cursor: not-allowed;
 }
