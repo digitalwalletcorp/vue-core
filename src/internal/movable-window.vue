@@ -171,6 +171,8 @@ defineExpose({
 /* 見出しと本体を縦に並べ、本体に残りの高さを取らせる。高さが中身より小さいときは本体の中でスクロールする */
 :where(.dwui-movable-window-frame) {
   display: flex;
+  /* 中身が持つ z-index を枠の中に閉じ込め、読み込み中の表示が必ず中身の前面に出るようにする */
+  isolation: isolate;
   flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;

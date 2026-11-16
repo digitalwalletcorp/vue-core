@@ -134,6 +134,17 @@ Line elements (borders, outlines, shadows) and non-text component sizes are set 
 | 28 | 2.33   |
 | 30 | 2.5    |
 
+##### 🗂️ Stacking Order
+
+The components that are shown above the page use the layers below.
+Give your own elements a `z-index` that fits between these layers.
+
+| Layer | Components | `z-index` |
+| ----- | ---------- | --------- |
+| Top layer of the browser | `ScreenLoading`, `ModalDialog`, `HelpPopper`, `WarningPopper`, `HelpButton` | None. Always above every `z-index`. |
+| Snackbars | Snackbars | `7000` (`--dwui-z-index-snackbar`) |
+| Windows | `OverlayBox`, `FloatingComponent` | `5000` plus the number of open windows (`--dwui-z-index-overlay-box`, `--dwui-z-index-floating-component`) |
+
 ##### ⚙️ Adapting to your application
 
 **🎨 Dark Mode & Theme Support**

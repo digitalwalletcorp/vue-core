@@ -29,7 +29,7 @@ The window scrolls together with the page.
 > 💡 **Usage Notes**
 > * `FloatingComponent` and `OverlayBox` windows are stacked in the order they are opened (the last one opened appears on top).
 > * A `FloatingComponent` opened from within an `OverlayBox` will appear in front of that box.
-> * An `OverlayBox` opened from within a `FloatingComponent` will appear in front of all other windows.
+> * Opening an `OverlayBox` from within a `FloatingComponent` is not supported.
 > * A double click does not close the window unless `closeOnDblClick` is set.
 > * Call these functions only in the browser, not during server-side rendering.
 

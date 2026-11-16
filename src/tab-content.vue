@@ -111,6 +111,11 @@ const setLoading = (value: boolean) => {
   animation: dwui-tab-slide-in var(--dwui-duration-tab-slide, 0.35s) var(--dwui-easing-tab-slide, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
+/* 読み込み中は、中身が持つ z-index をそれぞれの要素の中に閉じ込め、覆いが必ず中身の前面に出るようにする */
+:where(.dwui-tab-content[aria-busy='true'] > :not(.dwui-tab-loading)) {
+  isolation: isolate;
+}
+
 :where(.dwui-tab-loading) {
   position: absolute;
   inset: 0;
