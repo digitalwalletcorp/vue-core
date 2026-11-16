@@ -9,6 +9,7 @@ import {
   useFloatingComponent
 } from '@/helpers/floating-component';
 import type { FloatingComponentContentProps } from '@/helpers/floating-component';
+import { closeAllSnackbars } from '@/helpers/snackbar';
 
 const rect = (top: number, left: number, width: number, height: number): DOMRect => ({
   top, left, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({})
@@ -69,7 +70,11 @@ describe('FloatingComponent', () => {
 
   afterEach(async () => {
     closeAllFloatingComponents();
+    // コピーボタンを押すと snackbar で知らせるため、次のテストに残さない
+    closeAllSnackbars();
     await waitForLeave();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await flushPromises();
     vi.restoreAllMocks();
   });
 
@@ -324,6 +329,35 @@ describe('FloatingComponent', () => {
       button.click();
       await flushPromises();
       expect(writeText).toHaveBeenCalledWith('copied text');
+    });
+
+    describe('copied message', () => {
+      const snackbarTitles = (): string[] => [...document.body.querySelectorAll<HTMLElement>('.dwui-snackbar')].map((element) => element.title);
+      const copy = async (options: Parameters<typeof showFloatingComponent>[2]): Promise<void> => {
+        showFloatingComponent(Content, {}, { copyValue: 'abc', ...options });
+        document.body.querySelector<HTMLButtonElement>('.dwui-floating-component-copy-button')!.click();
+        await flushPromises();
+        await nextTick();
+      };
+
+      beforeEach(() => {
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn().mockResolvedValue(undefined) }, configurable: true });
+      });
+
+      it('shows Copied in a snackbar after copying by default', async () => {
+        await copy({});
+        expect(snackbarTitles()).toEqual(['Copied']);
+      });
+
+      it('shows copiedMessage in a snackbar when given', async () => {
+        await copy({ copiedMessage: 'Copied the JSON.' });
+        expect(snackbarTitles()).toEqual(['Copied the JSON.']);
+      });
+
+      it('does not show a snackbar when showCopiedMessage is false', async () => {
+        await copy({ showCopiedMessage: false });
+        expect(snackbarTitles()).toEqual([]);
+      });
     });
   });
 

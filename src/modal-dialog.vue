@@ -280,6 +280,8 @@ watch(open, (newValue) => {
 :where(.dwui-modal-dialog-images) {
   display: flex;
   flex-wrap: wrap;
+  /* 高さの違う画像を並べたときに、低い画像が引き伸ばされないようにする */
+  align-items: flex-start;
   gap: 0.33em;
   margin-top: 0.67em;
 }

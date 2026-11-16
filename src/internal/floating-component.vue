@@ -37,6 +37,7 @@ OverlayBox とは開いた順に重なり、後から開いたものが前面に
           class="dwui-floating-component-copy-button"
           :value="props.copyValue"
           :aria-label="resolveLibraryText('dwui.floating-component.copy', props.copyLabel)"
+          :copied-message="props.showCopiedMessage ? () => resolveLibraryText('dwui.floating-component.copied', props.copiedMessage) : undefined"
         />
       </template>
       <slot />
@@ -74,10 +75,14 @@ interface Props {
   copyValue?: string | number | (() => string | number);
   /** コピーボタンの読み上げ名 */
   copyLabel?: LabelText;
+  /** コピーした後に snackbar で知らせる */
+  showCopiedMessage?: boolean;
+  /** コピーした後に snackbar で知らせる文言 */
+  copiedMessage?: LabelText;
   /** ウィンドウのダブルクリックで閉じる */
-  closeOnDblClick: boolean;
+  closeOnDblClick?: boolean;
   /** 開いている間、背面のページをスクロールさせない */
-  lockScroll: boolean;
+  lockScroll?: boolean;
   /** 初期の幅・高さ(px)。未指定なら中身に合わせる */
   initialSize?: {
     width?: number;
@@ -88,7 +93,22 @@ interface Props {
   /** 見出しに付けるスタイル */
   headerStyle?: StyleValue;
 }
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+  title: undefined,
+  anchor: undefined,
+  center: false,
+  dragMode: undefined,
+  closeLabel: undefined,
+  copyValue: undefined,
+  copyLabel: undefined,
+  showCopiedMessage: true,
+  copiedMessage: undefined,
+  closeOnDblClick: false,
+  lockScroll: false,
+  initialSize: undefined,
+  headerClass: undefined,
+  headerStyle: undefined
+});
 
 interface Emits {
   /** 閉じる操作がされた */

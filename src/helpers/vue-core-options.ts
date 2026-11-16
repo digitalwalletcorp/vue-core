@@ -63,6 +63,7 @@ export const vueCoreMessages = {
   'dwui.overlay-box.close': 'Close',
   'dwui.floating-component.close': 'Close',
   'dwui.floating-component.copy': 'Copy',
+  'dwui.floating-component.copied': 'Copied',
   'dwui.snackbar.clear-all': 'Clear all',
   'dwui.copy-button.copy': 'Copy',
   'dwui.help-popper.help': 'Help',

@@ -28,6 +28,10 @@ export interface ShowFloatingComponentOptions {
   copyValue?: string | number | (() => string | number);
   /** コピーボタンの読み上げ名 */
   copyLabel?: LabelText;
+  /** コピーした後に snackbar で知らせる。既定は true */
+  showCopiedMessage?: boolean;
+  /** コピーした後に snackbar で知らせる文言 */
+  copiedMessage?: LabelText;
   /** ウィンドウのダブルクリックで閉じる */
   closeOnDblClick?: boolean;
   /** 開いている間、背面のページをスクロールさせない */
@@ -76,8 +80,6 @@ const mountFloatingComponent = (
 ): FloatingComponentHandle => {
   const { appContext, onClose, ...windowProps } = options ?? {};
   return mountWindow((stateProps, handle) => h(FloatingComponent, {
-    closeOnDblClick: false,
-    lockScroll: false,
     ...windowProps,
     ...stateProps
   }, {
