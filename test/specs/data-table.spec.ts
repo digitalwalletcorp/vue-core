@@ -108,6 +108,21 @@ describe('DataTable', () => {
       expect(noData.attributes('colspan')).toBe('3');
     });
 
+    it('renders the rows without the header when the headers are empty', () => {
+      const { wrapper } = mountHost({ headers: [] });
+      expect(wrapper.find('thead').exists()).toBe(false);
+      expect(bodyRows(wrapper).map(tr => tr.find('.name').text())).toEqual(['Taro', 'Hanako', 'Jiro']);
+    });
+
+    it('renders without the header when the headers are not given', () => {
+      // generic なコンポーネントは mount の引数の型に合わないため、型を外して渡す
+      const wrapper = mount(DataTable as never, { props: { dataList: [] } as never });
+      expect(wrapper.find('thead').exists()).toBe(false);
+      const noData = wrapper.find('.dwui-data-table-no-data td');
+      expect(noData.exists()).toBe(true);
+      expect(noData.attributes('colspan')).toBeUndefined();
+    });
+
     it('hides the no-data row with showNoData=false', () => {
       const { wrapper } = mountHost({ dataList: [], options: { showNoData: false } });
       expect(wrapper.find('.dwui-data-table-no-data').exists()).toBe(false);
@@ -230,6 +245,21 @@ describe('DataTable', () => {
       expect(table.emitted('emit:downloadPage')).toHaveLength(1);
       expect(table.emitted('emit:downloadAll')).toHaveLength(1);
       expect(table.emitted('emit:changeLimit')).toEqual([[25]]);
+    });
+
+    it('shows a warning instead of emitting the download events when there are no headers', async () => {
+      const { wrapper, table } = mountHost({ headers: [] });
+      await wrapper.find('[data-test-download-page]').trigger('click');
+      await nextTick();
+      const dialog = document.querySelector('.dwui-modal-dialog');
+      expect(dialog?.textContent).toContain('no headers are specified');
+      dialog?.remove();
+      await wrapper.find('[data-test-download-all]').trigger('click');
+      await nextTick();
+      expect(document.querySelector('.dwui-modal-dialog')?.textContent).toContain('no headers are specified');
+      document.querySelector('.dwui-modal-dialog')?.remove();
+      expect(table.emitted('emit:downloadPage')).toBeUndefined();
+      expect(table.emitted('emit:downloadAll')).toBeUndefined();
     });
 
     it('clamps the limit to 1 and maxLimit, and does not emit the same limit', async () => {

@@ -185,8 +185,8 @@ The colors automatically adapt to the page's `color-scheme`, supporting light an
 | `--dwui-background-overlay-box-close-button-hover` | `rgba(0, 0, 0, 0.08)` (light)<br>`rgba(255, 255, 255, 0.12)` (dark)  | Background of the close button when hovered. |
 | `--dwui-padding-overlay-box-body`                  | `0.4em`                                                              | Padding of the area for the contents. |
 | `--dwui-color-text-overlay-box-resizer`            | `GrayText`                                                           | Color of the resize grip. |
-| `--dwui-background-overlay-box-loading`            | `rgba(0, 0, 0, 0.15)` (light)<br>`rgba(0, 0, 0, 0.4)` (dark)         | Background of the layer shown while loading. |
-| `--dwui-size-overlay-box-spinner`                  | `48px`                                                               | Size of the spinner. |
+| `--dwui-background-overlay-box-loading`            | `rgba(0, 0, 0, 0.25)` (light)<br>`rgba(0, 0, 0, 0.5)` (dark)         | Background of the layer shown while loading. |
+| `--dwui-size-overlay-box-spinner`                  | `100px`                                                              | Maximum size of the spinner. In a small window, the spinner shrinks to fit, down to `40px`. |
 | `--dwui-border-color-overlay-box-spinner`          | `rgba(0, 0, 0, 0.15)` (light)<br>`rgba(255, 255, 255, 0.2)` (dark)   | Color of the spinner's track. |
 | `--dwui-border-color-overlay-box-spinner-accent`   | `rgba(47, 90, 74, 0.8)` (light)<br>`rgba(140, 200, 170, 0.8)` (dark) | Color of the spinner's moving part. |
 | `--dwui-outline-width-focus-ring`                  | `2px`                                                                | Width of the focus ring. |

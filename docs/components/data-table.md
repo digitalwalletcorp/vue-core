@@ -100,7 +100,7 @@ const onChangeSort = async (context: DataTableSortContext) => {
 | Prop            | Type                                    | Default              | Description |
 | --------------- | --------------------------------------- | -------------------- | ----------- |
 | `dataList`         | `T[]`                                   |                      | The rows shown on the current page. Required. |
-| `headers`          | `DataTableHeader<T>[]`                  |                      | The column headers. Required. See below. |
+| `headers`          | `DataTableHeader<T>[]`                  |                      | The column headers. See below. Without headers, the header row is not rendered, and features like sorting, column resizing, and CSV download are disabled. Clicking a download button will show a warning dialog (translatable with `dwui.data-table.headers-required`) instead of emitting an event. |
 | `loading`          | `boolean`                               | `false`              | Shows the loading indicator instead of the rows. |
 | `totalCount`       | `number`                                | length of `dataList` | The total number of records over all pages. |
 | `current`          | `number`                                | `1`                  | The current page, starting at 1. |

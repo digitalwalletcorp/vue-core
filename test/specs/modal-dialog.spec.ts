@@ -251,6 +251,18 @@ describe('ModalDialog', () => {
       expect(images.map((image) => image.attributes('alt'))).toEqual(['', 'New image']);
     });
 
+    it('shows the title of an image as its tooltip, and leaves the alt empty when it is not given', () => {
+      const wrapper = mountDialog({
+        image: ['/img/old.png', {
+          src: '/img/new.png',
+          title: 'new.png'
+        }]
+      });
+      const images = wrapper.findAll('.dwui-modal-dialog-images img');
+      expect(images.map((image) => image.attributes('title'))).toEqual([undefined, 'new.png']);
+      expect(images.map((image) => image.attributes('alt'))).toEqual(['', '']);
+    });
+
     it('takes a single image', () => {
       const wrapper = mountDialog({ image: '/img/new.png' });
       expect(wrapper.findAll('.dwui-modal-dialog-images img')).toHaveLength(1);

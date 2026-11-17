@@ -257,7 +257,7 @@ export type DataTableRowsSource<T> = T[] | Promise<T[]> | (() => T[] | Promise<T
 export type DataTableCsvEncoding = 'utf-16' | 'utf-8';
 
 /** CSV にする行の取り出し元になる DataTable の props。DataTable に渡しているオブジェクトをそのまま渡せる */
-export type DataTableCsvSource<T = unknown> = Pick<Props<T>, 'headers' | 'current' | 'limit'>;
+export type DataTableCsvSource<T = unknown> = Required<Pick<Props<T>, 'headers'>> & Pick<Props<T>, 'current' | 'limit'>;
 
 /**
  * CSV の文字列化とファイルの設定

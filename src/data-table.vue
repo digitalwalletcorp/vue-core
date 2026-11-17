@@ -26,8 +26,8 @@
       :pagination="settings.pagination === 'both' || settings.pagination === 'top'"
       @emit:change-page="emit('emit:changePage', $event)"
       @emit:change-limit="emit('emit:changeLimit', $event)"
-      @emit:download-page="emit('emit:downloadPage')"
-      @emit:download-all="emit('emit:downloadAll')"
+      @emit:download-page="onDownloadPage"
+      @emit:download-all="onDownloadAll"
     />
     <div
       ref="refContent"
@@ -41,7 +41,10 @@
         :class="settings.tableClass"
         :style="[layoutStyle, settings.tableStyle]"
       >
-        <thead ref="refThead">
+        <thead
+          v-if="headers.length"
+          ref="refThead"
+        >
           <tr>
             <th
               v-for="(header, index) in innerHeaders"
@@ -131,8 +134,8 @@
       :pagination="settings.pagination === 'both' || settings.pagination === 'bottom'"
       @emit:change-page="emit('emit:changePage', $event)"
       @emit:change-limit="emit('emit:changeLimit', $event)"
-      @emit:download-page="emit('emit:downloadPage')"
-      @emit:download-all="emit('emit:downloadAll')"
+      @emit:download-page="onDownloadPage"
+      @emit:download-all="onDownloadAll"
     />
   </section>
 </template>
@@ -144,6 +147,7 @@ import { SvgPointingTriangle } from '@digitalwalletcorp/vue-svg-icons';
 import DataTableControls from '@/internal/data-table-controls.vue';
 import { compareValues, getValueByPath, stringifyValue } from '@/helpers/data-table';
 import { useLabelResolver } from '@/helpers/label';
+import { showWarningDialog } from '@/helpers/modal-dialog';
 import { vueCoreOptionsKey } from '@/helpers/vue-core-options';
 import type { DataTableOptions, VueCoreMessageKey } from '@/helpers/vue-core-options';
 import type { DataTableControlsPlacement, DataTableHeader, DataTableLabels, DataTableLayout, DataTableResolvedLabels, DataTableSortContext, DataTableSortMode } from '@/helpers/data-table';
@@ -154,8 +158,8 @@ import type { DataTableControlsPlacement, DataTableHeader, DataTableLabels, Data
 export interface Props<T = unknown> {
   /** 表示している行のデータ。スロットで描画する行と同じ順に並んでいること */
   dataList: T[];
-  /** ヘッダ。id は一意であること */
-  headers: DataTableHeader<T>[];
+  /** ヘッダ。id は一意であること。未指定または空のときはヘッダを描画しない */
+  headers?: DataTableHeader<T>[];
   /** 読み込み中。true の間は行を描画せず読み込み中の表示を出す */
   loading?: boolean;
   /** 総件数。未指定なら dataList の件数 */
@@ -296,9 +300,11 @@ const resizing = ref<{ index: number; x: number }>();
 
 let rowObserver: MutationObserver | undefined;
 
+const headers = computed((): DataTableHeader<T>[] => props.headers ?? []);
+
 /** 列幅の変更を反映したヘッダ */
 const innerHeaders = computed((): DataTableHeader<T>[] => {
-  return props.headers.map(header => widths.value[header.id] == null ? header : { ...header, width: widths.value[header.id] });
+  return headers.value.map(header => widths.value[header.id] == null ? header : { ...header, width: widths.value[header.id] });
 });
 
 /** 設定のライブラリ既定。labels は項目ごとに合わせるため別に持つ */
@@ -393,7 +399,7 @@ const selectedRow = shallowRef<T | undefined>(undefined);
 
 /** 表示する行。ページ内ソート中は dataList を並べ替えたコピー、それ以外は dataList そのもの */
 const rows = computed((): T[] => {
-  const header = settings.value.sortMode === 'page' ? props.headers.find(header => header.id === sortKey.value) : undefined;
+  const header = settings.value.sortMode === 'page' ? headers.value.find(header => header.id === sortKey.value) : undefined;
   if (!header) {
     return props.dataList;
   }
@@ -421,9 +427,9 @@ const selectedIndex = computed((): number => {
   return rows.value.findIndex(row => stringifyValue(row) === json);
 });
 
-/** データが無い行の colspan。colspan を持つヘッダはその数で数える */
-const totalColSize = computed((): number => {
-  return props.headers.reduce((acc, cur) => acc + (cur.colspan == null ? 1 : Number(cur.colspan)), 0);
+/** データが無い行の colspan。colspan を持つヘッダはその数で数える。ヘッダが無いときは指定しない */
+const totalColSize = computed((): number | undefined => {
+  return headers.value.reduce((acc, cur) => acc + (cur.colspan == null ? 1 : Number(cur.colspan)), 0) || undefined;
 });
 
 const toCssSize = (size: string | number | undefined): string | undefined => {
@@ -600,6 +606,31 @@ const onClickSort = (header: DataTableHeader<T>): void => {
 };
 
 /**
+ * ヘッダが無いときは、ヘッダを必要とする機能が使えないことを警告のダイアログで知らせる
+ *
+ * @returns {boolean} ヘッダがあるか
+ */
+const requireHeaders = (): boolean => {
+  if (headers.value.length) {
+    return true;
+  }
+  void showWarningDialog(() => resolveLibraryText('dwui.data-table.headers-required'));
+  return false;
+};
+
+const onDownloadPage = (): void => {
+  if (requireHeaders()) {
+    emit('emit:downloadPage');
+  }
+};
+
+const onDownloadAll = (): void => {
+  if (requireHeaders()) {
+    emit('emit:downloadAll');
+  }
+};
+
+/**
  * 列幅の変更を始める。すべての列の幅を今の表示幅で固定してから変更する
  */
 const onResizeStart = (event: PointerEvent, index: number): void => {
@@ -610,7 +641,7 @@ const onResizeStart = (event: PointerEvent, index: number): void => {
   const headerRow = refThead.value?.firstElementChild as HTMLTableRowElement | null;
   const cells = headerRow ? cellsOf(headerRow) : [];
   for (const [i, cell] of cells.entries()) {
-    widths.value[props.headers[i].id] = cell.getBoundingClientRect().width;
+    widths.value[headers.value[i].id] = cell.getBoundingClientRect().width;
   }
   resizing.value = { index, x: event.clientX };
   (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
@@ -630,7 +661,7 @@ const onResizing = (event: PointerEvent): void => {
   }
   resizing.value.x = event.clientX;
   const index = resizing.value.index;
-  const ids = props.headers.map(header => header.id);
+  const ids = headers.value.map(header => header.id);
   widths.value[ids[index]] += moved;
   const share = moved / (ids.length - index - 1);
   for (const id of ids.slice(index + 1)) {
@@ -658,7 +689,7 @@ onBeforeUnmount(() => {
   rowObserver?.disconnect();
 });
 
-watch(() => props.headers, (newValue, oldValue) => {
+watch(headers, (newValue, oldValue) => {
   // 列の構成が変わったときは、変更した列幅を引き継がない
   const newIds = newValue.map(header => header.id);
   const oldIds = oldValue.map(header => header.id);

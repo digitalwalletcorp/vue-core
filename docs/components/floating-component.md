@@ -108,6 +108,8 @@ Both functions take the same options, except that `html` is only for `showFloati
 | `closeLabel`      | `LabelText`                           | `'Close'` | The accessible name of the close button. Translated by `dwui.floating-component.close`. |
 | `copyValue`       | `string \| number \| (() => string \| number)` |           | Adds a copy button to the header that copies this value. Passing a function defers evaluation until the moment of click (lazy evaluation). |
 | `copyLabel`       | `LabelText`                           | `'Copy'`  | The accessible name of the copy button. Translated by `dwui.floating-component.copy`. |
+| `showCopiedMessage` | `boolean`                         | `true`    | Shows a snackbar after the value is copied. |
+| `copiedMessage`   | `LabelText`                           | `'Copied'` | The message of the snackbar shown after the value is copied. Translated by `dwui.floating-component.copied`. |
 | `html`            | `boolean`                             | `false`   | Shows the string as HTML. An object is shown as formatted text either way. |
 | `closeOnDblClick` | `boolean`                             | `false`   | Closes the window when it is double-clicked. |
 | `lockScroll`      | `boolean`                             | `false`   | Stops the page behind the window from scrolling while the window is open. |
@@ -185,8 +187,8 @@ The colors automatically adapt to the page's `color-scheme`, supporting light an
 | `--dwui-background-floating-component-close-button-hover` | `rgba(0, 0, 0, 0.08)` (light)<br>`rgba(255, 255, 255, 0.12)` (dark)  | Background of the close button when hovered. |
 | `--dwui-padding-floating-component-body`                  | `0.4em`                                                              | Padding of the area for the contents. |
 | `--dwui-color-text-floating-component-resizer`            | `GrayText`                                                           | Color of the resize grip. |
-| `--dwui-background-floating-component-loading`            | `rgba(0, 0, 0, 0.15)` (light)<br>`rgba(0, 0, 0, 0.4)` (dark)         | Background of the layer shown while loading. |
-| `--dwui-size-floating-component-spinner`                  | `48px`                                                               | Size of the spinner. |
+| `--dwui-background-floating-component-loading`            | `rgba(0, 0, 0, 0.25)` (light)<br>`rgba(0, 0, 0, 0.5)` (dark)         | Background of the layer shown while loading. |
+| `--dwui-size-floating-component-spinner`                  | `100px`                                                              | Maximum size of the spinner. In a small window, the spinner shrinks to fit, down to `40px`. |
 | `--dwui-border-color-floating-component-spinner`          | `rgba(0, 0, 0, 0.15)` (light)<br>`rgba(255, 255, 255, 0.2)` (dark)   | Color of the spinner's track. |
 | `--dwui-border-color-floating-component-spinner-accent`   | `rgba(47, 90, 74, 0.8)` (light)<br>`rgba(140, 200, 170, 0.8)` (dark) | Color of the spinner's moving part. |
 | `--dwui-outline-width-focus-ring`                         | `2px`                                                                | Width of the focus ring. |

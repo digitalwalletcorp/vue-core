@@ -24,7 +24,9 @@ export type ModalDialogImage = string | {
   /** 画像の URL */
   src: string;
   /** 代替テキスト */
-  alt: string;
+  alt?: string;
+  /** ホバーしたときに表示するツールチップ */
+  title?: string;
 };
 
 /**

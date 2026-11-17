@@ -60,8 +60,8 @@
   --dwui-background-floating-component-close-button-hover: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.12));
   --dwui-padding-floating-component-body: 0.4em;
   --dwui-color-text-floating-component-resizer: GrayText;
-  --dwui-background-floating-component-loading: light-dark(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.4));
-  --dwui-size-floating-component-spinner: 48px;
+  --dwui-background-floating-component-loading: light-dark(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.5));
+  --dwui-size-floating-component-spinner: 100px;
   --dwui-border-color-floating-component-spinner: light-dark(rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.2));
   --dwui-border-color-floating-component-spinner-accent: light-dark(rgba(47, 90, 74, 0.8), rgba(140, 200, 170, 0.8));
   /* HelpButton */
@@ -127,8 +127,8 @@
   --dwui-background-overlay-box-close-button-hover: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.12));
   --dwui-padding-overlay-box-body: 0.4em;
   --dwui-color-text-overlay-box-resizer: GrayText;
-  --dwui-background-overlay-box-loading: light-dark(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.4));
-  --dwui-size-overlay-box-spinner: 48px;
+  --dwui-background-overlay-box-loading: light-dark(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.5));
+  --dwui-size-overlay-box-spinner: 100px;
   --dwui-border-color-overlay-box-spinner: light-dark(rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.2));
   --dwui-border-color-overlay-box-spinner-accent: light-dark(rgba(47, 90, 74, 0.8), rgba(140, 200, 170, 0.8));
   /* PageSection */

@@ -294,6 +294,7 @@ app.use(VueCore, {
 | `dwui.overlay-box.close`               | `Close` |
 | `dwui.floating-component.close`        | `Close` |
 | `dwui.floating-component.copy`         | `Copy` |
+| `dwui.floating-component.copied`       | `Copied` |
 | `dwui.snackbar.clear-all`              | `Clear all` |
 | `dwui.copy-button.copy`                | `Copy` |
 | `dwui.help-popper.help`                | `Help` |
@@ -316,6 +317,7 @@ app.use(VueCore, {
 | `dwui.data-table.confirm-download-all` | `This may take a while. Do you want to continue?` |
 | `dwui.data-table.downloading-all`      | `Downloading all data. Please wait a moment.` |
 | `dwui.data-table.download`             | `Download` |
+| `dwui.data-table.headers-required`     | `This feature is not supported because no headers are specified. This may be a configuration mistake, so please check the settings.` |
 
 #### 🛠️ Helper Functions
 

@@ -221,8 +221,8 @@ onBeforeUnmount(() => {
   --dwui-background-movable-window-close-button-hover: var(--dwui-background-floating-component-close-button-hover, light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.12)));
   --dwui-padding-movable-window-body: var(--dwui-padding-floating-component-body, 0.4em);
   --dwui-color-text-movable-window-resizer: var(--dwui-color-text-floating-component-resizer, GrayText);
-  --dwui-background-movable-window-loading: var(--dwui-background-floating-component-loading, light-dark(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.4)));
-  --dwui-size-movable-window-spinner: var(--dwui-size-floating-component-spinner, 48px);
+  --dwui-background-movable-window-loading: var(--dwui-background-floating-component-loading, light-dark(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.5)));
+  --dwui-size-movable-window-spinner: var(--dwui-size-floating-component-spinner, 100px);
   --dwui-border-color-movable-window-spinner: var(--dwui-border-color-floating-component-spinner, light-dark(rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.2)));
   --dwui-border-color-movable-window-spinner-accent: var(--dwui-border-color-floating-component-spinner-accent, light-dark(rgba(47, 90, 74, 0.8), rgba(140, 200, 170, 0.8)));
 }

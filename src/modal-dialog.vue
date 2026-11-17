@@ -59,7 +59,8 @@
             v-for="(item, index) in images"
             :key="index"
             :src="item.src"
-            :alt="item.alt"
+            :alt="item.alt ?? ''"
+            :title="item.title"
           >
         </div>
       </slot>
@@ -175,10 +176,7 @@ const messages = computed((): (string | object)[] => {
 
 const images = computed((): Exclude<ModalDialogImage, string>[] => [props.image ?? []].flat().map((image) => {
   if (typeof image === 'string') {
-    return {
-      src: image,
-      alt: ''
-    };
+    return { src: image };
   }
   return image;
 }));

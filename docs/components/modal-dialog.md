@@ -78,7 +78,7 @@ A string that is a translation key of your app is translated, so the message fol
 | `type`        | `'info' \| 'confirm' \| 'warn' \| 'error'` | `'info'`   | The kind of the dialog, which decides its icon and its default buttons. |
 | `title`       | `LabelText`                              |            | The title shown next to the icon. |
 | `html`        | `boolean`                                | `false`    | Shows the title and a string message as HTML. An object is shown as formatted text either way. |
-| `image`       | `ModalDialogImage \| ModalDialogImage[]` |            | Images shown below the message. Each is a URL, or an object with `src` and `alt`. |
+| `image`       | `ModalDialogImage \| ModalDialogImage[]` |            | Images shown below the message. Each is a URL, or an object with `src` and optionally `alt` and `title`. `title` is shown as a tooltip when the image is hovered. |
 | `icon`        | `Component`                              |            | A component shown in place of the icon of the `type`. |
 | `buttons`     | `('ok' \| 'yes' \| 'no' \| 'cancel')[]`  | `['yes', 'no']` (confirm)<br>`['ok']` (others) | The buttons, from left to right. |
 | `okLabel`     | `LabelText`                              | `'OK'`     | The text of the OK button. Translated by `dwui.modal-dialog.ok`. |

@@ -296,14 +296,17 @@ defineExpose({
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--dwui-background-movable-window-loading, light-dark(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.4)));
+  background: var(--dwui-background-movable-window-loading, light-dark(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.5)));
+  /* スピナーの大きさをウィンドウの大きさに合わせるための基準にする */
+  container-type: size;
 }
 
 :where(.dwui-movable-window-spinner) {
   box-sizing: border-box;
-  width: var(--dwui-size-movable-window-spinner, 48px);
-  height: var(--dwui-size-movable-window-spinner, 48px);
-  border: 6px solid var(--dwui-border-color-movable-window-spinner, light-dark(rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.2)));
+  /* 小さいウィンドウでは短辺の半分まで縮める。線の太さは、直径 100px で 6px、40px で 4px になるように直径に合わせて変える */
+  width: clamp(40px, 50cqmin, var(--dwui-size-movable-window-spinner, 100px));
+  height: clamp(40px, 50cqmin, var(--dwui-size-movable-window-spinner, 100px));
+  border: clamp(4px, calc(4px + (50cqmin - 40px) / 30), calc(4px + (var(--dwui-size-movable-window-spinner, 100px) - 40px) / 30)) solid var(--dwui-border-color-movable-window-spinner, light-dark(rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.2)));
   border-left-color: var(--dwui-border-color-movable-window-spinner-accent, light-dark(rgba(47, 90, 74, 0.8), rgba(140, 200, 170, 0.8)));
   border-radius: 50%;
   animation: dwui-movable-window-spin 1.1s linear infinite;

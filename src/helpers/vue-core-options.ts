@@ -85,7 +85,8 @@ export const vueCoreMessages = {
   'dwui.data-table.last-page': 'Last page',
   'dwui.data-table.confirm-download-all': 'This may take a while. Do you want to continue?',
   'dwui.data-table.downloading-all': 'Downloading all data. Please wait a moment.',
-  'dwui.data-table.download': 'Download'
+  'dwui.data-table.download': 'Download',
+  'dwui.data-table.headers-required': 'This feature is not supported because no headers are specified. This may be a configuration mistake, so please check the settings.'
 } as const;
 
 /** ライブラリが表示する文言のキー */
