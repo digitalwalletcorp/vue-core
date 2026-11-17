@@ -29,6 +29,29 @@ const load = async () => {
 | Prop      | Type      | Default | Description |
 | --------- | --------- | ------- | ----------- |
 | `loading` | `boolean` |         | Shows the loading while `true`. Required. |
+| `ssr`     | `boolean` | `true`  | Set it to `false` not to show the loading in the server-rendered HTML. See below. |
+
+##### ⏳ Covering the page until it becomes interactive
+
+With server-side rendering, the page is visible before it responds to clicks.
+To cover the page during that time, start with `loading` as `true`.
+
+```vue
+<template>
+  <ScreenLoading :loading="isLoading" />
+</template>
+
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
+
+const isLoading = ref(true);
+onMounted(() => {
+  isLoading.value = false;
+});
+</script>
+```
+
+To show the loading only after the page becomes interactive, set `ssr` to `false`.
 
 ##### 🛠️ showScreenLoading()
 
@@ -69,6 +92,7 @@ The root `<dialog>` has the `dwui-screen-loading` class, and the spinner has the
 | `--dwui-border-width-screen-loading-spinner`        | `6px`                                                                | Width of the spinner ring. |
 | `--dwui-border-color-screen-loading-spinner`        | `rgba(0, 0, 0, 0.15)` (light)<br>`rgba(255, 255, 255, 0.2)` (dark)   | Color of the spinner ring. |
 | `--dwui-border-color-screen-loading-spinner-accent` | `rgba(47, 90, 74, 0.8)` (light)<br>`rgba(140, 200, 170, 0.8)` (dark) | Color of the rotating part of the ring. |
+| `--dwui-z-index-screen-loading`                     | `9999`                                                               | Stacking order of the loading during server-side rendering, before the page becomes interactive. |
 
 > 💡 **Usage Notes**
 > * This component is designed to prevent user interaction, so it intentionally suppresses the focus ring (`outline`). To override this, you'll need a CSS rule with higher specificity than the component's default style.

@@ -107,7 +107,7 @@ const result = await showConfirmationDialog([
 | Property      | Type                                 | Default    | Description |
 | ------------- | ------------------------------------ | ---------- | ----------- |
 | `icon`        | `'diamond' \| 'circle' \| 'square' \| 'pushpin' \| 'round-pushpin'` |            | The icon. Required. |
-| `label`       | `LabelText`                          |            | The text after the icon. Required. With `html: true`, it is shown as HTML. |
+| `label`       | `LabelText \| number \| boolean`     |            | The text after the icon. Required. A number or a boolean is shown as a string. With `html: true`, the label is shown as HTML. |
 | `iconVariant` | `'large' \| 'medium' \| 'small'`     | `'small'`  | The size of `diamond`, `circle` and `square`. |
 | `iconColor`   | `string`                             | `#1a44b6` (diamond)<br>`#e78b2f` (circle)<br>`#d13a2b` (square) | The color of `diamond`, `circle` and `square`. |
 | `iconAlign`   | `'top' \| 'middle' \| 'bottom'`      | `'middle'` | Where the icon is placed when the label wraps: next to the first line, the middle, or the last line. |

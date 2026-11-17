@@ -152,6 +152,15 @@ describe('ModalDialog', () => {
       expect(wrapper.find('.dwui-modal-dialog-body pre').exists()).toBe(false);
     });
 
+    it('shows a number label, and shows only the label when the icon is unknown', () => {
+      const wrapper = mountDialog({ message: [{ icon: 'diamond', label: 123456 }, { icon: 'diamon', label: 'typo' }] });
+      const paragraphs = wrapper.findAll('.dwui-modal-dialog-body p');
+      expect(paragraphs.map((paragraph) => paragraph.text())).toEqual(['123456', 'typo']);
+      expect(paragraphs[0].find('.dwui-icon svg').exists()).toBe(true);
+      expect(paragraphs[1].find('.dwui-icon').exists()).toBe(false);
+      expect(wrapper.find('.dwui-modal-dialog-body pre').exists()).toBe(false);
+    });
+
     it('shows the label of an IconMessage as HTML only with html', () => {
       const message = { icon: 'diamond', label: '<b>MemberStatus</b> is suspended' };
       expect(mountDialog({ message: [message] }).find('.dwui-modal-dialog-body b').exists()).toBe(false);

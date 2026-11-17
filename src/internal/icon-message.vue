@@ -4,7 +4,10 @@ ModalDialog と showFloatingMessage が、IconMessage を渡された行の描�
 -->
 <template>
   <LabelIcon :icon-align="props.message.iconAlign">
-    <template #icon>
+    <template
+      v-if="icon"
+      #icon
+    >
       <component
         :is="icon.component"
         v-bind="icon.props"
@@ -37,8 +40,11 @@ const props = withDefaults(defineProps<Props>(), {
   html: false
 });
 
-/** メッセージの行頭に置くため、大きさの既定は文字に合う small にする */
-const icon = computed((): { component: Component; props: Record<string, unknown> } => {
+/** メッセージの行頭に置くため、大きさの既定は文字に合う small にする。名前で選べないアイコンなら文言だけを表示する */
+const icon = computed((): { component: Component; props: Record<string, unknown> } | undefined => {
+  if (props.message.icon == null) {
+    return undefined;
+  }
   return resolvePresetIcon(props.message.icon, props.message.iconVariant ?? 'small', props.message.iconColor);
 });
 </script>

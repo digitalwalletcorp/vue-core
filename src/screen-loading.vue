@@ -2,11 +2,13 @@
 画面全体を覆うローディング。
 loading が true の間は <dialog> をモーダルで開き、暗幕とスピナーを表示して画面の操作を受け付けなくする。
 Esc キーでは閉じない。
+サーバが返した HTML の段階から open 属性で開いた状態にし、モーダルで開けるようになるまでの間も画面を覆う。ssr を false にすると、この段階では表示しない。
 -->
 <template>
   <dialog
     ref="refDialog"
     class="dwui-screen-loading"
+    :open="initialOpen || undefined"
     closedby="none"
     @cancel.prevent
   >
@@ -20,8 +22,15 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 export interface Props {
   /** 読み込み中か */
   loading: boolean;
+  /** false の場合、サーバが返した HTML の段階では表示しない デフォルト true */
+  ssr?: boolean;
 }
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+  ssr: true
+});
+
+// 最初の描画でだけ使う値。その後の開閉は showModal / close で行うため、props の変化には追従させない
+const initialOpen = props.ssr && props.loading;
 
 const refDialog = ref<HTMLDialogElement | null>(null);
 
@@ -40,6 +49,8 @@ const close = () => {
 };
 
 onMounted(() => {
+  // open 属性で開いた状態はモーダルではないため、いったん閉じてからモーダルで開き直す
+  close();
   if (props.loading) {
     open();
   }
@@ -74,6 +85,22 @@ watch(() => props.loading, (newValue) => {
  */
 .dwui-screen-loading:focus-visible {
   outline: none;
+}
+
+/* open 属性で開いていて、まだモーダルになっていない状態。::backdrop が無いため、dialog 自身で画面を覆う */
+:where(.dwui-screen-loading[open]:not(:modal)) {
+  position: fixed;
+  inset: 0;
+  z-index: var(--dwui-z-index-screen-loading, 9999);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  background: var(--dwui-background-screen-loading, light-dark(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.5)));
 }
 
 :where(.dwui-screen-loading)::backdrop {

@@ -7,8 +7,8 @@ import type { PresetIcon, PresetIconVariant } from '@/internal/preset-icon';
 export interface IconMessage {
   /** 行頭のアイコン */
   icon: PresetIcon;
-  /** 文言 */
-  label: LabelText;
+  /** 文言。数値と真偽値は文字列にして表示する */
+  label: LabelText | number | boolean;
   /** diamond・circle・square の大きさ。デフォルト 'small' */
   iconVariant?: PresetIconVariant;
   /** diamond・circle・square の色。未指定なら diamond は #1a44b6、circle は #e78b2f、square は #d13a2b */
@@ -17,9 +17,16 @@ export interface IconMessage {
   iconAlign?: 'top' | 'middle' | 'bottom';
 }
 
-/** 文言を文字列に解決した IconMessage */
-export type ResolvedIconMessage = Omit<IconMessage, 'label'> & {
+/** 文言を文字列に解決した IconMessage。icon は名前で選べないものなら undefined にする */
+export type ResolvedIconMessage = Omit<IconMessage, 'icon' | 'label'> & {
+  icon: PresetIcon | undefined;
   label: string;
+};
+
+/** IconMessage の形をしたオブジェクト。値が IconMessage の型に合っているとは限らない */
+type IconMessageLike = Record<string, unknown> & {
+  icon: unknown;
+  label: unknown;
 };
 
 /** IconMessage が持つ項目。これ以外の項目を持つオブジェクトは IconMessage として扱わない */
@@ -68,18 +75,17 @@ const formatAxiosError = (error: AxiosErrorLike): string => {
 };
 
 /**
- * IconMessage か判定する。icon が名前で選べるアイコンで、label が LabelText であり、IconMessage にない項目を持たないもの
+ * IconMessage の形をしているか判定する。icon と label を持ち、IconMessage にない項目を持たないもの。
+ * 値の打ち間違いで JSON 風のテキストにならないよう、値の中身は問わない
  *
  * @param {unknown} value
  * @returns {boolean}
  */
-export const isIconMessage = (value: unknown): value is IconMessage => {
+const isIconMessageLike = (value: unknown): value is IconMessageLike => {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     return false;
   }
-  const { icon, label } = value as Record<string, unknown>;
-  const isLabel = typeof label === 'string' || isLabelFunction(label) || isLabelCode(label);
-  return isPresetIcon(icon) && isLabel && Object.keys(value).every((key) => ICON_MESSAGE_KEYS.has(key));
+  return Object.hasOwn(value, 'icon') && Object.hasOwn(value, 'label') && Object.keys(value).every((key) => ICON_MESSAGE_KEYS.has(key));
 };
 
 /**
@@ -88,11 +94,29 @@ export const isIconMessage = (value: unknown): value is IconMessage => {
  * @param {unknown} value
  * @returns {boolean}
  */
-export const isResolvedIconMessage = (value: unknown): value is ResolvedIconMessage => isIconMessage(value) && typeof value.label === 'string';
+export const isResolvedIconMessage = (value: unknown): value is ResolvedIconMessage => isIconMessageLike(value) && typeof value.label === 'string';
+
+/**
+ * IconMessage の文言と icon を表示できる値にする。
+ * 文言は LabelText なら解決し、それ以外は文字列にする(null・undefined は空文字)。icon は名前で選べないものなら undefined にする
+ *
+ * @param {IconMessageLike} message
+ * @param {(label: LabelText) => string} resolveLabel LabelText を文字列にする関数
+ * @returns {ResolvedIconMessage}
+ */
+const resolveIconMessage = (message: IconMessageLike, resolveLabel: (label: LabelText) => string): ResolvedIconMessage => {
+  const { icon, label } = message;
+  const isLabel = typeof label === 'string' || isLabelFunction(label) || isLabelCode(label);
+  return {
+    ...message,
+    icon: isPresetIcon(icon) ? icon : undefined,
+    label: isLabel ? resolveLabel(label) : String(label ?? '')
+  };
+};
 
 /**
  * ダイアログやウィンドウに渡されたメッセージを、表示する文字列かオブジェクトにする。
- * LabelText は文字列に解決し、IconMessage は文言を文字列に解決し、axios が投げるエラーは1行のテキストにする。それ以外のオブジェクトはそのまま返す
+ * LabelText は文字列に解決し、IconMessage の形をしたものは文言を文字列に解決し、axios が投げるエラーは1行のテキストにする。それ以外のオブジェクトはそのまま返す
  *
  * @param {LabelText | object} message
  * @param {(label: LabelText) => string} resolveLabel LabelText を文字列にする関数
@@ -102,11 +126,8 @@ export function toMessageContent(message: LabelText | object, resolveLabel: (lab
   if (typeof message === 'string' || isLabelFunction(message) || isLabelCode(message)) {
     return resolveLabel(message);
   }
-  if (isIconMessage(message)) {
-    return {
-      ...message,
-      label: resolveLabel(message.label)
-    };
+  if (isIconMessageLike(message)) {
+    return resolveIconMessage(message, resolveLabel);
   }
   return isAxiosError(message) ? formatAxiosError(message) : message;
 }

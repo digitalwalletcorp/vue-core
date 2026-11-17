@@ -146,6 +146,7 @@
   --dwui-border-width-screen-loading-spinner: 6px;
   --dwui-border-color-screen-loading-spinner: light-dark(rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.2));
   --dwui-border-color-screen-loading-spinner-accent: light-dark(rgba(47, 90, 74, 0.8), rgba(140, 200, 170, 0.8));
+  --dwui-z-index-screen-loading: 9999;
   /* Snackbar */
   --dwui-z-index-snackbar: 7000;
   --dwui-padding-snackbar-container: 0.33em;
