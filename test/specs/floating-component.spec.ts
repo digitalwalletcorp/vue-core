@@ -426,6 +426,29 @@ describe('FloatingComponent', () => {
       expect(document.body.querySelector('.dwui-floating-component-message')!.textContent).toBe('{\n  "id": "1",\n  "self": "[Circular]"\n}');
     });
 
+    it('shows each item of an array as a line, and copies the lines', async () => {
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+      showFloatingMessage([
+        'History',
+        { icon: 'diamond', label: '<b>Accepted</b>', iconAlign: 'top' },
+        { id: 1 }
+      ]);
+      const lines = [...document.body.querySelectorAll('.dwui-floating-component-message > div')];
+      expect(lines.map((line) => line.textContent)).toEqual(['History', '<b>Accepted</b>', '{\n  "id": 1\n}']);
+      expect(lines[1].querySelector('.dwui-label-icon-top svg')).not.toBeNull();
+      expect(lines[1].querySelector('b')).toBeNull();
+      document.body.querySelector<HTMLButtonElement>('.dwui-floating-component-copy-button')!.click();
+      await flushPromises();
+      expect(writeText).toHaveBeenCalledWith('History\n<b>Accepted</b>\n{\n  "id": 1\n}');
+    });
+
+    it('shows the label of an IconMessage as HTML with html', () => {
+      showFloatingMessage({ icon: 'pushpin', label: '<b>Accepted</b>' }, { html: true });
+      const message = document.body.querySelector('.dwui-floating-component-message')!;
+      expect(message.querySelector('.dwui-label b')?.textContent).toBe('Accepted');
+    });
+
     it('copies the message by default, or copyValue when given', async () => {
       const writeText = vi.fn().mockResolvedValue(undefined);
       Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });

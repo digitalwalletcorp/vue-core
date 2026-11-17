@@ -30,21 +30,19 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { ClassValue, Component, StyleValue } from 'vue';
-import { SvgCircle, SvgDiamond, SvgPushpin, SvgRoundPushpin, SvgSquare } from '@digitalwalletcorp/vue-svg-icons';
 import LabelIcon from '@/label-icon.vue';
 import { resolveLabel } from '@/helpers/label';
 import type { LabelText } from '@/helpers/label';
-
-/** 見出しのアイコンとして選べるもの */
-type PageSectionIcon = 'diamond' | 'circle' | 'square' | 'pushpin' | 'round-pushpin';
+import { resolvePresetIcon } from '@/internal/preset-icon';
+import type { PresetIcon, PresetIconVariant } from '@/internal/preset-icon';
 
 export interface Props {
   /** 見出しの文字。未指定なら見出しを表示しない */
   title?: LabelText;
   /** 見出しのアイコン。これ以外のアイコンは#iconスロットで渡す デフォルト 'diamond' */
-  icon?: PageSectionIcon;
+  icon?: PresetIcon;
   /** diamond・circle・squareの大きさ。未指定ならアイコンの既定値(large) */
-  iconVariant?: 'large' | 'medium' | 'small';
+  iconVariant?: PresetIconVariant;
   /** diamond・circle・squareの色。未指定ならdiamondは#1a44b6、circleは#e78b2f、squareは#d13a2b */
   iconColor?: string;
   /** 見出しに付けるclass */
@@ -63,25 +61,7 @@ export interface Slots {
 }
 defineSlots<Slots>();
 
-/**
- * プリセットのアイコン。shapeがtrueのものは、大きさと色を受け取る
- * 見出しの既定のアイコンの色は、アイコン側の既定値が変わっても変わらないようにここで持つ
- */
-const PRESET_ICONS: Record<PageSectionIcon, { component: Component; shape: boolean; color?: string }> = {
-  'diamond': { component: SvgDiamond, shape: true, color: '#1a44b6' },
-  'circle': { component: SvgCircle, shape: true, color: '#e78b2f' },
-  'square': { component: SvgSquare, shape: true, color: '#d13a2b' },
-  'pushpin': { component: SvgPushpin, shape: false },
-  'round-pushpin': { component: SvgRoundPushpin, shape: false }
-};
-
-const presetIcon = computed((): { component: Component; props: Record<string, unknown> } => {
-  const preset = PRESET_ICONS[props.icon];
-  return {
-    component: preset.component,
-    props: preset.shape ? { variant: props.iconVariant, color: props.iconColor ?? preset.color } : {}
-  };
-});
+const presetIcon = computed((): { component: Component; props: Record<string, unknown> } => resolvePresetIcon(props.icon, props.iconVariant, props.iconColor));
 </script>
 
 <style>

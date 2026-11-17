@@ -83,6 +83,8 @@ Shows a string or an object in a window.
 A string that is a translation key of your app is translated, so the message follows a change of the language, and the copy button copies the text as it is shown.
 The header has a copy button that copies the message.
 An object is shown as formatted text that cannot be parsed back as JSON. An object that has only `code`, or only `code` and `bind`, is translated as a [`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) instead.
+An [`IconMessage`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/modal-dialog.md#-icon-at-the-head-of-a-paragraph) is shown as its label with an icon at the head.
+When the message is an array, each item is shown as a line, and the copy button copies the lines.
 
 ```ts
 import { showFloatingMessage } from '@digitalwalletcorp/vue-core';
@@ -90,6 +92,16 @@ import { showFloatingMessage } from '@digitalwalletcorp/vue-core';
 showFloatingMessage(response.data, {
   title: 'Response',
   dragMode: 'header'
+});
+```
+
+```ts
+showFloatingMessage(history.map((event) => ({
+  icon: 'diamond',
+  label: `${event.date} ${event.comment}`,
+  iconAlign: 'top'
+})), {
+  title: 'History'
 });
 ```
 
@@ -110,7 +122,7 @@ Both functions take the same options, except that `html` is only for `showFloati
 | `copyLabel`       | `LabelText`                           | `'Copy'`  | The accessible name of the copy button. Translated by `dwui.floating-component.copy`. |
 | `showCopiedMessage` | `boolean`                         | `true`    | Shows a snackbar after the value is copied. |
 | `copiedMessage`   | `LabelText`                           | `'Copied'` | The message of the snackbar shown after the value is copied. Translated by `dwui.floating-component.copied`. |
-| `html`            | `boolean`                             | `false`   | Shows the string as HTML. An object is shown as formatted text either way. |
+| `html`            | `boolean`                             | `false`   | Shows a string and the `label` of an `IconMessage` as HTML. Other objects are shown as formatted text either way. |
 | `closeOnDblClick` | `boolean`                             | `false`   | Closes the window when it is double-clicked. |
 | `lockScroll`      | `boolean`                             | `false`   | Stops the page behind the window from scrolling while the window is open. |
 | `initialSize`     | `{ width?: number; height?: number }` |           | The initial width and height in pixels. Without them, the window fits its contents. A size larger than the viewport is reduced to 90% of the viewport. |

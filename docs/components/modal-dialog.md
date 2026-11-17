@@ -77,7 +77,7 @@ A string that is a translation key of your app is translated, so the message fol
 | ------------- | ---------------------------------------- | ---------- | ----------- |
 | `type`        | `'info' \| 'confirm' \| 'warn' \| 'error'` | `'info'`   | The kind of the dialog, which decides its icon and its default buttons. |
 | `title`       | `LabelText`                              |            | The title shown next to the icon. |
-| `html`        | `boolean`                                | `false`    | Shows the title and a string message as HTML. An object is shown as formatted text either way. |
+| `html`        | `boolean`                                | `false`    | Shows the title, a string message and the `label` of an `IconMessage` as HTML. Other objects are shown as formatted text either way. |
 | `image`       | `ModalDialogImage \| ModalDialogImage[]` |            | Images shown below the message. Each is a URL, or an object with `src` and optionally `alt` and `title`. `title` is shown as a tooltip when the image is hovered. |
 | `icon`        | `Component`                              |            | A component shown in place of the icon of the `type`. |
 | `buttons`     | `('ok' \| 'yes' \| 'no' \| 'cancel')[]`  | `['yes', 'no']` (confirm)<br>`['ok']` (others) | The buttons, from left to right. |
@@ -90,6 +90,27 @@ A string that is a translation key of your app is translated, so the message fol
 | `appContext`  | `AppContext`                             |            | The context of your app. Without it, the app that installed `VueCore` is used. Pass this to use another app, or when `VueCore` is not installed and the `icon` component or a message function uses app-level plugins or `provide`d values (e.g., i18n, a store). |
 
 [`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) is a string, a `{ code, bind }` object or a function. A string that is a translation key of your app is translated.
+
+##### 🔹 Icon at the head of a paragraph
+
+To put an icon at the head of a paragraph, pass an `IconMessage` object as the paragraph.
+The icons are the same as the ones of [`PageSection`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/page-section.md).
+
+```ts
+const result = await showConfirmationDialog([
+  'Do you want to update the following sections?',
+  { icon: 'diamond', iconColor: '#f09536', label: 'Section1' },
+  { icon: 'diamond', iconColor: '#f09536', label: 'Section2' }
+]);
+```
+
+| Property      | Type                                 | Default    | Description |
+| ------------- | ------------------------------------ | ---------- | ----------- |
+| `icon`        | `'diamond' \| 'circle' \| 'square' \| 'pushpin' \| 'round-pushpin'` |            | The icon. Required. |
+| `label`       | `LabelText`                          |            | The text after the icon. Required. With `html: true`, it is shown as HTML. |
+| `iconVariant` | `'large' \| 'medium' \| 'small'`     | `'small'`  | The size of `diamond`, `circle` and `square`. |
+| `iconColor`   | `string`                             | `#1a44b6` (diamond)<br>`#e78b2f` (circle)<br>`#d13a2b` (square) | The color of `diamond`, `circle` and `square`. |
+| `iconAlign`   | `'top' \| 'middle' \| 'bottom'`      | `'middle'` | Where the icon is placed when the label wraps: next to the first line, the middle, or the last line. |
 
 ##### 🧩 Component
 

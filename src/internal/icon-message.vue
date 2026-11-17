@@ -1,0 +1,44 @@
+<!--
+メッセージの1行。行頭に名前で選んだアイコンを置き、文言を並べる
+ModalDialog と showFloatingMessage が、IconMessage を渡された行の描画に使う
+-->
+<template>
+  <LabelIcon :icon-align="props.message.iconAlign">
+    <template #icon>
+      <component
+        :is="icon.component"
+        v-bind="icon.props"
+      />
+    </template>
+    <span
+      v-if="props.html"
+      v-html="props.message.label"
+    />
+    <template v-else>
+      {{ props.message.label }}
+    </template>
+  </LabelIcon>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue';
+import type { Component } from 'vue';
+import LabelIcon from '@/label-icon.vue';
+import { resolvePresetIcon } from '@/internal/preset-icon';
+import type { ResolvedIconMessage } from '@/internal/message';
+
+interface Props {
+  /** 文言を文字列に解決した行 */
+  message: ResolvedIconMessage;
+  /** 文言を HTML として表示する */
+  html?: boolean;
+}
+const props = withDefaults(defineProps<Props>(), {
+  html: false
+});
+
+/** メッセージの行頭に置くため、大きさの既定は文字に合う small にする */
+const icon = computed((): { component: Component; props: Record<string, unknown> } => {
+  return resolvePresetIcon(props.message.icon, props.message.iconVariant ?? 'small', props.message.iconColor);
+});
+</script>

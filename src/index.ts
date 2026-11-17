@@ -38,6 +38,8 @@ export { showScreenLoading } from '@/helpers/screen-loading';
 export type { ScreenLoadingHandle, ShowScreenLoadingOptions } from '@/helpers/screen-loading';
 export { closeAllSnackbars, showSnackbar, useSnackbar } from '@/helpers/snackbar';
 export type { ShowSnackbarOptions, SnackbarCloseReason, SnackbarDirection, SnackbarHandle, SnackbarPlacement } from '@/helpers/snackbar';
+export type { IconMessage } from '@/internal/message';
+export type { PresetIcon, PresetIconVariant } from '@/internal/preset-icon';
 export type { MovableWindowContentProps, MovableWindowDragMode, MovableWindowHandle } from '@/internal/window-control';
 export type { TabContentStatus } from '@/internal/tab-group';
 export { VueCore, vueCoreMessages, vueCoreOptionsKey } from '@/helpers/vue-core-options';

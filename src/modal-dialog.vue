@@ -44,7 +44,13 @@
           v-for="(item, index) in messages"
           :key="index"
         >
-          <pre v-if="typeof item !== 'string'">{{ toMessageText(item) }}</pre>
+          <p v-if="isResolvedIconMessage(item)">
+            <IconMessage
+              :message="item"
+              :html="props.html"
+            />
+          </p>
+          <pre v-else-if="typeof item !== 'string'">{{ toMessageText(item) }}</pre>
           <p
             v-else-if="props.html"
             v-html="item"
@@ -87,7 +93,9 @@
 import { computed, onMounted, ref, useId, watch } from 'vue';
 import { SvgCritical, SvgInfo, SvgQuestion, SvgWarningSign } from '@digitalwalletcorp/vue-svg-icons';
 import { useLabelResolver } from '@/helpers/label';
-import { toMessageContent, toMessageText } from '@/internal/message';
+import IconMessage from '@/internal/icon-message.vue';
+import { isResolvedIconMessage, toMessageContent, toMessageText } from '@/internal/message';
+import type { ResolvedIconMessage } from '@/internal/message';
 import type { LabelText } from '@/helpers/label';
 import type { ModalDialogButton, ModalDialogImage, ModalDialogMessage, ModalDialogResult, ModalDialogType } from '@/helpers/modal-dialog';
 
@@ -96,9 +104,9 @@ export interface Props {
   type?: ModalDialogType;
   /** 見出し */
   title?: LabelText;
-  /** 表示するメッセージ。配列なら1要素を1段落として表示する。LabelCode 以外のオブジェクトは整形した JSON 風のテキストで表示する */
+  /** 表示するメッセージ。配列なら1要素を1段落として表示する。IconMessage は行頭にアイコンを置いて表示し、LabelCode と IconMessage 以外のオブジェクトは整形した JSON 風のテキストで表示する */
   message?: ModalDialogMessage | ModalDialogMessage[];
-  /** true の場合、見出しと文字列のメッセージを HTML として表示する */
+  /** true の場合、見出しと文字列のメッセージ、IconMessage の文言を HTML として表示する */
   html?: boolean;
   /** メッセージの下に並べる画像 */
   image?: ModalDialogImage | ModalDialogImage[];
@@ -170,7 +178,7 @@ const labels = computed((): Record<ModalDialogButton, string> => ({
   cancel: resolveLibraryText('dwui.modal-dialog.cancel', props.cancelLabel)
 }));
 
-const messages = computed((): (string | object)[] => {
+const messages = computed((): (string | ResolvedIconMessage | object)[] => {
   return [props.message ?? []].flat().map((item) => toMessageContent(item, resolveLabel));
 });
 

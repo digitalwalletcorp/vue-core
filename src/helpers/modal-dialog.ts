@@ -2,10 +2,14 @@ import { h, render } from 'vue';
 import type { AppContext, ClassValue, Component, StyleValue } from 'vue';
 import ModalDialog from '@/modal-dialog.vue';
 import type { LabelText } from '@/helpers/label';
+import type { IconMessage } from '@/internal/message';
 import { getDefaultAppContext } from '@/helpers/vue-core-options';
 
-/** モーダルダイアログに表示するメッセージ。LabelCode 以外のオブジェクトは整形した JSON 風のテキストで表示する */
-export type ModalDialogMessage = LabelText | object;
+/**
+ * モーダルダイアログに表示するメッセージ。IconMessage は行頭にアイコンを置いて表示する。
+ * LabelCode と IconMessage 以外のオブジェクトは整形した JSON 風のテキストで表示する
+ */
+export type ModalDialogMessage = LabelText | IconMessage | object;
 
 /** モーダルダイアログの種類 */
 export type ModalDialogType = 'info' | 'confirm' | 'warn' | 'error';

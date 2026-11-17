@@ -18,6 +18,25 @@ describe('message', () => {
       expect(toMessageContent(error, resolveLabel)).toBe(error);
     });
 
+    it('resolves the label of an IconMessage, keeping the other items', () => {
+      expect(toMessageContent({ icon: 'diamond', label: 'text', iconColor: '#f09536', iconAlign: 'top' }, resolveLabel)).toEqual({
+        icon: 'diamond',
+        label: 'resolved',
+        iconColor: '#f09536',
+        iconAlign: 'top'
+      });
+      expect(toMessageContent({ icon: 'pushpin', label: { code: 'key' } }, resolveLabel)).toEqual({ icon: 'pushpin', label: 'resolved' });
+    });
+
+    it('returns an object as it is when its icon is unknown or it has an item that an IconMessage does not have', () => {
+      const unknownIcon = { icon: 'star', label: 'text' };
+      const extraItem = { icon: 'diamond', label: 'text', id: 1 };
+      const noLabel = { icon: 'diamond' };
+      expect(toMessageContent(unknownIcon, resolveLabel)).toBe(unknownIcon);
+      expect(toMessageContent(extraItem, resolveLabel)).toBe(extraItem);
+      expect(toMessageContent(noLabel, resolveLabel)).toBe(noLabel);
+    });
+
     it('formats an error of axios, and omits the parts that have no value', () => {
       expect(toMessageContent({
         isAxiosError: true,
@@ -33,6 +52,10 @@ describe('message', () => {
   });
 
   describe('toMessageText', () => {
+    it('returns the label of a resolved IconMessage', () => {
+      expect(toMessageText({ icon: 'diamond', label: 'Section1' })).toBe('Section1');
+    });
+
     it('returns a string as it is', () => {
       expect(toMessageText('line1\nline2')).toBe('line1\nline2');
     });

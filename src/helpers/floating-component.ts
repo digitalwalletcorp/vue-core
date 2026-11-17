@@ -1,9 +1,11 @@
 import { h } from 'vue';
 import type { AppContext, ClassValue, Component, StyleValue, VNode } from 'vue';
 import FloatingComponent from '@/internal/floating-component.vue';
+import IconMessage from '@/internal/icon-message.vue';
 import { resolveLabel } from '@/helpers/label';
 import type { LabelText } from '@/helpers/label';
-import { toMessageContent, toMessageText } from '@/internal/message';
+import { isResolvedIconMessage, toMessageContent, toMessageText } from '@/internal/message';
+import type { IconMessage as IconMessageLine, ResolvedIconMessage } from '@/internal/message';
 import { mountWindow, unwrapProps, useWindowOwner } from '@/internal/window-control';
 import type { MovableWindowContentProps, MovableWindowDragMode, MovableWindowHandle } from '@/internal/window-control';
 
@@ -59,7 +61,7 @@ export interface ShowFloatingComponentOptions {
 }
 
 export interface ShowFloatingMessageOptions extends ShowFloatingComponentOptions {
-  /** trueを指定した場合、文字列をHTMLとして表示する。オブジェクトには影響しない */
+  /** trueを指定した場合、文字列と IconMessage の文言をHTMLとして表示する。それ以外のオブジェクトには影響しない */
   html?: boolean;
 }
 
@@ -94,30 +96,68 @@ const renderComponent = (component: Component, props?: Record<string, unknown>) 
   });
 };
 
-/** showFloatingMessage に渡すメッセージ。LabelCode 以外のオブジェクトは整形した JSON で表示する */
-export type FloatingMessage = LabelText | object;
+/**
+ * showFloatingMessage に渡すメッセージ。IconMessage は行頭にアイコンを置いて表示する。
+ * LabelCode と IconMessage 以外のオブジェクトは整形した JSON で表示する
+ */
+export type FloatingMessage = LabelText | IconMessageLine | object;
 
-const renderMessage = (message: FloatingMessage, html: boolean | undefined) => (): VNode => {
-  const content = toMessageContent(message, (label) => resolveLabel(label));
-  if (html && typeof content === 'string') {
-    return h('div', { class: 'dwui-floating-component-message', innerHTML: content });
-  }
-  return h('div', { class: 'dwui-floating-component-message' }, toMessageText(content));
+/**
+ * メッセージを、表示する文字列か解決済みの IconMessage かオブジェクトの配列にする
+ *
+ * @param {FloatingMessage | FloatingMessage[]} message
+ * @returns {(string | ResolvedIconMessage | object)[]}
+ */
+const toContents = (message: FloatingMessage | FloatingMessage[]): (string | ResolvedIconMessage | object)[] => {
+  return [message].flat().map((item) => toMessageContent(item, (label) => resolveLabel(label)));
 };
 
-/** showFloatingMessage のコピーボタンがコピーする値。クリック時に、表示と同じ文字列にする */
-const copyValueOf = (message: FloatingMessage): () => string => {
-  return () => toMessageText(toMessageContent(message, (label) => resolveLabel(label)));
+/**
+ * メッセージの1つを div に描く
+ *
+ * @param {string | ResolvedIconMessage | object} content
+ * @param {boolean | undefined} html
+ * @param {string} [className] div に付けるクラス
+ * @returns {VNode}
+ */
+const renderContent = (content: string | ResolvedIconMessage | object, html: boolean | undefined, className?: string): VNode => {
+  if (isResolvedIconMessage(content)) {
+    return h('div', { class: className }, [h(IconMessage, {
+      message: content,
+      html
+    })]);
+  }
+  if (html && typeof content === 'string') {
+    return h('div', {
+      class: className,
+      innerHTML: content
+    });
+  }
+  return h('div', { class: className }, toMessageText(content));
+};
+
+/** 配列は1要素を1行として描く */
+const renderMessage = (message: FloatingMessage | FloatingMessage[], html: boolean | undefined) => (): VNode => {
+  const contents = toContents(message);
+  if (!Array.isArray(message)) {
+    return renderContent(contents[0], html, 'dwui-floating-component-message');
+  }
+  return h('div', { class: 'dwui-floating-component-message' }, contents.map((content) => renderContent(content, html)));
+};
+
+/** showFloatingMessage のコピーボタンがコピーする値。クリック時に、表示と同じ文字列にする。配列は1要素を1行にする */
+const copyValueOf = (message: FloatingMessage | FloatingMessage[]): () => string => {
+  return () => toContents(message).map((content) => toMessageText(content)).join('\n');
 };
 
 /**
  * showFloatingMessage のオプションから、ウィンドウに渡すオプションを作る
  *
- * @param {FloatingMessage} message
+ * @param {FloatingMessage | FloatingMessage[]} message
  * @param {Omit<ShowFloatingMessageOptions, 'html'>} windowOptions html を除いたオプション
  * @returns {ShowFloatingComponentOptions}
  */
-const messageWindowOptions = (message: FloatingMessage, windowOptions: Omit<ShowFloatingMessageOptions, 'html'>): ShowFloatingComponentOptions => {
+const messageWindowOptions = (message: FloatingMessage | FloatingMessage[], windowOptions: Omit<ShowFloatingMessageOptions, 'html'>): ShowFloatingComponentOptions => {
   return {
     copyValue: copyValueOf(message),
     ...windowOptions,
@@ -142,15 +182,16 @@ export function showFloatingComponent(component: Component, props?: Record<strin
 
 /**
  * FloatingComponent を body の末尾に描画し、中身に文字列を表示する。
- * 文字列は改行や空白をそのまま表示し、html を指定すれば HTML として表示する。オブジェクトは整形した JSON で表示する。
- * 見出しのコピーボタンは、copyValue を指定しなければ渡した文字列をコピーする。
+ * 文字列は改行や空白をそのまま表示し、html を指定すれば HTML として表示する。IconMessage は行頭にアイコンを置いて表示する。
+ * それ以外のオブジェクトは整形した JSON で表示する。配列は1要素を1行として表示する。
+ * 見出しのコピーボタンは、copyValue を指定しなければ表示している文字列をコピーする。
  * ブラウザでのみ動作する
  *
- * @param {FloatingMessage} message 表示する文字列またはオブジェクト
+ * @param {FloatingMessage | FloatingMessage[]} message 表示する文字列またはオブジェクト。配列なら1要素を1行として表示する
  * @param {ShowFloatingMessageOptions} [options]
  * @returns {FloatingComponentHandle}
  */
-export function showFloatingMessage(message: FloatingMessage, options?: ShowFloatingMessageOptions): FloatingComponentHandle {
+export function showFloatingMessage(message: FloatingMessage | FloatingMessage[], options?: ShowFloatingMessageOptions): FloatingComponentHandle {
   const { html, ...windowOptions } = options ?? {};
   return mountFloatingComponent(renderMessage(message, html), messageWindowOptions(message, windowOptions));
 }

@@ -1,6 +1,7 @@
 import { describe, it, expect, expectTypeOf, beforeEach, afterEach } from 'vitest';
 import { createApp, defineComponent, h, inject, nextTick, ref } from 'vue';
 import { mount, enableAutoUnmount } from '@vue/test-utils';
+import { SvgDiamond, SvgRoundPushpin } from '@digitalwalletcorp/vue-svg-icons';
 import { createI18n } from 'vue-i18n';
 import ModalDialog from '@/modal-dialog.vue';
 import { showConfirmationDialog, showErrorDialog, showInformationDialog, showModalDialog, showWarningDialog } from '@/helpers/modal-dialog';
@@ -130,6 +131,33 @@ describe('ModalDialog', () => {
       expect(wrapper.find('.dwui-modal-dialog-body p').text()).toBe('Failed');
       expect(wrapper.find('.dwui-modal-dialog-body pre').text()).toBe('{\n  "code": "E001",\n  "detail": "<b>x</b>"\n}');
       expect(wrapper.find('.dwui-modal-dialog-body b').exists()).toBe(false);
+    });
+
+    it('shows an IconMessage as a paragraph of the icon and the label', () => {
+      const wrapper = mountDialog({
+        message: [
+          'Profiles',
+          { icon: 'diamond', label: 'Section1', iconColor: '#f09536', iconAlign: 'top' },
+          { icon: 'round-pushpin', label: { code: 'key' } }
+        ]
+      });
+      const paragraphs = wrapper.findAll('.dwui-modal-dialog-body p');
+      expect(paragraphs.map((paragraph) => paragraph.text())).toEqual(['Profiles', 'Section1', 'key']);
+      const diamond = wrapper.findComponent(SvgDiamond);
+      expect(diamond.props('variant')).toBe('small');
+      expect(diamond.props('color')).toBe('#f09536');
+      expect(paragraphs[1].find('.dwui-label-icon').classes()).toContain('dwui-label-icon-top');
+      expect(paragraphs[2].findComponent(SvgRoundPushpin).exists()).toBe(true);
+      expect(paragraphs[2].find('.dwui-label-icon').classes()).toContain('dwui-label-icon-middle');
+      expect(wrapper.find('.dwui-modal-dialog-body pre').exists()).toBe(false);
+    });
+
+    it('shows the label of an IconMessage as HTML only with html', () => {
+      const message = { icon: 'diamond', label: '<b>MemberStatus</b> is suspended' };
+      expect(mountDialog({ message: [message] }).find('.dwui-modal-dialog-body b').exists()).toBe(false);
+      document.body.innerHTML = '';
+      const wrapper = mountDialog({ message: [message], html: true });
+      expect(wrapper.find('.dwui-modal-dialog-body .dwui-label b').text()).toBe('MemberStatus');
     });
 
     it('shows an Error as its name and message', () => {

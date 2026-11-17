@@ -1,5 +1,29 @@
 import { isLabelCode, isLabelFunction } from '@/helpers/label';
 import type { LabelText } from '@/helpers/label';
+import { isPresetIcon } from '@/internal/preset-icon';
+import type { PresetIcon, PresetIconVariant } from '@/internal/preset-icon';
+
+/** メッセージの1行。行頭に名前で選んだアイコンを置き、文言を並べる */
+export interface IconMessage {
+  /** 行頭のアイコン */
+  icon: PresetIcon;
+  /** 文言 */
+  label: LabelText;
+  /** diamond・circle・square の大きさ。デフォルト 'small' */
+  iconVariant?: PresetIconVariant;
+  /** diamond・circle・square の色。未指定なら diamond は #1a44b6、circle は #e78b2f、square は #d13a2b */
+  iconColor?: string;
+  /** 文言が複数行になったときのアイコンの縦位置。top: 1行目、middle: 全体の中央、bottom: 最終行 デフォルト 'middle' */
+  iconAlign?: 'top' | 'middle' | 'bottom';
+}
+
+/** 文言を文字列に解決した IconMessage */
+export type ResolvedIconMessage = Omit<IconMessage, 'label'> & {
+  label: string;
+};
+
+/** IconMessage が持つ項目。これ以外の項目を持つオブジェクトは IconMessage として扱わない */
+const ICON_MESSAGE_KEYS = new Set(['icon', 'label', 'iconVariant', 'iconColor', 'iconAlign']);
 
 /** オブジェクト・配列を表す JSON 文字列か判定するためのパターン */
 const JSON_LIKE_PATTERN = /^\s*[[{]/;
@@ -44,23 +68,53 @@ const formatAxiosError = (error: AxiosErrorLike): string => {
 };
 
 /**
+ * IconMessage か判定する。icon が名前で選べるアイコンで、label が LabelText であり、IconMessage にない項目を持たないもの
+ *
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+export const isIconMessage = (value: unknown): value is IconMessage => {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return false;
+  }
+  const { icon, label } = value as Record<string, unknown>;
+  const isLabel = typeof label === 'string' || isLabelFunction(label) || isLabelCode(label);
+  return isPresetIcon(icon) && isLabel && Object.keys(value).every((key) => ICON_MESSAGE_KEYS.has(key));
+};
+
+/**
+ * toMessageContent で文言を解決した IconMessage か判定する
+ *
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+export const isResolvedIconMessage = (value: unknown): value is ResolvedIconMessage => isIconMessage(value) && typeof value.label === 'string';
+
+/**
  * ダイアログやウィンドウに渡されたメッセージを、表示する文字列かオブジェクトにする。
- * LabelText は文字列に解決し、axios が投げるエラーは1行のテキストにする。それ以外のオブジェクトはそのまま返す
+ * LabelText は文字列に解決し、IconMessage は文言を文字列に解決し、axios が投げるエラーは1行のテキストにする。それ以外のオブジェクトはそのまま返す
  *
  * @param {LabelText | object} message
  * @param {(label: LabelText) => string} resolveLabel LabelText を文字列にする関数
- * @returns {string | object}
+ * @returns {string | ResolvedIconMessage | object}
  */
-export function toMessageContent(message: LabelText | object, resolveLabel: (label: LabelText) => string): string | object {
+export function toMessageContent(message: LabelText | object, resolveLabel: (label: LabelText) => string): string | ResolvedIconMessage | object {
   if (typeof message === 'string' || isLabelFunction(message) || isLabelCode(message)) {
     return resolveLabel(message);
+  }
+  if (isIconMessage(message)) {
+    return {
+      ...message,
+      label: resolveLabel(message.label)
+    };
   }
   return isAxiosError(message) ? formatAxiosError(message) : message;
 }
 
 /**
  * 文字列またはオブジェクトを、ダイアログやウィンドウに表示するテキストにする
- * オブジェクトは 2 スペースで字下げした JSON 風のテキストにする。読みやすさを優先し、JSON として元に戻せる形にはしない
+ * toMessageContent で文言を解決した IconMessage は、その文言にする
+ * それ以外のオブジェクトは 2 スペースで字下げした JSON 風のテキストにする。読みやすさを優先し、JSON として元に戻せる形にはしない
  * ・JSON 文字列を値に持つ項目は、オブジェクトとして展開する
  * ・文字列の値はエスケープせず、改行や引用符もそのまま出す
  * ・Error は name と message、bigint は文字列、循環参照は "[Circular]" にし、undefined と関数の項目は省く
@@ -71,6 +125,9 @@ export function toMessageContent(message: LabelText | object, resolveLabel: (lab
 export function toMessageText(message: string | object): string {
   if (typeof message === 'string') {
     return message;
+  }
+  if (isResolvedIconMessage(message)) {
+    return message.label;
   }
   if (message instanceof Error) {
     return String(message);
