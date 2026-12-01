@@ -119,6 +119,7 @@ const onChangeSort = async (context: DataTableSortContext) => {
 | `resizable`        | `boolean`                               | `true`               | Lets the user resize the columns by dragging the border between headers. |
 | `sortable`         | `boolean`                               | `true`               | Lets the user sort by clicking a header. |
 | `sortMode`         | `'page' \| 'remote'`                    | `'remote'`           | How sorting works. `remote` only emits the sort condition with `emit:changeSort`, so that you fetch the rows sorted on the server, and the condition is kept when `loading` finishes. `page` sorts the rows shown and passes them to the default slot as `rows`, and the sort is reset when `loading` finishes. |
+| `reorderable`      | `boolean`                               | `false`              | Lets the user reorder the rows by dragging them. Sorting is disabled while it is `true`. See Row Reordering below. |
 | `tableLayout`      | `'auto' \| 'fixed'`                     | `'auto'`             | How the column widths are decided. `auto` adjusts them to the content. `fixed` keeps the `width` of each header. |
 | `contentClass`     | `ClassValue`                            |                      | Class for the scrolling area around the table. |
 | `contentStyle`     | `StyleValue`                            |                      | Style for the scrolling area around the table, e.g. `{ maxHeight: '600px' }`. |
@@ -227,6 +228,7 @@ A property that is not set is translated by its key, and the default is the Engl
 | `emit:selectRow`    | `row: T \| undefined`, `index: number` | Emitted on selection change (click, arrow keys, or clear). Payload is `undefined` and `-1` when cleared. |
 | `emit:dblclickRow`  | `row: T`, `index: number`              | Emitted on row double-click (selects row first). |
 | `emit:changeSort`   | `context: DataTableSortContext`        | Emitted on header click with `{ sortKey, descending }`. Toggles asc/desc. |
+| `emit:reorder`      | `from: number`, `to: number`           | Emitted when a row is dropped at another position. `from` is the index of the row in `dataList` before the move, and `to` is its index after the move. |
 | `emit:updateHeader` | `headers: DataTableHeader<T>[]`        | Emitted when columns are resized with updated headers and pixel widths. |
 | `emit:changePage`   | `page: number`                         | Emitted when page is changed. |
 | `emit:changeLimit`  | `limit: number`                        | Emitted when rows-per-page value changes (clamped between 1 and `maxLimit`). |
@@ -245,6 +247,43 @@ A property that is not set is translated by its key, and the default is the Engl
 | Method             | Returns                | Description |
 | ------------------ | ---------------------- | ----------- |
 | `getSortContext()` | `DataTableSortContext` | `{ sortKey, descending }` of the current sort. `sortKey` is `''` when not sorted. |
+
+##### ↕️ Row Reordering
+
+Set `reorderable` to let the user change the order of the rows by dragging them.
+While a row is dragged, a line shows where it will be placed.
+`DataTable` does not change `dataList`. Move the row in the handler of `emit:reorder`.
+
+```vue
+<template>
+  <DataTable
+    v-slot="{ rows }"
+    :data-list="dataList"
+    :headers="headers"
+    reorderable
+    @emit:reorder="onReorder"
+  >
+    <tr
+      v-for="row in rows"
+      :key="row.id"
+    >
+      <td>{{ row.name }}</td>
+    </tr>
+  </DataTable>
+</template>
+
+<script setup lang="ts">
+const onReorder = (from: number, to: number) => {
+  const [row] = dataList.value.splice(from, 1);
+  dataList.value.splice(to, 0, row);
+};
+</script>
+```
+
+* Sorting by clicking a header is disabled, whatever `sortable` is.
+* A table that renders more than one `<tr>` for a row of `dataList` is not supported.
+* A row can only be moved within the rows shown on the current page.
+* A drag does not start while an input, a select, a textarea or a button in the row has focus.
 
 ##### 📄 CSV Download
 
@@ -354,6 +393,7 @@ const dataRows = dataList.value.map((row, index) =>
 ##### 🎨 Styling
 
 The root `<section>` has the `dwui-data-table` class, and `dwui-selectable` while `selectable` is `true`. The selected row gets the `dwui-selected` class.
+The root also has `dwui-reorderable` while `reorderable` is `true`. The row being dragged gets the `dwui-dragging` class, and the row next to the position where it will be placed gets `dwui-drop-before` or `dwui-drop-after`.
 The scrolling area has the `dwui-data-table-content` class, the controls `dwui-data-table-controls`, and the pagination `dwui-pagination`.
 Header cells are sticky, so they stay visible while the rows scroll inside the area given by `contentStyle`.
 
@@ -366,6 +406,9 @@ Header cells are sticky, so they stay visible while the rows scroll inside the a
 | `--dwui-background-data-table-row-even`                 | `#f4f4f4` (light)<br>`#262626` (dark)                               | Background of even rows. |
 | `--dwui-background-data-table-row-hover`                | `#e0f7fa` (light)<br>`#2f4f4f` (dark)                               | Background of a row under the pointer. |
 | `--dwui-background-data-table-row-selected`             | `#fff3b0` (light)<br>`#5a4a00` (dark)                               | Background of the selected row. |
+| `--dwui-opacity-data-table-row-dragging`                | `0.4`                                                               | Opacity of the row being dragged. |
+| `--dwui-border-width-data-table-drop-indicator`         | `2px`                                                               | Width of the line that shows where the dragged row will be placed. |
+| `--dwui-border-color-data-table-drop-indicator`         | `#1976d2` (light)<br>`#64b5f6` (dark)                               | Color of the line that shows where the dragged row will be placed. |
 | `--dwui-color-text-data-table-no-data`                  | `#808080` (light)<br>`#a0a0a0` (dark)                               | Text of the row shown when there is no data. |
 | `--dwui-word-break-data-table`                          | `break-all`                                                         | The `word-break` of the cells and of the header labels that wrap. With `normal`, text wraps between words, and a word longer than the column still breaks. |
 | `--dwui-height-data-table-loading`                      | `120px`                                                             | Height of the area below the header that shows the loading indicator. |

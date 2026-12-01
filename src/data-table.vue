@@ -12,13 +12,14 @@
 ・カーソルキーでの選択行移動
 ・ヘッダクリックによるソート
 ・ヘッダ列幅変更
+・行のドラッグによる並べ替え
 
 一覧のデータ部(tbody内のコンテンツ)は利用者が定義する
 -->
 <template>
   <section
     class="dwui-data-table"
-    :class="{ 'dwui-selectable': settings.selectable, 'dwui-table-layout-fixed': settings.tableLayout === 'fixed' }"
+    :class="{ 'dwui-selectable': settings.selectable, 'dwui-reorderable': settings.reorderable, 'dwui-table-layout-fixed': settings.tableLayout === 'fixed' }"
   >
     <DataTableControls
       v-if="settings.controls === 'both' || settings.controls === 'top'"
@@ -60,8 +61,8 @@
               <div class="dwui-data-table-header">
                 <span
                   class="dwui-data-table-sort"
-                  :role="settings.sortable ? 'button' : undefined"
-                  :tabindex="settings.sortable ? 0 : undefined"
+                  :role="canSort ? 'button' : undefined"
+                  :tabindex="canSort ? 0 : undefined"
                   @click="onClickSort(header)"
                   @keydown.enter.prevent="onClickSort(header)"
                   @keydown.space.prevent="onClickSort(header)"
@@ -95,7 +96,14 @@
             </th>
           </tr>
         </thead>
-        <tbody ref="refTbody">
+        <tbody
+          ref="refTbody"
+          @dragstart="onDragStart"
+          @dragover="onDragOver"
+          @dragleave="onDragLeave"
+          @drop="onDrop"
+          @dragend="onDragEnd"
+        >
           <template v-if="!props.loading">
             <slot
               :rows="rows"
@@ -196,6 +204,8 @@ export interface Props<T = unknown> {
   sortable?: boolean;
   /** ソートの方式。未指定なら remote */
   sortMode?: DataTableSortMode;
+  /** 行のドラッグで並べ替えられるか。true の間は sortable の指定に関わらずソートできない */
+  reorderable?: boolean;
   /** 列幅の決め方。未指定なら auto */
   tableLayout?: DataTableLayout;
   /** テーブルをスクロールする領域に付ける class */
@@ -220,6 +230,8 @@ export interface Emits<T = unknown> {
   (e: 'emit:selectRow', value: T | undefined, index: number): void;
   /** ソートの条件が変わった。sortMode に関わらず発行する */
   (e: 'emit:changeSort', context: DataTableSortContext): void;
+  /** 行がドラッグで移動された。from は移動前、to は移動後の、dataList でのインデックス。dataList は利用側で並べ替える */
+  (e: 'emit:reorder', from: number, to: number): void;
   (e: 'emit:updateHeader', headers: DataTableHeader<T>[]): void;
   (e: 'emit:dblclickRow', value: T, index: number): void;
   (e: 'emit:changeLimit', limit: number): void;
@@ -269,6 +281,7 @@ const props = withDefaults(defineProps<Props<T>>(), {
   resizable: undefined,
   sortable: undefined,
   sortMode: undefined,
+  reorderable: undefined,
   tableLayout: undefined,
   formatTotalCount: undefined,
   contentClass: undefined,
@@ -297,6 +310,10 @@ const sortKey = ref('');
 const descending = ref(false);
 /** 列幅の変更中の、対象の表示位置とポインタの X 座標 */
 const resizing = ref<{ index: number; x: number }>();
+/** ドラッグしている行のインデックス。ドラッグしていなければ -1 */
+const dragFrom = ref(-1);
+/** ドラッグしている行を差し込む位置(0 から行数まで)。差し込める位置にポインタが無ければ -1 */
+const dropPosition = ref(-1);
 
 let rowObserver: MutationObserver | undefined;
 
@@ -323,6 +340,7 @@ const DEFAULT_SETTINGS: Omit<DataTableOptions, 'labels'> = {
   resizable: true,
   sortable: true,
   sortMode: 'remote',
+  reorderable: false,
   tableLayout: 'auto',
   contentClass: undefined,
   contentStyle: undefined,
@@ -346,6 +364,9 @@ const settings = computed((): DataTableSettings => {
   }
   return resolved;
 });
+
+/** ソートできるか。並べ替えができる間は、行の順序を利用側が決めるためソートできない */
+const canSort = computed((): boolean => settings.value.sortable && !settings.value.reorderable);
 
 /** 文言の項目と、ライブラリの文言のキーの対応 */
 const LABEL_MESSAGE_KEYS: Record<keyof DataTableLabels, VueCoreMessageKey> = {
@@ -399,7 +420,7 @@ const selectedRow = shallowRef<T | undefined>(undefined);
 
 /** 表示する行。ページ内ソート中は dataList を並べ替えたコピー、それ以外は dataList そのもの */
 const rows = computed((): T[] => {
-  const header = settings.value.sortMode === 'page' ? headers.value.find(header => header.id === sortKey.value) : undefined;
+  const header = canSort.value && settings.value.sortMode === 'page' ? headers.value.find(header => header.id === sortKey.value) : undefined;
   if (!header) {
     return props.dataList;
   }
@@ -485,14 +506,14 @@ const headerStyle = (header: DataTableHeader<T>): StyleValue => {
 };
 
 const ariaSort = (id: string): 'ascending' | 'descending' | undefined => {
-  if (sortKey.value !== id) {
+  if (!canSort.value || sortKey.value !== id) {
     return undefined;
   }
   return descending.value ? 'descending' : 'ascending';
 };
 
 const caretDirection = (id: string): 'up' | 'down' | undefined => {
-  if (!settings.value.sortable || sortKey.value !== id) {
+  if (!canSort.value || sortKey.value !== id) {
     return undefined;
   }
   return descending.value ? 'down' : 'up';
@@ -517,11 +538,20 @@ const emitHeaders = (): void => {
 };
 
 /**
- * 行に選択状態の class を付ける。
+ * 行に選択状態と並べ替えの状態を反映する。
  * 行はスロットで描画されるため、描画後の DOM に対してここで反映する
  */
 const syncRows = (): void => {
-  rowElements().forEach((tr, index) => tr.classList.toggle('dwui-selected', index === selectedIndex.value));
+  const trs = rowElements();
+  // 差し込む位置の線は、その位置の行の上に出す。末尾に差し込むときだけ、最後の行の下に出す
+  const position = dropPosition.value;
+  for (const [index, tr] of trs.entries()) {
+    tr.classList.toggle('dwui-selected', index === selectedIndex.value);
+    tr.draggable = settings.value.reorderable;
+    tr.classList.toggle('dwui-dragging', index === dragFrom.value);
+    tr.classList.toggle('dwui-drop-before', index === position);
+    tr.classList.toggle('dwui-drop-after', position === trs.length && index === trs.length - 1);
+  }
 };
 
 /**
@@ -594,7 +624,7 @@ const onKeyDown = (event: KeyboardEvent): void => {
 };
 
 const onClickSort = (header: DataTableHeader<T>): void => {
-  if (!settings.value.sortable || props.dataList.length === 0) {
+  if (!canSort.value || props.dataList.length === 0) {
     return;
   }
   descending.value = sortKey.value === header.id ? !descending.value : false;
@@ -603,6 +633,87 @@ const onClickSort = (header: DataTableHeader<T>): void => {
     sortKey: sortKey.value,
     descending: descending.value
   });
+};
+
+/**
+ * 行のドラッグを始める。
+ * 行内の入力欄などにフォーカスがあるときは、文字の選択などの操作を妨げないようドラッグを始めない
+ */
+const onDragStart = (event: DragEvent): void => {
+  const trs = rowElements();
+  const index = trs.indexOf(event.target as HTMLTableRowElement);
+  if (!settings.value.reorderable || index === -1) {
+    return;
+  }
+  const active = document.activeElement;
+  if (active && trs[index].contains(active) && active.matches('input, textarea, select, button, [contenteditable]')) {
+    event.preventDefault();
+    return;
+  }
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = 'move';
+    // Firefox はデータが無いとドラッグを始めない
+    event.dataTransfer.setData('text/plain', '');
+  }
+  // ドラッグ中の class は、ブラウザがドラッグ中の表示を作った後の dragover で付ける
+  dragFrom.value = index;
+};
+
+/**
+ * ポインタが行の上半分にあればその行の前、下半分にあれば後ろを、差し込む位置にする。
+ * 行が動かない位置(ドラッグしている行の前後)には差し込まない
+ */
+const onDragOver = (event: DragEvent): void => {
+  if (dragFrom.value < 0) {
+    return;
+  }
+  const trs = rowElements();
+  const tr = (event.target as Element).closest('tr');
+  const index = tr ? trs.indexOf(tr) : -1;
+  let position = -1;
+  if (tr && index !== -1) {
+    const rect = tr.getBoundingClientRect();
+    position = event.clientY < rect.top + rect.height / 2 ? index : index + 1;
+    if (position === dragFrom.value || position === dragFrom.value + 1) {
+      position = -1;
+    }
+  }
+  if (position !== -1) {
+    // ドロップを受け付ける
+    event.preventDefault();
+  }
+  if (position !== dropPosition.value || !trs[dragFrom.value]?.classList.contains('dwui-dragging')) {
+    dropPosition.value = position;
+    syncRows();
+  }
+};
+
+const onDragLeave = (event: DragEvent): void => {
+  // 行から行への移動では何もせず、一覧の外に出たときだけ差し込む位置を消す
+  if (0 <= dropPosition.value && !refTbody.value?.contains(event.relatedTarget as Node | null)) {
+    dropPosition.value = -1;
+    syncRows();
+  }
+};
+
+const onDrop = (event: DragEvent): void => {
+  if (dragFrom.value < 0 || dropPosition.value < 0) {
+    return;
+  }
+  event.preventDefault();
+  const from = dragFrom.value;
+  // 差し込む位置は移動前の並びで数えているため、後ろへ動かすときは自分の分を引く
+  const to = from < dropPosition.value ? dropPosition.value - 1 : dropPosition.value;
+  onDragEnd();
+  emit('emit:reorder', from, to);
+};
+
+const onDragEnd = (): void => {
+  if (0 <= dragFrom.value) {
+    dragFrom.value = -1;
+    dropPosition.value = -1;
+    syncRows();
+  }
 };
 
 /**
@@ -719,6 +830,8 @@ watch(selectedIndex, (newValue) => {
 }, { flush: 'post' });
 
 watch(selectedIndex, syncRows, { flush: 'post' });
+
+watch(() => settings.value.reorderable, syncRows, { flush: 'post' });
 
 defineExpose({
   /** ソートの状態を返す */
@@ -864,6 +977,23 @@ defineExpose({
 
 :where(.dwui-data-table tbody tr.dwui-selected) {
   background: var(--dwui-background-data-table-row-selected, light-dark(#fff3b0, #5a4a00));
+}
+
+:where(.dwui-data-table.dwui-reorderable tbody tr[draggable='true']) {
+  cursor: grab;
+}
+
+:where(.dwui-data-table tbody tr.dwui-dragging) {
+  opacity: var(--dwui-opacity-data-table-row-dragging, 0.4);
+}
+
+/* 差し込む位置の線。行の高さを変えないよう、セルの内側の影で描く */
+:where(.dwui-data-table tbody tr.dwui-drop-before td) {
+  box-shadow: inset 0 var(--dwui-border-width-data-table-drop-indicator, 2px) 0 0 var(--dwui-border-color-data-table-drop-indicator, light-dark(#1976d2, #64b5f6));
+}
+
+:where(.dwui-data-table tbody tr.dwui-drop-after td) {
+  box-shadow: inset 0 calc(var(--dwui-border-width-data-table-drop-indicator, 2px) * -1) 0 0 var(--dwui-border-color-data-table-drop-indicator, light-dark(#1976d2, #64b5f6));
 }
 
 :where(.dwui-data-table-no-data td) {

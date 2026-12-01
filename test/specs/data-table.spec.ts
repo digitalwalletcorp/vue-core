@@ -455,6 +455,122 @@ describe('DataTable', () => {
     });
   });
 
+  describe('reordering', () => {
+    /** 行の高さを 20px として、行の位置を決める */
+    const layoutRows = (wrapper: ReturnType<typeof mountHost>['wrapper']) => {
+      const trs = bodyRows(wrapper);
+      trs.forEach((tr, index) => {
+        vi.spyOn(tr.element, 'getBoundingClientRect').mockReturnValue({ top: index * 20, height: 20 } as DOMRect);
+      });
+      return trs;
+    };
+
+    it('makes the rows draggable only with reorderable=true', async () => {
+      const { wrapper } = mountHost();
+      expect(bodyRows(wrapper).every(tr => !(tr.element as HTMLElement).draggable)).toBe(true);
+      expect(wrapper.find('.dwui-data-table').classes()).not.toContain('dwui-reorderable');
+      await wrapper.setProps({ options: { reorderable: true } });
+      expect(bodyRows(wrapper).every(tr => (tr.element as HTMLElement).draggable)).toBe(true);
+      expect(wrapper.find('.dwui-data-table').classes()).toContain('dwui-reorderable');
+    });
+
+    it('emits the indexes before and after the move when a row is dropped below a later row', async () => {
+      const { wrapper, table } = mountHost({ options: { reorderable: true } });
+      const trs = layoutRows(wrapper);
+      await trs[0].trigger('dragstart');
+      await trs[2].trigger('dragover', { clientY: 55 });
+      expect(trs[0].classes()).toContain('dwui-dragging');
+      expect(trs[2].classes()).toContain('dwui-drop-after');
+      await trs[2].trigger('drop');
+      expect(table.emitted('emit:reorder')).toEqual([[0, 2]]);
+      expect(wrapper.find('.dwui-dragging, .dwui-drop-before, .dwui-drop-after').exists()).toBe(false);
+    });
+
+    it('emits the indexes when a row is dropped above an earlier row', async () => {
+      const { wrapper, table } = mountHost({ options: { reorderable: true } });
+      const trs = layoutRows(wrapper);
+      await trs[2].trigger('dragstart');
+      await trs[0].trigger('dragover', { clientY: 5 });
+      expect(trs[0].classes()).toContain('dwui-drop-before');
+      await trs[0].trigger('drop');
+      expect(table.emitted('emit:reorder')).toEqual([[2, 0]]);
+    });
+
+    it('shows the line above the row that follows the position', async () => {
+      const { wrapper, table } = mountHost({ options: { reorderable: true } });
+      const trs = layoutRows(wrapper);
+      await trs[2].trigger('dragstart');
+      await trs[0].trigger('dragover', { clientY: 15 });
+      expect(trs[1].classes()).toContain('dwui-drop-before');
+      await trs[0].trigger('drop');
+      expect(table.emitted('emit:reorder')).toEqual([[2, 1]]);
+    });
+
+    it('does not emit when the row would stay where it is', async () => {
+      const { wrapper, table } = mountHost({ options: { reorderable: true } });
+      const trs = layoutRows(wrapper);
+      await trs[1].trigger('dragstart');
+      await trs[0].trigger('dragover', { clientY: 15 });
+      await trs[0].trigger('drop');
+      await trs[1].trigger('dragstart');
+      await trs[2].trigger('dragover', { clientY: 45 });
+      await trs[2].trigger('drop');
+      expect(wrapper.find('.dwui-drop-before, .dwui-drop-after').exists()).toBe(false);
+      expect(table.emitted('emit:reorder')).toBeUndefined();
+    });
+
+    it('clears the state when the drag ends without a drop', async () => {
+      const { wrapper, table } = mountHost({ options: { reorderable: true } });
+      const trs = layoutRows(wrapper);
+      await trs[0].trigger('dragstart');
+      await trs[2].trigger('dragover', { clientY: 55 });
+      await trs[2].trigger('dragleave', { relatedTarget: document.body });
+      expect(wrapper.find('.dwui-drop-before, .dwui-drop-after').exists()).toBe(false);
+      await trs[0].trigger('dragend');
+      expect(wrapper.find('.dwui-dragging').exists()).toBe(false);
+      await trs[2].trigger('drop');
+      expect(table.emitted('emit:reorder')).toBeUndefined();
+    });
+
+    it('ignores drags without reorderable', async () => {
+      const { wrapper, table } = mountHost();
+      const trs = layoutRows(wrapper);
+      await trs[0].trigger('dragstart');
+      await trs[2].trigger('dragover', { clientY: 55 });
+      await trs[2].trigger('drop');
+      expect(table.emitted('emit:reorder')).toBeUndefined();
+    });
+
+    it('does not start a drag while a control in the row has focus', async () => {
+      const wrapper = mount(defineComponent({
+        components: { DataTable },
+        data: () => ({ rows }),
+        template: `
+          <DataTable v-slot="{ rows }" :data-list="rows" reorderable>
+            <tr v-for="row in rows" :key="row.id"><td><input></td></tr>
+          </DataTable>
+        `
+      }), { attachTo: document.body });
+      const trs = wrapper.findAll('tbody tr');
+      (trs[0].find('input').element as HTMLInputElement).focus();
+      const event = new Event('dragstart', { bubbles: true, cancelable: true });
+      trs[0].element.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+      // ほかの行の入力欄にフォーカスがあっても、その行以外はドラッグできる
+      const other = new Event('dragstart', { bubbles: true, cancelable: true });
+      trs[1].element.dispatchEvent(other);
+      expect(other.defaultPrevented).toBe(false);
+    });
+
+    it('disables sorting while reorderable', async () => {
+      const { wrapper, table } = mountHost({ options: { reorderable: true, sortMode: 'page' } });
+      expect(wrapper.find('.dwui-data-table-sort').attributes('role')).toBeUndefined();
+      await wrapper.findAll('.dwui-data-table-sort')[1].trigger('click');
+      expect(table.emitted('emit:changeSort')).toBeUndefined();
+      expect(bodyRows(wrapper).map(tr => tr.find('.name').text())).toEqual(['Taro', 'Hanako', 'Jiro']);
+    });
+  });
+
   describe('resizing', () => {
     it('shows a resizer on every column but the last, and none with resizable=false', () => {
       expect(mountHost().wrapper.findAll('.dwui-data-table-resizer')).toHaveLength(2);

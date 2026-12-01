@@ -20,6 +20,9 @@
   --dwui-background-data-table-row-even: light-dark(#f4f4f4, #262626);
   --dwui-background-data-table-row-hover: light-dark(#e0f7fa, #2f4f4f);
   --dwui-background-data-table-row-selected: light-dark(#fff3b0, #5a4a00);
+  --dwui-opacity-data-table-row-dragging: 0.4;
+  --dwui-border-width-data-table-drop-indicator: 2px;
+  --dwui-border-color-data-table-drop-indicator: light-dark(#1976d2, #64b5f6);
   --dwui-color-text-data-table-no-data: light-dark(#808080, #a0a0a0);
   --dwui-word-break-data-table: break-all;
   --dwui-height-data-table-loading: 120px;
