@@ -967,10 +967,6 @@ defineExpose({
   transition: background-color 1s ease;
 }
 
-:where(.dwui-data-table.dwui-selectable tbody tr) {
-  cursor: pointer;
-}
-
 :where(.dwui-data-table tbody tr:not(.dwui-selected, .dwui-data-table-no-data, .dwui-data-table-loading):hover) {
   background: var(--dwui-background-data-table-row-hover, light-dark(#e0f7fa, #2f4f4f));
 }
@@ -1000,12 +996,10 @@ defineExpose({
   padding: 0.83em 0;
   color: var(--dwui-color-text-data-table-no-data, light-dark(#808080, #a0a0a0));
   text-align: center;
-  cursor: default;
 }
 
 :where(.dwui-data-table tbody tr.dwui-data-table-loading) {
   background: var(--dwui-overlay-color-data-table-loading, transparent);
-  cursor: default;
 }
 
 :where(.dwui-data-table-loading td) {
