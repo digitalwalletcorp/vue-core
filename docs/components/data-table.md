@@ -121,8 +121,18 @@ const onChangeSort = async (context: DataTableSortContext) => {
 | `sortMode`         | `'page' \| 'remote'`                    | `'remote'`           | How sorting works. `remote` only emits the sort condition with `emit:changeSort`, so that you fetch the rows sorted on the server, and the condition is kept when `loading` finishes. `page` sorts the rows shown and passes them to the default slot as `rows`, and the sort is reset when `loading` finishes. |
 | `reorderable`      | `boolean`                               | `false`              | Lets the user reorder the rows by dragging them. Sorting is disabled while it is `true`. See Row Reordering below. |
 | `tableLayout`      | `'auto' \| 'fixed'`                     | `'auto'`             | How the column widths are decided. `auto` adjusts them to the content. `fixed` keeps the `width` of each header. |
-| `contentClass`     | `ClassValue`                            |                      | Class for the scrolling area around the table. |
-| `contentStyle`     | `StyleValue`                            |                      | Style for the scrolling area around the table, e.g. `{ maxHeight: '600px' }`. |
+| `outerWidth`       | `string \| number`                      |                      | Width of the whole component. See Sizing below. |
+| `outerMinWidth`    | `string \| number`                      |                      | Minimum width of the whole component. |
+| `outerMaxWidth`    | `string \| number`                      |                      | Maximum width of the whole component. |
+| `outerHeight`      | `string \| number`                      |                      | Height of the whole component. |
+| `outerMinHeight`   | `string \| number`                      |                      | Minimum height of the whole component. |
+| `outerMaxHeight`   | `string \| number`                      |                      | Maximum height of the whole component. |
+| `tableWidth`       | `string \| number`                      |                      | Width of the table. |
+| `tableMinWidth`    | `string \| number`                      |                      | Minimum width of the table. |
+| `tableMaxWidth`    | `string \| number`                      |                      | Maximum width of the table. |
+| `tableHeight`      | `string \| number`                      |                      | Height of the area that shows the table. |
+| `tableMinHeight`   | `string \| number`                      |                      | Minimum height of the area that shows the table. |
+| `tableMaxHeight`   | `string \| number`                      |                      | Maximum height of the area that shows the table. |
 | `tableClass`       | `ClassValue`                            |                      | Class for the `<table>`. |
 | `tableStyle`       | `StyleValue`                            |                      | Style for the `<table>`. |
 | `labels`           | `DataTableLabels`                       |                      | The texts shown by the component. See below. |
@@ -247,6 +257,46 @@ A property that is not set is translated by its key, and the default is the Engl
 | Method             | Returns                | Description |
 | ------------------ | ---------------------- | ----------- |
 | `getSortContext()` | `DataTableSortContext` | `{ sortKey, descending }` of the current sort. `sortKey` is `''` when not sorted. |
+
+##### 📐 Sizing
+
+Without any size props, the component is as wide as its container, the table fills that width, and the height follows the number of rows.
+Use the props below to change this. A number is treated as px, and a string is used as a CSS length such as `'50vh'`.
+
+```vue
+<template>
+  <!-- A 1400px table. It scrolls sideways where the container is narrower. -->
+  <DataTable
+    :data-list="dataList"
+    :headers="headers"
+    :table-width="1400"
+  />
+
+  <!-- The rows scroll once the table gets taller than 300px. -->
+  <DataTable
+    :data-list="dataList"
+    :headers="headers"
+    :table-max-height="300"
+  />
+
+  <!-- The entire component, including controls, is fixed at 300px height. The table area scrolls. -->
+  <DataTable
+    :data-list="dataList"
+    :headers="headers"
+    :outer-height="300"
+  />
+</template>
+```
+
+| What you want                                                                      | Props                                               |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Set a fixed width for the **table itself**. It will scroll horizontally if needed. | `tableWidth`                                        |
+| Keep the **table itself** from getting too narrow or wide.                         | `tableMinWidth` / `tableMaxWidth`                   |
+| Scroll rows within a fixed-height area (**table only**, not including controls).   | `tableHeight` / `tableMinHeight` / `tableMaxHeight` |
+| Set a fixed width for the **entire component** (including controls).               | `outerWidth` / `outerMinWidth` / `outerMaxWidth`    |
+| Fit the **entire component** (including controls) within a given height.           | `outerHeight` / `outerMinHeight` / `outerMaxHeight` |
+
+When both an outer height and a table height are given, the outer height is used.
 
 ##### ↕️ Row Reordering
 
@@ -395,7 +445,7 @@ const dataRows = dataList.value.map((row, index) =>
 The root `<section>` has the `dwui-data-table` class, and `dwui-selectable` while `selectable` is `true`. The selected row gets the `dwui-selected` class.
 The root also has `dwui-reorderable` while `reorderable` is `true`. The row being dragged gets the `dwui-dragging` class, and the row next to the position where it will be placed gets `dwui-drop-before` or `dwui-drop-after`.
 The scrolling area has the `dwui-data-table-content` class, the controls `dwui-data-table-controls`, and the pagination `dwui-pagination`.
-Header cells are sticky, so they stay visible while the rows scroll inside the area given by `contentStyle`.
+Header cells are sticky, so they stay visible when vertical scrolling is enabled (e.g., by setting `tableHeight` or `outerHeight`).
 
 | CSS variable        | Default     | Description |
 | ------------------- | ----------- | ----------- |

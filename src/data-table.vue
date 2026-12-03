@@ -19,7 +19,8 @@
 <template>
   <section
     class="dwui-data-table"
-    :class="{ 'dwui-selectable': settings.selectable, 'dwui-reorderable': settings.reorderable, 'dwui-table-layout-fixed': settings.tableLayout === 'fixed' }"
+    :class="{ 'dwui-selectable': settings.selectable, 'dwui-reorderable': settings.reorderable, 'dwui-table-layout-fixed': settings.tableLayout === 'fixed', 'dwui-outer-height': hasOuterHeight }"
+    :style="outerStyle"
   >
     <DataTableControls
       v-if="settings.controls === 'both' || settings.controls === 'top'"
@@ -33,14 +34,14 @@
     <div
       ref="refContent"
       class="dwui-data-table-content"
-      :class="[{ 'dwui-loading': props.loading }, settings.contentClass]"
-      :style="settings.contentStyle"
+      :class="{ 'dwui-loading': props.loading }"
+      :style="contentStyle"
       tabindex="-1"
       @keydown="onKeyDown"
     >
       <table
         :class="settings.tableClass"
-        :style="[layoutStyle, settings.tableStyle]"
+        :style="[tableSizeStyle, settings.tableStyle]"
       >
         <thead
           v-if="headers.length"
@@ -208,10 +209,33 @@ export interface Props<T = unknown> {
   reorderable?: boolean;
   /** 列幅の決め方。未指定なら auto */
   tableLayout?: DataTableLayout;
-  /** テーブルをスクロールする領域に付ける class */
-  contentClass?: ClassValue;
-  /** テーブルをスクロールする領域に付ける style */
-  contentStyle?: StyleValue;
+  /**
+   * 外枠の幅。外枠はコントロールとテーブルを合わせた全体を指す。数値は px。
+   * ルート要素のスタイルは style 属性でも指定できるが、幅・高さの指定場所が分散しないよう、外枠の寸法は props で受ける
+   */
+  outerWidth?: string | number;
+  /** 外枠の最小幅。数値は px */
+  outerMinWidth?: string | number;
+  /** 外枠の最大幅。数値は px */
+  outerMaxWidth?: string | number;
+  /** 外枠の高さ。数値は px。テーブルはコントロールを除いた残りの高さに収まり、行が収まらなければスクロールする */
+  outerHeight?: string | number;
+  /** 外枠の最小の高さ。数値は px */
+  outerMinHeight?: string | number;
+  /** 外枠の最大の高さ。数値は px */
+  outerMaxHeight?: string | number;
+  /** テーブルの幅。数値は px。外枠の幅の指定が無ければ外枠も同じ幅になる。外枠に収まらなければテーブルがスクロールする */
+  tableWidth?: string | number;
+  /** テーブルの最小幅。数値は px。外枠に収まらなければテーブルがスクロールする */
+  tableMinWidth?: string | number;
+  /** テーブルの最大幅。数値は px。外枠の幅の指定が無ければ外枠も同じ幅までになる */
+  tableMaxWidth?: string | number;
+  /** テーブルを表示する領域の高さ。数値は px。行が収まらなければスクロールする。外枠の高さの指定があるときは使わない */
+  tableHeight?: string | number;
+  /** テーブルを表示する領域の最小の高さ。数値は px。外枠の高さの指定があるときは使わない */
+  tableMinHeight?: string | number;
+  /** テーブルを表示する領域の最大の高さ。数値は px。外枠の高さの指定があるときは使わない */
+  tableMaxHeight?: string | number;
   /** table に付ける class */
   tableClass?: ClassValue;
   /** table に付ける style */
@@ -284,8 +308,18 @@ const props = withDefaults(defineProps<Props<T>>(), {
   reorderable: undefined,
   tableLayout: undefined,
   formatTotalCount: undefined,
-  contentClass: undefined,
-  contentStyle: undefined,
+  outerWidth: undefined,
+  outerMinWidth: undefined,
+  outerMaxWidth: undefined,
+  outerHeight: undefined,
+  outerMinHeight: undefined,
+  outerMaxHeight: undefined,
+  tableWidth: undefined,
+  tableMinWidth: undefined,
+  tableMaxWidth: undefined,
+  tableHeight: undefined,
+  tableMinHeight: undefined,
+  tableMaxHeight: undefined,
   tableClass: undefined,
   tableStyle: undefined,
   labels: undefined
@@ -342,14 +376,25 @@ const DEFAULT_SETTINGS: Omit<DataTableOptions, 'labels'> = {
   sortMode: 'remote',
   reorderable: false,
   tableLayout: 'auto',
-  contentClass: undefined,
-  contentStyle: undefined,
+  outerWidth: undefined,
+  outerMinWidth: undefined,
+  outerMaxWidth: undefined,
+  outerHeight: undefined,
+  outerMinHeight: undefined,
+  outerMaxHeight: undefined,
+  tableWidth: undefined,
+  tableMinWidth: undefined,
+  tableMaxWidth: undefined,
+  tableHeight: undefined,
+  tableMinHeight: undefined,
+  tableMaxHeight: undefined,
   tableClass: undefined,
   tableStyle: undefined,
   formatTotalCount: undefined
 };
 
-type OptionalSettingKey = 'contentClass' | 'contentStyle' | 'tableClass' | 'tableStyle' | 'formatTotalCount';
+type SizeSettingKey = `${'outer' | 'table'}${'' | 'Min' | 'Max'}${'Width' | 'Height'}`;
+type OptionalSettingKey = SizeSettingKey | 'tableClass' | 'tableStyle' | 'formatTotalCount';
 type DataTableSettings = Required<Omit<DataTableOptions, 'labels' | OptionalSettingKey>> & Pick<DataTableOptions, OptionalSettingKey>;
 
 /** 設定。props、vueCoreOptionsKey の dataTable、ライブラリ既定の順に、指定のあるものを使う */
@@ -474,11 +519,11 @@ const toPixels = (size: string | number | undefined): number | undefined => {
 };
 
 /**
- * tableLayout が fixed のときに table へ付ける style。
+ * tableLayout が fixed のときの、table の最小幅(px)。
  * 列幅の合計を最小幅にして、合計が表示領域より大きいときに幅の指定が無い列が潰れないようにする。
- * px 以外の単位で指定した列があるときは合計を出せないため、最小幅を付けない
+ * px 以外の単位で指定した列があるときは合計を出せないため、undefined を返す
  */
-const layoutStyle = computed((): StyleValue => {
+const layoutMinWidth = computed((): number | undefined => {
   if (settings.value.tableLayout !== 'fixed') {
     return undefined;
   }
@@ -490,7 +535,70 @@ const layoutStyle = computed((): StyleValue => {
     }
     total += pixels;
   }
-  return { minWidth: `${total}px` };
+  return total;
+});
+
+/** 外枠の高さの指定があるか */
+const hasOuterHeight = computed((): boolean => {
+  return settings.value.outerHeight != null || settings.value.outerMinHeight != null || settings.value.outerMaxHeight != null;
+});
+
+/** 外枠の幅の指定が無く、外枠の幅をテーブルの幅に合わせるか */
+const followsTableWidth = computed((): boolean => settings.value.outerWidth == null && settings.value.tableWidth != null);
+
+/**
+ * 外枠に付ける style。
+ * 外枠の幅をテーブルの幅に合わせるときも、置かれた場所の幅は超えない
+ */
+const outerStyle = computed((): StyleValue => {
+  const { outerWidth, outerMinWidth, outerMaxWidth, outerHeight, outerMinHeight, outerMaxHeight, tableWidth, tableMaxWidth } = settings.value;
+  let maxWidth = toCssSize(outerMaxWidth);
+  if (maxWidth == null && outerWidth == null) {
+    maxWidth = tableWidth == null ? toCssSize(tableMaxWidth) : '100%';
+  }
+  return {
+    width: toCssSize(outerWidth ?? tableWidth),
+    minWidth: toCssSize(outerMinWidth),
+    maxWidth,
+    height: toCssSize(outerHeight),
+    minHeight: toCssSize(outerMinHeight),
+    maxHeight: toCssSize(outerMaxHeight)
+  };
+});
+
+/** テーブルを表示する領域に付ける style */
+const contentStyle = computed((): StyleValue => {
+  if (hasOuterHeight.value) {
+    return undefined;
+  }
+  return {
+    height: toCssSize(settings.value.tableHeight),
+    minHeight: toCssSize(settings.value.tableMinHeight),
+    maxHeight: toCssSize(settings.value.tableMaxHeight)
+  };
+});
+
+/**
+ * table に付ける、幅の style。
+ * 外枠の幅をテーブルの幅に合わせるときは、table を外枠いっぱいに広げたまま、テーブルの幅を最小幅にする
+ */
+const tableSizeStyle = computed((): StyleValue => {
+  const { tableWidth, tableMinWidth, tableMaxWidth } = settings.value;
+  let minWidth = toCssSize(tableMinWidth);
+  if (minWidth == null) {
+    const layoutMin = layoutMinWidth.value;
+    if (followsTableWidth.value) {
+      const pixels = toPixels(tableWidth);
+      minWidth = layoutMin != null && pixels != null && pixels < layoutMin ? `${layoutMin}px` : toCssSize(tableWidth);
+    } else if (layoutMin != null) {
+      minWidth = `${layoutMin}px`;
+    }
+  }
+  return {
+    width: followsTableWidth.value ? undefined : toCssSize(tableWidth),
+    minWidth,
+    maxWidth: toCssSize(tableMaxWidth)
+  };
 });
 
 const wrapsHeader = (header: DataTableHeader<T>): boolean => {
@@ -849,6 +957,20 @@ defineExpose({
   /* 行のスクロール位置の基準にする */
   position: relative;
   overflow: auto;
+}
+
+:where(.dwui-data-table.dwui-outer-height) {
+  display: flex;
+  flex-direction: column;
+}
+
+:where(.dwui-data-table.dwui-outer-height > .dwui-data-table-controls) {
+  flex: none;
+}
+
+:where(.dwui-data-table.dwui-outer-height > .dwui-data-table-content) {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 :where(.dwui-data-table-content:focus-visible) {

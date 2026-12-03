@@ -647,6 +647,126 @@ describe('DataTable', () => {
     });
   });
 
+  describe('size', () => {
+    const style = (wrapper: ReturnType<typeof mountHost>['wrapper'], selector: string) => wrapper.find(selector).attributes('style') ?? '';
+
+    it('styles nothing by default', () => {
+      const { wrapper } = mountHost();
+      expect(wrapper.find('.dwui-data-table').attributes('style')).toBeUndefined();
+      expect(wrapper.find('.dwui-data-table-content').attributes('style')).toBeUndefined();
+      expect(wrapper.find('table').attributes('style')).toBeUndefined();
+      expect(wrapper.find('.dwui-data-table').classes()).not.toContain('dwui-outer-height');
+    });
+
+    it('sets the outer sizes on the root, and treats numbers as px', () => {
+      const { wrapper } = mountHost({
+        options: {
+          outerWidth: 600,
+          outerMinWidth: '300px',
+          outerMaxWidth: '80%',
+          outerHeight: '50vh',
+          outerMinHeight: 100,
+          outerMaxHeight: 400
+        }
+      });
+      const root = style(wrapper, '.dwui-data-table');
+      expect(root).toContain('width: 600px');
+      expect(root).toContain('min-width: 300px');
+      expect(root).toContain('max-width: 80%');
+      expect(root).toContain('height: 50vh');
+      expect(root).toContain('min-height: 100px');
+      expect(root).toContain('max-height: 400px');
+      expect(wrapper.find('.dwui-data-table').classes()).toContain('dwui-outer-height');
+    });
+
+    it('sets the table heights on the scrolling area', () => {
+      const { wrapper } = mountHost({
+        options: {
+          tableHeight: 300,
+          tableMinHeight: '100px',
+          tableMaxHeight: '50vh'
+        }
+      });
+      const content = style(wrapper, '.dwui-data-table-content');
+      expect(content).toContain('height: 300px');
+      expect(content).toContain('min-height: 100px');
+      expect(content).toContain('max-height: 50vh');
+      expect(wrapper.find('.dwui-data-table').attributes('style')).toBeUndefined();
+    });
+
+    it('ignores the table heights when an outer height is given', () => {
+      const { wrapper } = mountHost({
+        options: {
+          outerMaxHeight: 400,
+          tableHeight: 300
+        }
+      });
+      expect(wrapper.find('.dwui-data-table-content').attributes('style')).toBeUndefined();
+    });
+
+    it('makes the root follow tableWidth without exceeding its container', () => {
+      const { wrapper } = mountHost({ options: { tableWidth: 1400 } });
+      const root = style(wrapper, '.dwui-data-table');
+      expect(root).toContain('width: 1400px');
+      expect(root).toContain('max-width: 100%');
+      expect(style(wrapper, 'table')).toBe('min-width: 1400px;');
+    });
+
+    it('sets tableWidth on the table when outerWidth is given', () => {
+      const { wrapper } = mountHost({
+        options: {
+          outerWidth: 1000,
+          tableWidth: 1400
+        }
+      });
+      const root = style(wrapper, '.dwui-data-table');
+      expect(root).toContain('width: 1000px');
+      expect(root).not.toContain('max-width');
+      expect(style(wrapper, 'table')).toBe('width: 1400px;');
+    });
+
+    it('makes the root follow tableMaxWidth, and leaves it alone with tableMinWidth', () => {
+      const max = mountHost({ options: { tableMaxWidth: 800 } }).wrapper;
+      expect(style(max, '.dwui-data-table')).toBe('max-width: 800px;');
+      expect(style(max, 'table')).toBe('max-width: 800px;');
+      const min = mountHost({ options: { tableMinWidth: 800 } }).wrapper;
+      expect(min.find('.dwui-data-table').attributes('style')).toBeUndefined();
+      expect(style(min, 'table')).toBe('min-width: 800px;');
+    });
+
+    it('keeps the total of the column widths as the minimum width when it is larger than tableWidth', () => {
+      const fixedHeaders = [{ id: 'a', label: 'A', width: 400 }, { id: 'b', label: 'B', width: 400 }];
+      const narrow = mountHost({
+        headers: fixedHeaders,
+        options: { tableLayout: 'fixed', tableWidth: 600 }
+      }).wrapper;
+      expect(style(narrow, 'table')).toBe('min-width: 800px;');
+      const wide = mountHost({
+        headers: fixedHeaders,
+        options: { tableLayout: 'fixed', tableWidth: 1000 }
+      }).wrapper;
+      expect(style(wide, 'table')).toBe('min-width: 1000px;');
+    });
+
+    it('uses the provided dataTable option when the prop is not given, and prefers the prop', () => {
+      const appOptions: VueCoreOptions = { dataTable: { tableMaxHeight: 300 } };
+      expect(style(mountHost({}, appOptions).wrapper, '.dwui-data-table-content')).toBe('max-height: 300px;');
+      expect(style(mountHost({ options: { tableMaxHeight: 500 } }, appOptions).wrapper, '.dwui-data-table-content')).toBe('max-height: 500px;');
+    });
+
+    it('lets the style attribute override the outer sizes', () => {
+      const { wrapper } = mountHost({
+        options: {
+          outerWidth: 600,
+          style: 'width: 700px'
+        }
+      });
+      const root = style(wrapper, '.dwui-data-table');
+      expect(root).toContain('width: 700px');
+      expect(root).not.toContain('width: 600px');
+    });
+  });
+
   describe('vueCoreOptionsKey', () => {
     it('uses the provided dataTable options when the props are not given', async () => {
       const { wrapper } = mountHost({}, {
