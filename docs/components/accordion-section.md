@@ -81,6 +81,7 @@ const longText = 'Lorem ipsum dolor sit amet, ...';
 | CSS variable        | Default     | Description |
 | ------------------- | ----------- | ----------- |
 | `--dwui-color-accordion-section-fade` | `Canvas`    | The color the bottom of the collapsed contents fades into. Set it to the background color behind the component. |
+| `--dwui-background-accordion-section-toggle` | `rgba(128, 128, 128, 0.5)` | Background of the toggle button. |
 | `--dwui-outline-width-focus-ring`     | `2px`       | Width of the focus ring. |
 | `--dwui-outline-color-focus-ring`     | `Highlight` | Color of the focus ring. |
 | `--dwui-outline-offset-focus-ring`    | `2px`       | Offset of the focus ring. |

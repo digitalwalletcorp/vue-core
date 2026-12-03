@@ -182,10 +182,13 @@ const onClickToggle = () => {
   width: 100%;
 }
 
-/* 開閉ボタンは押しボタンではなくアイコンとラベルの操作として見せるため、既定では枠・背景を持たない */
+/* 縮めたときは中身に重なるため、開閉ボタンのラベルを読めるよう台座を持つ */
 :where(.dwui-accordion-section-toggle) {
   display: inline-flex;
   align-items: center;
+  padding: 0.17em 0.67em;
+  border-radius: 0.33em;
+  background: var(--dwui-background-accordion-section-toggle, rgba(128, 128, 128, 0.5));
   cursor: pointer;
   user-select: none;
 }

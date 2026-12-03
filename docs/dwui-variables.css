@@ -6,6 +6,7 @@
   --dwui-outline-offset-focus-ring: 2px;
   /* AccordionSection */
   --dwui-color-accordion-section-fade: Canvas;
+  --dwui-background-accordion-section-toggle: rgba(128, 128, 128, 0.5);
   /* CopyButton */
   --dwui-background-copy-button-hover: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.12));
   /* DarkModeSelector */
