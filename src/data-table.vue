@@ -20,7 +20,7 @@
   <section
     class="dwui-data-table"
     :class="{ 'dwui-selectable': settings.selectable, 'dwui-reorderable': settings.reorderable, 'dwui-table-layout-fixed': settings.tableLayout === 'fixed', 'dwui-outer-height': hasOuterHeight }"
-    :style="outerStyle"
+    :style="rootStyle"
   >
     <DataTableControls
       v-if="settings.controls === 'both' || settings.controls === 'top'"
@@ -39,10 +39,7 @@
       tabindex="-1"
       @keydown="onKeyDown"
     >
-      <table
-        :class="settings.tableClass"
-        :style="[tableSizeStyle, settings.tableStyle]"
-      >
+      <table :style="tableElementStyle">
         <thead
           v-if="headers.length"
           ref="refThead"
@@ -150,8 +147,8 @@
 </template>
 
 <script setup lang="ts" generic="T">
-import { computed, inject, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
-import type { ClassValue, StyleValue } from 'vue';
+import { camelize, computed, inject, normalizeStyle, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
+import type { StyleValue } from 'vue';
 import { SvgPointingTriangle } from '@digitalwalletcorp/vue-svg-icons';
 import DataTableControls from '@/internal/data-table-controls.vue';
 import { compareValues, getValueByPath, stringifyValue } from '@/helpers/data-table';
@@ -210,35 +207,15 @@ export interface Props<T = unknown> {
   /** 列幅の決め方。未指定なら auto */
   tableLayout?: DataTableLayout;
   /**
-   * 外枠の幅。外枠はコントロールとテーブルを合わせた全体を指す。数値は px。
-   * ルート要素のスタイルは style 属性でも指定できるが、幅・高さの指定場所が分散しないよう、外枠の寸法は props で受ける
+   * 外枠に付ける style。外枠はコントロールとテーブルを合わせた全体を指す。
+   * 高さの指定があるときは、テーブルはコントロールを除いた残りの高さに収まり、行が収まらなければスクロールする
    */
-  outerWidth?: string | number;
-  /** 外枠の最小幅。数値は px */
-  outerMinWidth?: string | number;
-  /** 外枠の最大幅。数値は px */
-  outerMaxWidth?: string | number;
-  /** 外枠の高さ。数値は px。テーブルはコントロールを除いた残りの高さに収まり、行が収まらなければスクロールする */
-  outerHeight?: string | number;
-  /** 外枠の最小の高さ。数値は px */
-  outerMinHeight?: string | number;
-  /** 外枠の最大の高さ。数値は px */
-  outerMaxHeight?: string | number;
-  /** テーブルの幅。数値は px。外枠の幅の指定が無ければ外枠も同じ幅になる。外枠に収まらなければテーブルがスクロールする */
-  tableWidth?: string | number;
-  /** テーブルの最小幅。数値は px。外枠に収まらなければテーブルがスクロールする */
-  tableMinWidth?: string | number;
-  /** テーブルの最大幅。数値は px。外枠の幅の指定が無ければ外枠も同じ幅までになる */
-  tableMaxWidth?: string | number;
-  /** テーブルを表示する領域の高さ。数値は px。行が収まらなければスクロールする。外枠の高さの指定があるときは使わない */
-  tableHeight?: string | number;
-  /** テーブルを表示する領域の最小の高さ。数値は px。外枠の高さの指定があるときは使わない */
-  tableMinHeight?: string | number;
-  /** テーブルを表示する領域の最大の高さ。数値は px。外枠の高さの指定があるときは使わない */
-  tableMaxHeight?: string | number;
-  /** table に付ける class */
-  tableClass?: ClassValue;
-  /** table に付ける style */
+  outerStyle?: StyleValue;
+  /**
+   * テーブルに付ける style。
+   * 幅の指定があるときは、外枠の幅の指定が無ければ外枠も同じ幅になり、外枠に収まらなければテーブルがスクロールする。
+   * 高さはテーブルを表示する領域に付き、行が収まらなければスクロールする。外枠の高さの指定があるときは使わない
+   */
   tableStyle?: StyleValue;
   /** 表示する文言。未指定の項目は英語 */
   labels?: DataTableLabels;
@@ -308,19 +285,7 @@ const props = withDefaults(defineProps<Props<T>>(), {
   reorderable: undefined,
   tableLayout: undefined,
   formatTotalCount: undefined,
-  outerWidth: undefined,
-  outerMinWidth: undefined,
-  outerMaxWidth: undefined,
-  outerHeight: undefined,
-  outerMinHeight: undefined,
-  outerMaxHeight: undefined,
-  tableWidth: undefined,
-  tableMinWidth: undefined,
-  tableMaxWidth: undefined,
-  tableHeight: undefined,
-  tableMinHeight: undefined,
-  tableMaxHeight: undefined,
-  tableClass: undefined,
+  outerStyle: undefined,
   tableStyle: undefined,
   labels: undefined
 });
@@ -358,8 +323,8 @@ const innerHeaders = computed((): DataTableHeader<T>[] => {
   return headers.value.map(header => widths.value[header.id] == null ? header : { ...header, width: widths.value[header.id] });
 });
 
-/** 設定のライブラリ既定。labels は項目ごとに合わせるため別に持つ */
-const DEFAULT_SETTINGS: Omit<DataTableOptions, 'labels'> = {
+/** 設定のライブラリ既定。labels・outerStyle・tableStyle は項目ごとに合わせるため別に持つ */
+const DEFAULT_SETTINGS: Omit<DataTableOptions, 'labels' | 'outerStyle' | 'tableStyle'> = {
   maxLimit: 9999,
   maxPagination: 7,
   selectable: true,
@@ -376,26 +341,10 @@ const DEFAULT_SETTINGS: Omit<DataTableOptions, 'labels'> = {
   sortMode: 'remote',
   reorderable: false,
   tableLayout: 'auto',
-  outerWidth: undefined,
-  outerMinWidth: undefined,
-  outerMaxWidth: undefined,
-  outerHeight: undefined,
-  outerMinHeight: undefined,
-  outerMaxHeight: undefined,
-  tableWidth: undefined,
-  tableMinWidth: undefined,
-  tableMaxWidth: undefined,
-  tableHeight: undefined,
-  tableMinHeight: undefined,
-  tableMaxHeight: undefined,
-  tableClass: undefined,
-  tableStyle: undefined,
   formatTotalCount: undefined
 };
 
-type SizeSettingKey = `${'outer' | 'table'}${'' | 'Min' | 'Max'}${'Width' | 'Height'}`;
-type OptionalSettingKey = SizeSettingKey | 'tableClass' | 'tableStyle' | 'formatTotalCount';
-type DataTableSettings = Required<Omit<DataTableOptions, 'labels' | OptionalSettingKey>> & Pick<DataTableOptions, OptionalSettingKey>;
+type DataTableSettings = Required<Omit<DataTableOptions, 'labels' | 'outerStyle' | 'tableStyle' | 'formatTotalCount'>> & Pick<DataTableOptions, 'formatTotalCount'>;
 
 /** 設定。props、vueCoreOptionsKey の dataTable、ライブラリ既定の順に、指定のあるものを使う */
 const settings = computed((): DataTableSettings => {
@@ -538,31 +487,71 @@ const layoutMinWidth = computed((): number | undefined => {
   return total;
 });
 
+/** 幅・高さの項目。style から読み取り、付ける要素を決める */
+const SIZE_KEYS = ['width', 'minWidth', 'maxWidth', 'height', 'minHeight', 'maxHeight'] as const;
+type SizeKey = typeof SIZE_KEYS[number];
+
+interface StyleParts {
+  /** 幅・高さの項目 */
+  sizes: Partial<Record<SizeKey, string>>;
+  /** 幅・高さ以外の項目 */
+  rest: Record<string, string | number>;
+}
+
+/**
+ * style を、幅・高さの項目とそれ以外の項目に分ける。
+ * 配列で渡した style は、後ろの要素の指定を優先して項目ごとに合わせる
+ */
+const splitStyle = (style: StyleValue): StyleParts => {
+  const parts: StyleParts = {
+    sizes: {},
+    rest: {}
+  };
+  for (const [key, value] of Object.entries(normalizeStyle([style]) ?? {})) {
+    const sizeKey = SIZE_KEYS.find(a => a === camelize(key));
+    if (sizeKey == null) {
+      parts.rest[key] = value;
+    } else if (value !== '') {
+      parts.sizes[sizeKey] = String(value);
+    }
+  }
+  return parts;
+};
+
+/** 外枠の style。vueCoreOptionsKey の dataTable と props の指定を、項目ごとに props を優先して合わせる */
+const outerParts = computed((): StyleParts => splitStyle([appOptions.dataTable?.outerStyle, props.outerStyle]));
+
+/** テーブルの style。vueCoreOptionsKey の dataTable と props の指定を、項目ごとに props を優先して合わせる */
+const tableParts = computed((): StyleParts => splitStyle([appOptions.dataTable?.tableStyle, props.tableStyle]));
+
 /** 外枠の高さの指定があるか */
 const hasOuterHeight = computed((): boolean => {
-  return settings.value.outerHeight != null || settings.value.outerMinHeight != null || settings.value.outerMaxHeight != null;
+  const { height, minHeight, maxHeight } = outerParts.value.sizes;
+  return height != null || minHeight != null || maxHeight != null;
 });
 
 /** 外枠の幅の指定が無く、外枠の幅をテーブルの幅に合わせるか */
-const followsTableWidth = computed((): boolean => settings.value.outerWidth == null && settings.value.tableWidth != null);
+const followsTableWidth = computed((): boolean => outerParts.value.sizes.width == null && tableParts.value.sizes.width != null);
 
 /**
  * 外枠に付ける style。
  * 外枠の幅をテーブルの幅に合わせるときも、置かれた場所の幅は超えない
  */
-const outerStyle = computed((): StyleValue => {
-  const { outerWidth, outerMinWidth, outerMaxWidth, outerHeight, outerMinHeight, outerMaxHeight, tableWidth, tableMaxWidth } = settings.value;
-  let maxWidth = toCssSize(outerMaxWidth);
-  if (maxWidth == null && outerWidth == null) {
-    maxWidth = tableWidth == null ? toCssSize(tableMaxWidth) : '100%';
+const rootStyle = computed((): StyleValue => {
+  const outer = outerParts.value.sizes;
+  const table = tableParts.value.sizes;
+  let maxWidth = outer.maxWidth;
+  if (maxWidth == null && outer.width == null) {
+    maxWidth = table.width == null ? table.maxWidth : '100%';
   }
   return {
-    width: toCssSize(outerWidth ?? tableWidth),
-    minWidth: toCssSize(outerMinWidth),
+    ...outerParts.value.rest,
+    width: outer.width ?? table.width,
+    minWidth: outer.minWidth,
     maxWidth,
-    height: toCssSize(outerHeight),
-    minHeight: toCssSize(outerMinHeight),
-    maxHeight: toCssSize(outerMaxHeight)
+    height: outer.height,
+    minHeight: outer.minHeight,
+    maxHeight: outer.maxHeight
   };
 });
 
@@ -571,33 +560,35 @@ const contentStyle = computed((): StyleValue => {
   if (hasOuterHeight.value) {
     return undefined;
   }
+  const { height, minHeight, maxHeight } = tableParts.value.sizes;
   return {
-    height: toCssSize(settings.value.tableHeight),
-    minHeight: toCssSize(settings.value.tableMinHeight),
-    maxHeight: toCssSize(settings.value.tableMaxHeight)
+    height,
+    minHeight,
+    maxHeight
   };
 });
 
 /**
- * table に付ける、幅の style。
+ * table に付ける style。
  * 外枠の幅をテーブルの幅に合わせるときは、table を外枠いっぱいに広げたまま、テーブルの幅を最小幅にする
  */
-const tableSizeStyle = computed((): StyleValue => {
-  const { tableWidth, tableMinWidth, tableMaxWidth } = settings.value;
-  let minWidth = toCssSize(tableMinWidth);
+const tableElementStyle = computed((): StyleValue => {
+  const { width, maxWidth } = tableParts.value.sizes;
+  let minWidth = tableParts.value.sizes.minWidth;
   if (minWidth == null) {
     const layoutMin = layoutMinWidth.value;
     if (followsTableWidth.value) {
-      const pixels = toPixels(tableWidth);
-      minWidth = layoutMin != null && pixels != null && pixels < layoutMin ? `${layoutMin}px` : toCssSize(tableWidth);
+      const pixels = toPixels(width);
+      minWidth = layoutMin != null && pixels != null && pixels < layoutMin ? `${layoutMin}px` : width;
     } else if (layoutMin != null) {
       minWidth = `${layoutMin}px`;
     }
   }
   return {
-    width: followsTableWidth.value ? undefined : toCssSize(tableWidth),
+    ...tableParts.value.rest,
+    width: followsTableWidth.value ? undefined : width,
     minWidth,
-    maxWidth: toCssSize(tableMaxWidth)
+    maxWidth
   };
 });
 

@@ -658,15 +658,17 @@ describe('DataTable', () => {
       expect(wrapper.find('.dwui-data-table').classes()).not.toContain('dwui-outer-height');
     });
 
-    it('sets the outer sizes on the root, and treats numbers as px', () => {
+    it('sets the sizes of outerStyle on the root', () => {
       const { wrapper } = mountHost({
         options: {
-          outerWidth: 600,
-          outerMinWidth: '300px',
-          outerMaxWidth: '80%',
-          outerHeight: '50vh',
-          outerMinHeight: 100,
-          outerMaxHeight: 400
+          outerStyle: {
+            width: '600px',
+            minWidth: '300px',
+            maxWidth: '80%',
+            height: '50vh',
+            minHeight: '100px',
+            maxHeight: '400px'
+          }
         }
       });
       const root = style(wrapper, '.dwui-data-table');
@@ -679,12 +681,14 @@ describe('DataTable', () => {
       expect(wrapper.find('.dwui-data-table').classes()).toContain('dwui-outer-height');
     });
 
-    it('sets the table heights on the scrolling area', () => {
+    it('sets the heights of tableStyle on the scrolling area', () => {
       const { wrapper } = mountHost({
         options: {
-          tableHeight: 300,
-          tableMinHeight: '100px',
-          tableMaxHeight: '50vh'
+          tableStyle: {
+            height: '300px',
+            minHeight: '100px',
+            maxHeight: '50vh'
+          }
         }
       });
       const content = style(wrapper, '.dwui-data-table-content');
@@ -692,31 +696,33 @@ describe('DataTable', () => {
       expect(content).toContain('min-height: 100px');
       expect(content).toContain('max-height: 50vh');
       expect(wrapper.find('.dwui-data-table').attributes('style')).toBeUndefined();
+      expect(wrapper.find('table').attributes('style')).toBeUndefined();
     });
 
-    it('ignores the table heights when an outer height is given', () => {
+    it('ignores the heights of tableStyle when outerStyle has a height', () => {
       const { wrapper } = mountHost({
         options: {
-          outerMaxHeight: 400,
-          tableHeight: 300
+          outerStyle: { maxHeight: '400px' },
+          tableStyle: { height: '300px' }
         }
       });
       expect(wrapper.find('.dwui-data-table-content').attributes('style')).toBeUndefined();
+      expect(wrapper.find('table').attributes('style')).toBeUndefined();
     });
 
-    it('makes the root follow tableWidth without exceeding its container', () => {
-      const { wrapper } = mountHost({ options: { tableWidth: 1400 } });
+    it('makes the root follow the width of tableStyle without exceeding its container', () => {
+      const { wrapper } = mountHost({ options: { tableStyle: { width: '1400px' } } });
       const root = style(wrapper, '.dwui-data-table');
       expect(root).toContain('width: 1400px');
       expect(root).toContain('max-width: 100%');
       expect(style(wrapper, 'table')).toBe('min-width: 1400px;');
     });
 
-    it('sets tableWidth on the table when outerWidth is given', () => {
+    it('sets the width of tableStyle on the table when outerStyle has a width', () => {
       const { wrapper } = mountHost({
         options: {
-          outerWidth: 1000,
-          tableWidth: 1400
+          outerStyle: { width: '1000px' },
+          tableStyle: { width: '1400px' }
         }
       });
       const root = style(wrapper, '.dwui-data-table');
@@ -725,39 +731,82 @@ describe('DataTable', () => {
       expect(style(wrapper, 'table')).toBe('width: 1400px;');
     });
 
-    it('makes the root follow tableMaxWidth, and leaves it alone with tableMinWidth', () => {
-      const max = mountHost({ options: { tableMaxWidth: 800 } }).wrapper;
+    it('makes the root follow the max-width of tableStyle, and leaves it alone with the min-width', () => {
+      const max = mountHost({ options: { tableStyle: { maxWidth: '800px' } } }).wrapper;
       expect(style(max, '.dwui-data-table')).toBe('max-width: 800px;');
       expect(style(max, 'table')).toBe('max-width: 800px;');
-      const min = mountHost({ options: { tableMinWidth: 800 } }).wrapper;
+      const min = mountHost({ options: { tableStyle: { minWidth: '800px' } } }).wrapper;
       expect(min.find('.dwui-data-table').attributes('style')).toBeUndefined();
       expect(style(min, 'table')).toBe('min-width: 800px;');
     });
 
-    it('keeps the total of the column widths as the minimum width when it is larger than tableWidth', () => {
+    it('keeps the total of the column widths as the minimum width when it is larger than the width of tableStyle', () => {
       const fixedHeaders = [{ id: 'a', label: 'A', width: 400 }, { id: 'b', label: 'B', width: 400 }];
       const narrow = mountHost({
         headers: fixedHeaders,
-        options: { tableLayout: 'fixed', tableWidth: 600 }
+        options: { tableLayout: 'fixed', tableStyle: { width: '600px' } }
       }).wrapper;
       expect(style(narrow, 'table')).toBe('min-width: 800px;');
       const wide = mountHost({
         headers: fixedHeaders,
-        options: { tableLayout: 'fixed', tableWidth: 1000 }
+        options: { tableLayout: 'fixed', tableStyle: { width: '1000px' } }
       }).wrapper;
       expect(style(wide, 'table')).toBe('min-width: 1000px;');
     });
 
-    it('uses the provided dataTable option when the prop is not given, and prefers the prop', () => {
-      const appOptions: VueCoreOptions = { dataTable: { tableMaxHeight: 300 } };
-      expect(style(mountHost({}, appOptions).wrapper, '.dwui-data-table-content')).toBe('max-height: 300px;');
-      expect(style(mountHost({ options: { tableMaxHeight: 500 } }, appOptions).wrapper, '.dwui-data-table-content')).toBe('max-height: 500px;');
+    it('reads the sizes from a string and from an array, in kebab-case too', () => {
+      const text = mountHost({ options: { tableStyle: 'width: 1400px; max-height: 300px' } }).wrapper;
+      expect(style(text, '.dwui-data-table')).toContain('width: 1400px');
+      expect(style(text, '.dwui-data-table-content')).toBe('max-height: 300px;');
+      expect(style(text, 'table')).toBe('min-width: 1400px;');
+      const list = mountHost({ options: { tableStyle: [{ 'max-height': '300px' }, { maxHeight: '500px' }] } }).wrapper;
+      expect(style(list, '.dwui-data-table-content')).toBe('max-height: 500px;');
     });
 
-    it('lets the style attribute override the outer sizes', () => {
+    it('puts the other properties of tableStyle on the table, and those of outerStyle on the root', () => {
       const { wrapper } = mountHost({
         options: {
-          outerWidth: 600,
+          outerStyle: {
+            maxHeight: '400px',
+            marginBottom: '8px'
+          },
+          tableStyle: {
+            maxHeight: '300px',
+            borderSpacing: '2px'
+          }
+        }
+      });
+      const root = style(wrapper, '.dwui-data-table');
+      expect(root).toContain('max-height: 400px');
+      expect(root).toContain('margin-bottom: 8px');
+      expect(style(wrapper, 'table')).toBe('border-spacing: 2px;');
+    });
+
+    it('merges the provided dataTable option and the prop by property, and prefers the prop', () => {
+      const appOptions: VueCoreOptions = {
+        dataTable: {
+          outerStyle: { maxWidth: '90%' },
+          tableStyle: { maxHeight: '300px' }
+        }
+      };
+      expect(style(mountHost({}, appOptions).wrapper, '.dwui-data-table-content')).toBe('max-height: 300px;');
+      const merged = mountHost({
+        options: {
+          outerStyle: { minWidth: '300px' },
+          tableStyle: { width: '1400px' }
+        }
+      }, appOptions).wrapper;
+      expect(style(merged, '.dwui-data-table-content')).toBe('max-height: 300px;');
+      expect(style(merged, 'table')).toBe('min-width: 1400px;');
+      expect(style(merged, '.dwui-data-table')).toContain('min-width: 300px');
+      expect(style(merged, '.dwui-data-table')).toContain('max-width: 90%');
+      expect(style(mountHost({ options: { tableStyle: { maxHeight: '500px' } } }, appOptions).wrapper, '.dwui-data-table-content')).toBe('max-height: 500px;');
+    });
+
+    it('lets the style attribute override the sizes of outerStyle', () => {
+      const { wrapper } = mountHost({
+        options: {
+          outerStyle: { width: '600px' },
           style: 'width: 700px'
         }
       });

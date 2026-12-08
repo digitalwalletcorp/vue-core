@@ -121,20 +121,8 @@ const onChangeSort = async (context: DataTableSortContext) => {
 | `sortMode`         | `'page' \| 'remote'`                    | `'remote'`           | How sorting works. `remote` only emits the sort condition with `emit:changeSort`, so that you fetch the rows sorted on the server, and the condition is kept when `loading` finishes. `page` sorts the rows shown and passes them to the default slot as `rows`, and the sort is reset when `loading` finishes. |
 | `reorderable`      | `boolean`                               | `false`              | Lets the user reorder the rows by dragging them. Sorting is disabled while it is `true`. See Row Reordering below. |
 | `tableLayout`      | `'auto' \| 'fixed'`                     | `'auto'`             | How the column widths are decided. `auto` adjusts them to the content. `fixed` keeps the `width` of each header. |
-| `outerWidth`       | `string \| number`                      |                      | Width of the whole component. See Sizing below. |
-| `outerMinWidth`    | `string \| number`                      |                      | Minimum width of the whole component. |
-| `outerMaxWidth`    | `string \| number`                      |                      | Maximum width of the whole component. |
-| `outerHeight`      | `string \| number`                      |                      | Height of the whole component. |
-| `outerMinHeight`   | `string \| number`                      |                      | Minimum height of the whole component. |
-| `outerMaxHeight`   | `string \| number`                      |                      | Maximum height of the whole component. |
-| `tableWidth`       | `string \| number`                      |                      | Width of the table. |
-| `tableMinWidth`    | `string \| number`                      |                      | Minimum width of the table. |
-| `tableMaxWidth`    | `string \| number`                      |                      | Maximum width of the table. |
-| `tableHeight`      | `string \| number`                      |                      | Height of the area that shows the table. |
-| `tableMinHeight`   | `string \| number`                      |                      | Minimum height of the area that shows the table. |
-| `tableMaxHeight`   | `string \| number`                      |                      | Maximum height of the area that shows the table. |
-| `tableClass`       | `ClassValue`                            |                      | Class for the `<table>`. |
-| `tableStyle`       | `StyleValue`                            |                      | Style for the `<table>`. |
+| `outerStyle`       | `StyleValue`                            |                      | Style for the whole component, including the controls. See Sizing below. |
+| `tableStyle`       | `StyleValue`                            |                      | Style for the table. See Sizing below. |
 | `labels`           | `DataTableLabels`                       |                      | The texts shown by the component. See below. |
 | `formatTotalCount` | `(count: number) => string`             | `en-US` grouping     | Formats the total count. |
 
@@ -260,8 +248,8 @@ A property that is not set is translated by its key, and the default is the Engl
 
 ##### 📐 Sizing
 
-Without any size props, the component is as wide as its container, the table fills that width, and the height follows the number of rows.
-Use the props below to change this. A number is treated as px, and a string is used as a CSS length such as `'50vh'`.
+Without any size, the component is as wide as its container, the table fills that width, and the height follows the number of rows.
+To change this, set the widths and heights in `tableStyle` and `outerStyle`, written as in CSS.
 
 ```vue
 <template>
@@ -269,34 +257,48 @@ Use the props below to change this. A number is treated as px, and a string is u
   <DataTable
     :data-list="dataList"
     :headers="headers"
-    :table-width="1400"
+    :table-style="{ width: '1400px' }"
   />
 
   <!-- The rows scroll once the table gets taller than 300px. -->
   <DataTable
     :data-list="dataList"
     :headers="headers"
-    :table-max-height="300"
+    :table-style="{ maxHeight: '300px' }"
   />
 
   <!-- The entire component, including controls, is fixed at 300px height. The table area scrolls. -->
   <DataTable
     :data-list="dataList"
     :headers="headers"
-    :outer-height="300"
+    :outer-style="{ height: '300px' }"
   />
 </template>
 ```
 
-| What you want                                                                      | Props                                               |
-| ---------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Set a fixed width for the **table itself**. It will scroll horizontally if needed. | `tableWidth`                                        |
-| Keep the **table itself** from getting too narrow or wide.                         | `tableMinWidth` / `tableMaxWidth`                   |
-| Scroll rows within a fixed-height area (**table only**, not including controls).   | `tableHeight` / `tableMinHeight` / `tableMaxHeight` |
-| Set a fixed width for the **entire component** (including controls).               | `outerWidth` / `outerMinWidth` / `outerMaxWidth`    |
-| Fit the **entire component** (including controls) within a given height.           | `outerHeight` / `outerMinHeight` / `outerMaxHeight` |
+| What you want                                                                      | Prop         | Properties                           |
+| ---------------------------------------------------------------------------------- | ------------ | ------------------------------------ |
+| Set a fixed width for the **table itself**. It will scroll horizontally if needed. | `tableStyle` | `width`                              |
+| Keep the **table itself** from getting too narrow or wide.                         | `tableStyle` | `minWidth` / `maxWidth`              |
+| Scroll rows within a fixed-height area (**table only**, not including controls).   | `tableStyle` | `height` / `minHeight` / `maxHeight` |
+| Set a fixed width for the **entire component** (including controls).               | `outerStyle` | `width` / `minWidth` / `maxWidth`    |
+| Fit the **entire component** (including controls) within a given height.           | `outerStyle` | `height` / `minHeight` / `maxHeight` |
 
-When both an outer height and a table height are given, the outer height is used.
+When both `outerStyle` and `tableStyle` have a height, the height of `outerStyle` is used.
+The other properties of `tableStyle` are applied to the `<table>`, and those of `outerStyle` to the root element.
+
+There is no prop for a class.
+To style the table with your own CSS, use the `.dwui-data-table table` selector.
+Set the widths and heights with `tableStyle` and `outerStyle`, not in your CSS.
+
+```css
+.order-list .dwui-data-table table {
+  font-size: 13px;
+}
+```
+
+Setting `class` or `style` directly on `<DataTable>` is not recommended.
+They are applied to the root element as they are, but use `outerStyle` for the size of the whole component.
 
 ##### ↕️ Row Reordering
 
@@ -445,7 +447,7 @@ const dataRows = dataList.value.map((row, index) =>
 The root `<section>` has the `dwui-data-table` class, and `dwui-selectable` while `selectable` is `true`. The selected row gets the `dwui-selected` class.
 The root also has `dwui-reorderable` while `reorderable` is `true`. The row being dragged gets the `dwui-dragging` class, and the row next to the position where it will be placed gets `dwui-drop-before` or `dwui-drop-after`.
 The scrolling area has the `dwui-data-table-content` class, the controls `dwui-data-table-controls`, and the pagination `dwui-pagination`.
-Header cells are sticky, so they stay visible when vertical scrolling is enabled (e.g., by setting `tableHeight` or `outerHeight`).
+Header cells are sticky, so they stay visible when vertical scrolling is enabled (e.g., by setting a height in `tableStyle` or `outerStyle`).
 
 | CSS variable        | Default     | Description |
 | ------------------- | ----------- | ----------- |
