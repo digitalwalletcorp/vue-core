@@ -6,7 +6,7 @@ import { renderToString } from 'vue/server-renderer';
 import DataTable from '@/data-table.vue';
 import { vueCoreOptionsKey } from '@/helpers/vue-core-options';
 import type { VueCoreOptions } from '@/helpers/vue-core-options';
-import { compareValues, getValueByPath, headersToCsvColumns, rowToCsvColumns, stringifyValue } from '@/helpers/data-table';
+import { compareValues, getValueByPath, headersToCsvColumns, rowToCsvColumns, stringifyValue, toDataTableColumns } from '@/helpers/data-table';
 import type { DataTableHeader } from '@/helpers/data-table';
 
 interface Row {
@@ -597,6 +597,128 @@ describe('DataTable', () => {
     });
   });
 
+  describe('grouped headers', () => {
+    const groupedHeaders: DataTableHeader<Row>[] = [
+      { id: 'id', label: 'ID', type: 'number' },
+      {
+        id: 'detail',
+        label: 'Detail',
+        title: 'Detail of the row',
+        children: [
+          { id: 'name', label: 'Name', width: 120 },
+          { id: 'amount', label: 'Amount', type: 'number', width: 80 }
+        ]
+      }
+    ];
+
+    const headerRows = (wrapper: ReturnType<typeof mountHost>['wrapper']) => {
+      return wrapper.findAll('thead tr').map(tr => tr.findAll('th'));
+    };
+
+    it('renders a single header row and no colgroup when no header has children', () => {
+      const { wrapper } = mountHost();
+      expect(wrapper.findAll('thead tr')).toHaveLength(1);
+      expect(wrapper.find('colgroup').exists()).toBe(false);
+      expect(wrapper.find('.dwui-data-table').classes()).not.toContain('dwui-grouped');
+    });
+
+    it('treats a header with empty children as a column', () => {
+      const { wrapper } = mountHost({ headers: [{ id: 'id', label: 'ID', children: [] }, { id: 'name', label: 'Name' }] });
+      expect(wrapper.findAll('thead tr')).toHaveLength(1);
+      expect(wrapper.findAll('th').map(th => th.text())).toEqual(['ID', 'Name']);
+    });
+
+    it('renders the grouping header above its children and spans the other columns over both rows', () => {
+      const { wrapper } = mountHost({ headers: groupedHeaders });
+      const [upper, lower] = headerRows(wrapper);
+      expect(wrapper.find('.dwui-data-table').classes()).toContain('dwui-grouped');
+      expect(upper.map(th => th.text())).toEqual(['ID', 'Detail']);
+      expect(upper.map(th => th.attributes('rowspan'))).toEqual(['2', undefined]);
+      expect(upper.map(th => th.attributes('colspan'))).toEqual([undefined, '2']);
+      expect(upper.map(th => th.attributes('scope'))).toEqual(['col', 'colgroup']);
+      expect(upper[1].attributes('title')).toBe('Detail of the row');
+      expect(lower.map(th => th.text())).toEqual(['Name', 'Amount']);
+      expect(lower.map(th => th.attributes('scope'))).toEqual(['col', 'col']);
+    });
+
+    it('marks the cells on the right edge of the table', () => {
+      const { wrapper } = mountHost({ headers: groupedHeaders });
+      const [upper, lower] = headerRows(wrapper);
+      expect(upper.map(th => th.classes('dwui-last-column'))).toEqual([false, true]);
+      expect(lower.map(th => th.classes('dwui-last-column'))).toEqual([false, true]);
+    });
+
+    it('adds the colspan of the children to the grouping header', () => {
+      const { wrapper } = mountHost({
+        headers: [{ id: 'detail', label: 'Detail', children: [{ id: 'id', label: 'ID' }, { id: 'name', label: 'Name', colspan: 2 }] }],
+        dataList: []
+      });
+      const [upper] = headerRows(wrapper);
+      expect(upper[0].attributes('colspan')).toBe('3');
+      expect(wrapper.findAll('col').map(col => col.attributes('span'))).toEqual(['1', '2']);
+      expect(wrapper.find('.dwui-data-table-no-data td').attributes('colspan')).toBe('3');
+    });
+
+    it('puts the widths of the columns on col', () => {
+      const { wrapper } = mountHost({ headers: groupedHeaders });
+      expect(wrapper.findAll('col').map(col => col.attributes('style'))).toEqual([undefined, 'width: 120px;', 'width: 80px;']);
+    });
+
+    it('divides the width of the grouping header equally when no child has a width', () => {
+      const toHeaders = (width: string | number): DataTableHeader<Row>[] => [
+        { id: 'id', label: 'ID' },
+        { id: 'detail', label: 'Detail', width, children: [{ id: 'name', label: 'Name' }, { id: 'amount', label: 'Amount' }] }
+      ];
+      expect(mountHost({ headers: toHeaders(200) }).wrapper.findAll('col').map(col => col.attributes('style'))).toEqual([undefined, 'width: 100px;', 'width: 100px;']);
+      expect(mountHost({ headers: toHeaders('300px') }).wrapper.findAll('col').map(col => col.attributes('style'))).toEqual([undefined, 'width: 150px;', 'width: 150px;']);
+      expect(mountHost({ headers: toHeaders('40%') }).wrapper.findAll('col').map(col => col.attributes('style'))).toEqual([undefined, 'width: calc(40% / 2);', 'width: calc(40% / 2);']);
+    });
+
+    it('ignores the width of the grouping header when a child has a width', () => {
+      const { wrapper } = mountHost({
+        headers: [{ id: 'detail', label: 'Detail', width: 500, children: [{ id: 'name', label: 'Name', width: 120 }, { id: 'amount', label: 'Amount' }] }]
+      });
+      expect(wrapper.findAll('col').map(col => col.attributes('style'))).toEqual(['width: 120px;', undefined]);
+    });
+
+    it('sorts by the children and not by the grouping header', async () => {
+      const { wrapper, table } = mountHost({ headers: groupedHeaders, options: { sortMode: 'page' } });
+      const [upper, lower] = headerRows(wrapper);
+      expect(upper[1].find('.dwui-data-table-sort').attributes('role')).toBeUndefined();
+      await upper[1].find('.dwui-data-table-sort').trigger('click');
+      expect(table.emitted('emit:changeSort')).toBeUndefined();
+      await lower[1].find('.dwui-data-table-sort').trigger('click');
+      expect(table.emitted('emit:changeSort')).toEqual([[{ sortKey: 'amount', descending: false }]]);
+      expect(bodyRows(wrapper).map(tr => tr.find('.amount').text())).toEqual(['300', '1,000', '20,000']);
+      expect(headerRows(wrapper)[1][1].attributes('aria-sort')).toBe('ascending');
+    });
+
+    it('shows a resizer on every column but the last, and none on the grouping header', () => {
+      const { wrapper } = mountHost({ headers: groupedHeaders });
+      const [upper, lower] = headerRows(wrapper);
+      expect(upper.map(th => th.find('.dwui-data-table-resizer').exists())).toEqual([true, false]);
+      expect(lower.map(th => th.find('.dwui-data-table-resizer').exists())).toEqual([true, false]);
+    });
+
+    it('resizes the children and emits the headers in the nested form', async () => {
+      const { wrapper, table } = mountHost({ headers: groupedHeaders });
+      for (const th of wrapper.findAll('th')) {
+        vi.spyOn(th.element, 'getBoundingClientRect').mockReturnValue({ width: 100 } as DOMRect);
+      }
+      const resizer = headerRows(wrapper)[1][0].find('.dwui-data-table-resizer');
+      (resizer.element as HTMLElement).setPointerCapture = vi.fn();
+      await resizer.trigger('pointerdown', { clientX: 100, pointerId: 1 });
+      await resizer.trigger('pointermove', { clientX: 130 });
+      await resizer.trigger('pointerup');
+      expect(wrapper.findAll('col').map(col => col.attributes('style'))).toEqual(['width: 100px;', 'width: 130px;', 'width: 70px;']);
+      const emitted = table.emitted('emit:updateHeader') as DataTableHeader<Row>[][][];
+      const [id, detail] = emitted[1][0];
+      expect(id.width).toBe(100);
+      expect(detail.width).toBeUndefined();
+      expect(detail.children?.map(child => child.width)).toEqual([130, 70]);
+    });
+  });
+
   describe('tableLayout', () => {
     const table = (wrapper: ReturnType<typeof mountHost>['wrapper']) => wrapper.find('table');
 
@@ -876,7 +998,27 @@ describe('DataTable', () => {
     ];
 
     const csvRow: CsvRow = { id: 1, name: 'Taro', amount: '1,234', address: { city: 'Tokyo' } };
+      describe('toDataTableColumns', () => {
+        it('replaces a header that has children with its children', () => {
+          const columns = toDataTableColumns<CsvRow>([
+            { id: 'id', label: 'ID' },
+            { id: 'detail', label: 'Detail', children: [{ id: 'name', label: 'Name' }, { id: 'amount', label: 'Amount' }] },
+            { id: 'empty', label: 'Empty', children: [] }
+          ]);
+          expect(columns.map(column => column.id)).toEqual(['id', 'name', 'amount', 'empty']);
+        });
+      });
+
       describe('headersToCsvColumns', () => {
+        it('takes the csv of the children and ignores the csv of the grouping header', () => {
+          const groupedCsvHeaders: DataTableHeader<CsvRow>[] = [
+            { id: 'id', label: 'ID', csv: true },
+            { id: 'detail', label: 'Detail', csv: true, children: [{ id: 'name', label: 'Name', csv: [{ label: 'Detail Name' }] }, { id: 'amount', label: 'Amount', csv: true }] }
+          ];
+          expect(headersToCsvColumns(groupedCsvHeaders)).toEqual(['ID', 'Detail Name', 'Amount']);
+          expect(rowToCsvColumns(groupedCsvHeaders, csvRow)).toEqual([1, 'Taro', '1,234']);
+        });
+
         it('lists the column names of headers that have csv, resolving label functions', () => {
           expect(headersToCsvColumns(csvHeaders)).toEqual(['No.', 'ID', 'Full name', 'City', 'Amount']);
         });

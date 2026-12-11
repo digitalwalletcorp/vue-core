@@ -146,8 +146,64 @@ const onChangeSort = async (context: DataTableSortContext) => {
 | `colspan`  | `string \| number`                   |            | The `colspan` of the header cell. |
 | `title`    | `LabelText`                          |            | The `title` attribute of the header cell. |
 | `csv`      | `boolean \| DataTableCsvColumn<T>[]` |            | CSV export column definition. Set `true` to export `id` under `label`. Omit to exclude. |
+| `children` | `DataTableChildHeader<T>[]`          |            | The columns grouped under this header. See Grouped Headers below. |
 
 [`LabelText`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) is a string, a `{ code, bind }` object or a function. A string that is a translation key of your app is translated.
+
+**Grouped Headers**
+
+To show a header over several columns, list those columns in its `children`.
+The header row then has two levels.
+
+```ts
+const headers: DataTableHeader<Row>[] = [
+  { id: 'name', label: 'Name', width: 160 },
+  {
+    id: 'jpy',
+    label: 'JPY',
+    children: [
+      { id: 'jpyAmount', label: 'Amount', width: 140, type: 'number' },
+      { id: 'jpyFee', label: 'Fee', width: 60, type: 'number' }
+    ]
+  },
+  {
+    id: 'usd',
+    label: 'USD',
+    children: [
+      { id: 'usdAmount', label: 'Amount', width: 140, type: 'number' },
+      { id: 'usdFee', label: 'Fee', width: 60, type: 'number' }
+    ]
+  }
+];
+```
+
+```
++------+-----------------+-----------------+
+|      |       JPY       |       USD       |
+| Name +----------+------+----------+------+
+|      |  Amount  | Fee  |  Amount  | Fee  |
++------+----------+------+----------+------+
+```
+
+The rows in the default slot stay the same: one `<td>` for each column, in the order of the columns.
+
+- A child takes the same properties as a header, except `children`. Headers can be grouped in two levels only.
+- The `id` of a child must be unique in the whole table.
+- Sorting and column resizing work on the children. The header that groups them cannot be clicked to sort.
+- On the header that groups the columns, only `id`, `label`, `html`, `title`, `width` and `nowrap` are used.
+- When no child has `width`, the `width` of the header that groups them is divided equally among the children. When a child has `width`, the `width` of the header that groups them is not used.
+- `emit:updateHeader` passes the headers in the same nested form, with the new widths set on the children.
+- The CSV has one header row. To tell apart children that have the same `label`, give each a column name with `csv`, for example `csv: [{ label: 'JPY Amount' }]`.
+
+If your own code loops over `headers`, for example to build another table from the same definition, use `toDataTableColumns()` to get the columns.
+A header that has `children` is replaced with its children.
+
+```ts
+import { toDataTableColumns } from '@digitalwalletcorp/vue-core';
+
+const columnIds = toDataTableColumns(headers).map(column => column.id);
+// ['name', 'jpyAmount', 'jpyFee', 'usdAmount', 'usdFee']
+```
 
 **Column Widths**
 

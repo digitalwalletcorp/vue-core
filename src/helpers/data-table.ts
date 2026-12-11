@@ -65,7 +65,36 @@ export interface DataTableHeader<T = unknown> {
   title?: LabelText;
   /** CSV の出力定義。true なら id の値を label の列名で出力する。未指定なら出力しない */
   csv?: boolean | DataTableCsvColumn<T>[];
+  /**
+   * この見出しの下にまとめる列。指定すると見出しを2段で表示し、この見出しは列をまとめる見出しになる。
+   * まとめる見出しで使う項目は id・label・html・title・width・nowrap で、それ以外は children の列に指定する。
+   * width は、children のどの列にも width が無いときに、列の数で等分して使う
+   */
+  children?: DataTableChildHeader<T>[];
 }
+
+/**
+ * まとめる見出しの下に並べる列。id はテーブルの中で重複させない
+ */
+export type DataTableChildHeader<T = unknown> = Omit<DataTableHeader<T>, 'children'>;
+
+/**
+ * ヘッダを列の並びにして返す。children を持つヘッダは、children の列に置き換える
+ *
+ * @param {DataTableHeader<T>[]} headers
+ * @returns {DataTableHeader<T>[]}
+ */
+export const toDataTableColumns = <T>(headers: DataTableHeader<T>[]): DataTableHeader<T>[] => {
+  const columns: DataTableHeader<T>[] = [];
+  for (const header of headers) {
+    if (header.children?.length) {
+      columns.push(...header.children);
+    } else {
+      columns.push(header);
+    }
+  }
+  return columns;
+};
 
 /**
  * 表示する文言。未指定の項目は、アプリの翻訳、英語の既定の順に採る
@@ -205,7 +234,7 @@ const INDEX_KEY = '$index';
  */
 const toCsvColumns = <T>(headers: DataTableHeader<T>[]): { header: DataTableHeader<T>; column: DataTableCsvColumn<T> }[] => {
   const columns: { header: DataTableHeader<T>; column: DataTableCsvColumn<T> }[] = [];
-  for (const header of headers) {
+  for (const header of toDataTableColumns(headers)) {
     if (header.csv === true) {
       columns.push({ header, column: {} });
     } else if (Array.isArray(header.csv)) {

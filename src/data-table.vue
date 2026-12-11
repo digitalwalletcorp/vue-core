@@ -19,7 +19,7 @@
 <template>
   <section
     class="dwui-data-table"
-    :class="{ 'dwui-selectable': settings.selectable, 'dwui-reorderable': settings.reorderable, 'dwui-table-layout-fixed': settings.tableLayout === 'fixed', 'dwui-outer-height': hasOuterHeight }"
+    :class="{ 'dwui-selectable': settings.selectable, 'dwui-reorderable': settings.reorderable, 'dwui-table-layout-fixed': settings.tableLayout === 'fixed', 'dwui-outer-height': hasOuterHeight, 'dwui-grouped': grouped }"
     :style="rootStyle"
   >
     <DataTableControls
@@ -40,53 +40,65 @@
       @keydown="onKeyDown"
     >
       <table :style="tableElementStyle">
+        <colgroup v-if="grouped">
+          <col
+            v-for="column in columns"
+            :key="column.id"
+            :span="colspanOf(column)"
+            :style="colStyle(column)"
+          >
+        </colgroup>
         <thead
           v-if="headers.length"
           ref="refThead"
         >
-          <tr>
+          <tr
+            v-for="(cells, rowIndex) in headerRows"
+            :key="rowIndex"
+          >
             <th
-              v-for="(header, index) in innerHeaders"
-              :key="header.id"
-              :rowspan="header.rowspan"
-              :colspan="header.colspan"
-              :title="header.title && resolveLabel(header.title)"
-              :class="{ 'dwui-wrap': wrapsHeader(header) }"
-              :style="headerStyle(header)"
-              :aria-sort="ariaSort(header.id)"
-              scope="col"
+              v-for="cell in cells"
+              :key="cell.header.id"
+              :rowspan="cell.rowspan"
+              :colspan="cell.colspan"
+              :title="cell.header.title && resolveLabel(cell.header.title)"
+              :class="{ 'dwui-wrap': wrapsHeader(cell.header), 'dwui-data-table-group': cell.index < 0, 'dwui-last-column': cell.last }"
+              :style="cell.index < 0 ? undefined : headerStyle(cell.header)"
+              :aria-sort="cell.index < 0 ? undefined : ariaSort(cell.header.id)"
+              :scope="cell.index < 0 ? 'colgroup' : 'col'"
+              :data-dwui-column="cell.index < 0 ? undefined : cell.index"
             >
               <div class="dwui-data-table-header">
                 <span
                   class="dwui-data-table-sort"
-                  :role="canSort ? 'button' : undefined"
-                  :tabindex="canSort ? 0 : undefined"
-                  @click="onClickSort(header)"
-                  @keydown.enter.prevent="onClickSort(header)"
-                  @keydown.space.prevent="onClickSort(header)"
+                  :role="canSortBy(cell) ? 'button' : undefined"
+                  :tabindex="canSortBy(cell) ? 0 : undefined"
+                  @click="onClickSort(cell)"
+                  @keydown.enter.prevent="onClickSort(cell)"
+                  @keydown.space.prevent="onClickSort(cell)"
                 >
                   <SvgPointingTriangle
-                    v-if="caretDirection(header.id)"
-                    :direction="caretDirection(header.id)"
+                    v-if="0 <= cell.index && caretDirection(cell.header.id)"
+                    :direction="caretDirection(cell.header.id)"
                     size="0.7em"
                   />
                   <span
-                    v-if="header.html"
+                    v-if="cell.header.html"
                     class="dwui-data-table-label"
-                    v-html="resolveLabel(header.label)"
+                    v-html="resolveLabel(cell.header.label)"
                   />
                   <span
                     v-else
                     class="dwui-data-table-label"
                   >
-                    {{ resolveLabel(header.label) }}
+                    {{ resolveLabel(cell.header.label) }}
                   </span>
                 </span>
               </div>
               <div
-                v-if="settings.resizable && index < innerHeaders.length - 1"
+                v-if="settings.resizable && 0 <= cell.index && cell.index < columns.length - 1"
                 class="dwui-data-table-resizer"
-                @pointerdown="onResizeStart($event, index)"
+                @pointerdown="onResizeStart($event, cell.index)"
                 @pointermove="onResizing"
                 @pointerup="onResizeEnd"
                 @pointercancel="onResizeEnd"
@@ -318,9 +330,99 @@ let rowObserver: MutationObserver | undefined;
 
 const headers = computed((): DataTableHeader<T>[] => props.headers ?? []);
 
+/** children を持つヘッダがあるか。あるときは見出しを2段で表示する */
+const grouped = computed((): boolean => headers.value.some(header => header.children?.length));
+
+/**
+ * 列幅の変更で決めた幅があれば、その幅に置き換えたヘッダを返す
+ */
+const applyWidth = <H extends DataTableHeader<T>>(header: H): H => {
+  return widths.value[header.id] == null ? header : { ...header, width: widths.value[header.id] };
+};
+
 /** 列幅の変更を反映したヘッダ */
 const innerHeaders = computed((): DataTableHeader<T>[] => {
-  return headers.value.map(header => widths.value[header.id] == null ? header : { ...header, width: widths.value[header.id] });
+  return headers.value.map(header => header.children?.length ? { ...header, children: header.children.map(applyWidth) } : applyWidth(header));
+});
+
+/**
+ * 表示する列。列幅の変更を反映する。
+ * children のどの列にも幅が無いときは、まとめる見出しの幅を列の数で等分して列の幅にする
+ */
+const columns = computed((): DataTableHeader<T>[] => {
+  const result: DataTableHeader<T>[] = [];
+  for (const header of headers.value) {
+    const children = header.children ?? [];
+    if (!children.length) {
+      result.push(applyWidth(header));
+      continue;
+    }
+    const shared = children.some(child => hasSize(child.width)) ? undefined : divideSize(header.width, children.length);
+    for (const child of children) {
+      result.push(applyWidth(shared == null ? child : { ...child, width: shared }));
+    }
+  }
+  return result;
+});
+
+/** ヘッダのセル */
+interface HeaderCell {
+  header: DataTableHeader<T>;
+  /** 列の位置。列をまとめる見出しは -1 */
+  index: number;
+  rowspan?: string | number;
+  colspan?: string | number;
+  /** テーブルの右端にあるか */
+  last: boolean;
+}
+
+/** ヘッダの行ごとのセル。children を持つヘッダがあるときは2行になる */
+const headerRows = computed((): HeaderCell[][] => {
+  const lastIndex = columns.value.length - 1;
+  if (!grouped.value) {
+    return [columns.value.map((header, index) => ({
+      header,
+      index,
+      rowspan: header.rowspan,
+      colspan: header.colspan,
+      last: index === lastIndex
+    }))];
+  }
+  const upper: HeaderCell[] = [];
+  const lower: HeaderCell[] = [];
+  let index = 0;
+  for (const header of headers.value) {
+    const children = header.children ?? [];
+    if (!children.length) {
+      upper.push({
+        header: columns.value[index],
+        index,
+        rowspan: 2,
+        colspan: header.colspan,
+        last: index === lastIndex
+      });
+      index++;
+      continue;
+    }
+    let colspan = 0;
+    for (const child of children) {
+      lower.push({
+        header: columns.value[index],
+        index,
+        colspan: child.colspan,
+        last: index === lastIndex
+      });
+      colspan += colspanOf(child);
+      index++;
+    }
+    upper.push({
+      header,
+      index: -1,
+      colspan,
+      last: index - 1 === lastIndex
+    });
+  }
+  return [upper, lower];
 });
 
 /** 設定のライブラリ既定。labels・outerStyle・tableStyle は項目ごとに合わせるため別に持つ */
@@ -414,7 +516,7 @@ const selectedRow = shallowRef<T | undefined>(undefined);
 
 /** 表示する行。ページ内ソート中は dataList を並べ替えたコピー、それ以外は dataList そのもの */
 const rows = computed((): T[] => {
-  const header = canSort.value && settings.value.sortMode === 'page' ? headers.value.find(header => header.id === sortKey.value) : undefined;
+  const header = canSort.value && settings.value.sortMode === 'page' ? columns.value.find(header => header.id === sortKey.value) : undefined;
   if (!header) {
     return props.dataList;
   }
@@ -444,8 +546,30 @@ const selectedIndex = computed((): number => {
 
 /** データが無い行の colspan。colspan を持つヘッダはその数で数える。ヘッダが無いときは指定しない */
 const totalColSize = computed((): number | undefined => {
-  return headers.value.reduce((acc, cur) => acc + (cur.colspan == null ? 1 : Number(cur.colspan)), 0) || undefined;
+  return columns.value.reduce((acc, cur) => acc + colspanOf(cur), 0) || undefined;
 });
+
+const colspanOf = (header: DataTableHeader<T>): number => {
+  return header.colspan == null ? 1 : Number(header.colspan);
+};
+
+const hasSize = (size: string | number | undefined): boolean => {
+  return size != null && size !== '';
+};
+
+/**
+ * 幅を等分する。px で表せる幅は数値、それ以外の単位は calc() の式で返す。幅の指定が無ければ undefined を返す
+ */
+const divideSize = (size: string | number | undefined, count: number): string | number | undefined => {
+  if (!hasSize(size)) {
+    return undefined;
+  }
+  if (count === 1) {
+    return size;
+  }
+  const pixels = toPixels(size);
+  return pixels == null ? `calc(${size} / ${count})` : pixels / count;
+};
 
 const toCssSize = (size: string | number | undefined): string | undefined => {
   if (size == null) {
@@ -477,7 +601,7 @@ const layoutMinWidth = computed((): number | undefined => {
     return undefined;
   }
   let total = 0;
-  for (const header of innerHeaders.value) {
+  for (const header of columns.value) {
     const pixels = toPixels(header.width ?? header.minWidth);
     if (pixels == null) {
       return undefined;
@@ -604,6 +728,19 @@ const headerStyle = (header: DataTableHeader<T>): StyleValue => {
   };
 };
 
+/**
+ * col に付ける style。colspan を持つ列は、列の幅を colspan の数で等分する
+ */
+const colStyle = (column: DataTableHeader<T>): StyleValue => {
+  return {
+    width: toCssSize(divideSize(column.width, colspanOf(column)))
+  };
+};
+
+const canSortBy = (cell: HeaderCell): boolean => {
+  return canSort.value && 0 <= cell.index;
+};
+
 const ariaSort = (id: string): 'ascending' | 'descending' | undefined => {
   if (!canSort.value || sortKey.value !== id) {
     return undefined;
@@ -628,8 +765,12 @@ const rowElements = (): HTMLTableRowElement[] => {
     .filter((el): el is HTMLTableRowElement => el.tagName === 'TR' && !el.classList.contains('dwui-data-table-no-data') && !el.classList.contains('dwui-data-table-loading'));
 };
 
-const cellsOf = (tr: HTMLTableRowElement): HTMLTableCellElement[] => {
-  return Array.from(tr.children).filter((el): el is HTMLTableCellElement => el.tagName === 'TD' || el.tagName === 'TH');
+/**
+ * 列の見出しの th を、列の並び順で返す
+ */
+const columnCells = (): HTMLTableCellElement[] => {
+  const cells = Array.from(refThead.value?.querySelectorAll<HTMLTableCellElement>('th[data-dwui-column]') ?? []);
+  return cells.sort((a, b) => Number(a.dataset.dwuiColumn) - Number(b.dataset.dwuiColumn));
 };
 
 const emitHeaders = (): void => {
@@ -722,10 +863,11 @@ const onKeyDown = (event: KeyboardEvent): void => {
   select(rows.value[index], index);
 };
 
-const onClickSort = (header: DataTableHeader<T>): void => {
-  if (!canSort.value || props.dataList.length === 0) {
+const onClickSort = (cell: HeaderCell): void => {
+  if (!canSortBy(cell) || props.dataList.length === 0) {
     return;
   }
+  const header = cell.header;
   descending.value = sortKey.value === header.id ? !descending.value : false;
   sortKey.value = header.id;
   emit('emit:changeSort', {
@@ -848,10 +990,8 @@ const onResizeStart = (event: PointerEvent, index: number): void => {
     return;
   }
   event.preventDefault();
-  const headerRow = refThead.value?.firstElementChild as HTMLTableRowElement | null;
-  const cells = headerRow ? cellsOf(headerRow) : [];
-  for (const [i, cell] of cells.entries()) {
-    widths.value[headers.value[i].id] = cell.getBoundingClientRect().width;
+  for (const [i, cell] of columnCells().entries()) {
+    widths.value[columns.value[i].id] = cell.getBoundingClientRect().width;
   }
   resizing.value = { index, x: event.clientX };
   (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
@@ -871,7 +1011,7 @@ const onResizing = (event: PointerEvent): void => {
   }
   resizing.value.x = event.clientX;
   const index = resizing.value.index;
-  const ids = headers.value.map(header => header.id);
+  const ids = columns.value.map(header => header.id);
   widths.value[ids[index]] += moved;
   const share = moved / (ids.length - index - 1);
   for (const id of ids.slice(index + 1)) {
@@ -1004,6 +1144,31 @@ defineExpose({
 }
 
 :where(.dwui-data-table th:last-child) {
+  border-right: 1px solid var(--dwui-border-color-data-table, light-dark(#818181, #5a5a5a));
+}
+
+/* 見出しが2段のときは、段ごとに固定する位置を決めずに済むよう thead を固定する */
+:where(.dwui-data-table.dwui-grouped thead) {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+:where(.dwui-data-table.dwui-grouped th) {
+  position: relative;
+  top: auto;
+}
+
+:where(.dwui-data-table.dwui-grouped thead tr + tr th) {
+  border-top: none;
+}
+
+/* 2段目の最後の見出しがテーブルの右端とは限らないため、右端の線は右端にあるセルにだけ付ける */
+:where(.dwui-data-table.dwui-grouped th:last-child) {
+  border-right: none;
+}
+
+:where(.dwui-data-table.dwui-grouped th.dwui-last-column) {
   border-right: 1px solid var(--dwui-border-color-data-table, light-dark(#818181, #5a5a5a));
 }
 

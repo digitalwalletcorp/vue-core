@@ -22,8 +22,8 @@ export type { Props as TabGroupProps, Slots as TabGroupSlots } from '@/tab-group
 export type { Props as WarningPopperProps, Emits as WarningPopperEmits, Slots as WarningPopperSlots } from '@/warning-popper.vue';
 export { findElement, findElementIndex, findFirstFocusable, getComponentTrace } from '@/helpers/component';
 export type { ComponentTraceEntry, FindElementOptions } from '@/helpers/component';
-export { dataTableToCsv, downloadDataTableAll, downloadDataTablePage, headersToCsvColumns, rowToCsvColumns, useDataTableDownload } from '@/helpers/data-table';
-export type { DataTableControlsPlacement, DataTableCsvColumn, DataTableCsvEncoding, DataTableCsvOptions, DataTableCsvSource, DataTableHeader, DataTableLabels, DataTableLayout, DataTableResolvedLabels, DataTableRowsSource, DataTableSortContext, DataTableSortMode, DataTableValueType, DownloadDataTableAllOptions } from '@/helpers/data-table';
+export { dataTableToCsv, downloadDataTableAll, downloadDataTablePage, headersToCsvColumns, rowToCsvColumns, toDataTableColumns, useDataTableDownload } from '@/helpers/data-table';
+export type { DataTableChildHeader, DataTableControlsPlacement, DataTableCsvColumn, DataTableCsvEncoding, DataTableCsvOptions, DataTableCsvSource, DataTableHeader, DataTableLabels, DataTableLayout, DataTableResolvedLabels, DataTableRowsSource, DataTableSortContext, DataTableSortMode, DataTableValueType, DownloadDataTableAllOptions } from '@/helpers/data-table';
 export { saveFile } from '@/helpers/file';
 export type { SaveFileOptions } from '@/helpers/file';
 export { closeAllFloatingComponents, showFloatingComponent, showFloatingMessage, useFloatingComponent } from '@/helpers/floating-component';
