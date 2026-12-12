@@ -41,7 +41,7 @@ export type { ShowSnackbarOptions, SnackbarCloseReason, SnackbarDirection, Snack
 export type { IconMessage } from '@/internal/message';
 export type { PresetIcon, PresetIconVariant } from '@/internal/preset-icon';
 export type { MovableWindowContentProps, MovableWindowDragMode, MovableWindowHandle } from '@/internal/window-control';
-export type { TabContentStatus } from '@/internal/tab-group';
+export type { TabBadgeOptions, TabContentStatus } from '@/internal/tab-group';
 export { VueCore, vueCoreMessages, vueCoreOptionsKey } from '@/helpers/vue-core-options';
 export type { CsvOptions, DataTableOptions, SnackbarOptions, VueCoreMessageKey, VueCoreOptions, VueCoreTranslate } from '@/helpers/vue-core-options';
 export type { PopoverPlacement } from '@/internal/anchored-position';

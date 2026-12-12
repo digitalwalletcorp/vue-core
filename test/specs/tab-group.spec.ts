@@ -115,6 +115,56 @@ describe('TabGroup / TabContent', () => {
       expect(wrapper.find('.dwui-tab-content [data-dummy-icon]').exists()).toBe(false);
     });
 
+    it('renders the badge after the label only when badge is given', () => {
+      const wrapper = mount({
+        components: { TabGroup, TabContent },
+        template: `
+          <TabGroup>
+            <TabContent tab-id="a" label="All">A</TabContent>
+            <TabContent tab-id="b" label="To check" :badge="3">B</TabContent>
+            <TabContent tab-id="c" label="News" badge="NEW">C</TabContent>
+          </TabGroup>
+        `
+      });
+      const [first, second, third] = wrapper.findAll('.dwui-tab-item');
+      expect(first.find('.dwui-tab-badge').exists()).toBe(false);
+      expect(second.find('.dwui-tab-badge').text()).toBe('3');
+      expect(third.find('.dwui-tab-badge').text()).toBe('NEW');
+      expect(wrapper.find('[data-test-tab-content="b"] .dwui-tab-badge').exists()).toBe(false);
+    });
+
+    it('hides the badge of 0 unless showZero is given', () => {
+      const wrapper = mount({
+        components: { TabGroup, TabContent },
+        template: `
+          <TabGroup>
+            <TabContent tab-id="a" label="A" :badge="0">A</TabContent>
+            <TabContent tab-id="b" label="B" :badge="{ value: 0 }">B</TabContent>
+            <TabContent tab-id="c" label="C" :badge="{ value: 0, showZero: true }">C</TabContent>
+          </TabGroup>
+        `
+      });
+      const [first, second, third] = wrapper.findAll('.dwui-tab-item');
+      expect(first.find('.dwui-tab-badge').exists()).toBe(false);
+      expect(second.find('.dwui-tab-badge').exists()).toBe(false);
+      expect(third.find('.dwui-tab-badge').text()).toBe('0');
+    });
+
+    it('shows max with + when the value exceeds max', () => {
+      const wrapper = mount({
+        components: { TabGroup, TabContent },
+        template: `
+          <TabGroup>
+            <TabContent tab-id="a" label="A" :badge="{ value: 99, max: 99 }">A</TabContent>
+            <TabContent tab-id="b" label="B" :badge="{ value: 100, max: 99 }">B</TabContent>
+          </TabGroup>
+        `
+      });
+      const [first, second] = wrapper.findAll('.dwui-tab-item');
+      expect(first.find('.dwui-tab-badge').text()).toBe('99');
+      expect(second.find('.dwui-tab-badge').text()).toBe('99+');
+    });
+
     it('applies the status and headerClass to the header', () => {
       const wrapper = mount({
         components: { TabGroup, TabContent },

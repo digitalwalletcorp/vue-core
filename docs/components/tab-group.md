@@ -26,6 +26,11 @@ All `TabContent` components are rendered at once and only the selected one is sh
     >
       <HistoryTab :activated="activated" :set-loading="setLoading" />
     </TabContent>
+
+    <!-- Header with a badge: hidden while the count is 0, shown as "99+" above 99 -->
+    <TabContent tab-id="inbox" label="Inbox" :badge="{ value: unreadCount, max: 99 }">
+      <InboxTab />
+    </TabContent>
   </TabGroup>
 </template>
 ```
@@ -73,14 +78,23 @@ watch(() => props.activated, async (activated) => {
 
 ##### 🔧 Props (TabContent)
 
-| Prop          | Type                | Default | Description |
-| ------------- | ------------------- | ------- | ----------- |
-| `tabId`       | `string`            |         | Identifies the tab. Required. |
-| `label`       | `LabelText`         |         | The header text. Required. |
-| `disabled`    | `boolean`           |         | Makes the tab unselectable and does not render its contents. |
-| `status`      | `'warn' \| 'error'` |         | Changes the header color. |
-| `headerClass` | `ClassValue`        |         | Class for the header of this tab. |
-| `headerStyle` | `StyleValue`        |         | Style for the header of this tab. |
+| Prop          | Type                                  | Default | Description |
+| ------------- | ------------------------------------- | ------- | ----------- |
+| `tabId`       | `string`                              |         | Identifies the tab. Required. |
+| `label`       | `LabelText`                           |         | The header text. Required. |
+| `disabled`    | `boolean`                             |         | Makes the tab unselectable and does not render its contents. |
+| `status`      | `'warn' \| 'error'`                   |         | Changes the header color. |
+| `badge`       | `number \| string \| TabBadgeOptions` |         | A badge shown after the header text. A number is hidden when it is `0`. A string is shown as is. Pass `TabBadgeOptions` to show `0` or to set an upper limit. |
+| `headerClass` | `ClassValue`                          |         | Class for the header of this tab. |
+| `headerStyle` | `StyleValue`                          |         | Style for the header of this tab. |
+
+##### 🔧 TabBadgeOptions
+
+| Property   | Type      | Default | Description |
+| ---------- | --------- | ------- | ----------- |
+| `value`    | `number`  |         | The number shown in the badge. Required. |
+| `showZero` | `boolean` | `false` | Shows the badge even when `value` is `0`. |
+| `max`      | `number`  |         | The upper limit of the number shown. A larger `value` is shown as the limit followed by `+` (e.g. `99+`). |
 
 > 💡 Non-prop attributes (`class`, `style`, `aria-*`, etc.) are applied directly to the root element of each component.
 
@@ -114,6 +128,8 @@ watch(() => props.activated, async (activated) => {
 | `--dwui-background-tab-header-error`             | `red` (light)<br>`#a01818` (dark)                                                                                      | Header background with `status="error"`. |
 | `--dwui-background-tab-header-error-selected`    | `linear-gradient(#ff0000, rgb(240, 136, 136), #ff0000)` (light)<br>`linear-gradient(#a01818, #c86060, #a01818)` (dark) | Selected header background with `status="error"`. |
 | `--dwui-color-text-tab-header-error`             | `azure`                                                                                                                | Header text with `status="error"`. |
+| `--dwui-background-tab-badge`                    | `#d81f13`                                                                                                              | Badge background. |
+| `--dwui-color-text-tab-badge`                    | `#ffffff`                                                                                                              | Badge text. |
 | `--dwui-distance-tab-slide`                      | `-128px`                                                                                                               | Where the contents slide in from when a tab is selected (`translateX`). |
 | `--dwui-duration-tab-slide`                      | `0.35s`                                                                                                                | Duration of the slide-in. |
 | `--dwui-easing-tab-slide`                        | `cubic-bezier(0.22, 1, 0.36, 1)`                                                                                       | Timing function of the slide-in. |

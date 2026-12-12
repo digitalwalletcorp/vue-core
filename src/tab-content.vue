@@ -38,9 +38,9 @@ import { computed, inject, ref } from 'vue';
 import type { ClassValue, Slot, StyleValue } from 'vue';
 import { tabGroupContextKey } from '@/internal/tab-group';
 import type { LabelText } from '@/helpers/label';
-import type { TabContentStatus } from '@/internal/tab-group';
+import type { TabBadgeOptions, TabContentStatus } from '@/internal/tab-group';
 
-// tabId・label・header*・status・#iconは、TabGroupが見出しを描画するために読む
+// tabId・label・header*・status・badge・#iconは、TabGroupが見出しを描画するために読む
 export interface Props {
   /** タブを識別するID。TabGroupのselectedTabIdに渡す値 */
   tabId: string;
@@ -50,6 +50,11 @@ export interface Props {
   disabled?: boolean;
   /** タブの見出しの状態。見出しの色が変わる */
   status?: TabContentStatus;
+  /**
+   * タブの見出しの文字の後ろに表示するバッジ
+   * 数値は0のとき表示しない。文字列はそのまま表示する。0の表示や上限を指定する場合はTabBadgeOptionsで渡す
+   */
+  badge?: number | string | TabBadgeOptions;
   /** タブの見出しに付けるclass */
   headerClass?: ClassValue;
   /** タブの見出しに付けるstyle */

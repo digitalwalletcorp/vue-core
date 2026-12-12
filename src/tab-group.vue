@@ -46,6 +46,12 @@ TabContentを並べてタブで切り替える
               </template>
               {{ resolveLabel(tab.label) }}
             </LabelIcon>
+            <span
+              v-if="tab.badge != null"
+              class="dwui-tab-badge"
+            >
+              {{ tab.badge }}
+            </span>
           </label>
         </template>
       </div>
@@ -64,7 +70,7 @@ import TabContent from '@/tab-content.vue';
 import { resolveLabel } from '@/helpers/label';
 import { tabGroupContextKey } from '@/internal/tab-group';
 import type { LabelText } from '@/helpers/label';
-import type { TabContentStatus } from '@/internal/tab-group';
+import type { TabBadgeOptions, TabContentStatus } from '@/internal/tab-group';
 
 export interface Props {
   /** ラジオボタンのname。未指定なら自動で採番する */
@@ -99,12 +105,37 @@ interface TabHeader {
   label: LabelText;
   disabled: boolean;
   status?: TabContentStatus;
+  /** バッジに表示する文字。表示しない場合は未指定 */
+  badge?: string;
   headerClass?: ClassValue;
   headerStyle?: StyleValue;
   icon?: Slot;
 }
 
 const groupName = props.tabGroupName ?? useId();
+
+/**
+ * TabContentのbadgeの指定から、バッジに表示する文字を求める
+ *
+ * @param {number | string | TabBadgeOptions | undefined} badge
+ * @returns {string | undefined} 表示しない場合はundefined
+ */
+const resolveBadge = (badge: number | string | TabBadgeOptions | undefined): string | undefined => {
+  if (badge == null || badge === '') {
+    return undefined;
+  }
+  if (typeof badge === 'string') {
+    return badge;
+  }
+  const options: TabBadgeOptions = typeof badge === 'number' ? { value: badge } : badge;
+  if (options.value === 0 && !options.showZero) {
+    return undefined;
+  }
+  if (options.max != null && options.max < options.value) {
+    return `${options.max}+`;
+  }
+  return String(options.value);
+};
 
 /**
  * TabContentのVNodeから見出しの指定を取り出す
@@ -126,6 +157,7 @@ const toTabHeader = (vnode: VNode): TabHeader | undefined => {
     // 属性だけを書いた場合(<TabContent disabled>)は空文字になる
     disabled: disabled === '' || !!disabled,
     status: vnodeProps.status,
+    badge: resolveBadge(vnodeProps.badge),
     headerClass: vnodeProps['header-class'] ?? vnodeProps.headerClass,
     headerStyle: vnodeProps['header-style'] ?? vnodeProps.headerStyle,
     // TabContentの#iconスロットは、TabContentではなくここで見出しに描画する
@@ -246,6 +278,20 @@ const onChangeTab = (tabId: string) => {
 :where(.dwui-tab-radio:focus-visible + .dwui-tab-item) {
   outline: var(--dwui-outline-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
   outline-offset: var(--dwui-outline-offset-focus-ring, 2px);
+}
+
+:where(.dwui-tab-badge) {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 1.5em;
+  margin-left: 0.4em;
+  padding: 0 0.4em;
+  border-radius: 0.75em;
+  background: var(--dwui-background-tab-badge, #d81f13);
+  font-size: 0.9em;
+  line-height: 1.5em;
+  text-align: center;
+  color: var(--dwui-color-text-tab-badge, #ffffff);
 }
 
 :where(.dwui-tab-items) {
