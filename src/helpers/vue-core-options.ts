@@ -1,6 +1,6 @@
 import type { AppContext, InjectionKey, MaybeRefOrGetter, Plugin } from 'vue';
 import type { Props } from '@/data-table.vue';
-import type { DataTableCsvOptions, DownloadDataTableAllOptions } from '@/helpers/data-table';
+import type { DownloadPageOptions, DownloadAllOptions } from '@/helpers/data-table';
 
 /**
  * DataTable のアプリ既定の設定。vueCoreOptionsKey の dataTable で渡す。
@@ -22,7 +22,7 @@ export type SnackbarOptions = {
  * DataTable の CSV ダウンロードのアプリ既定の設定。vueCoreOptionsKey の csv で渡す。
  * useDataTableDownload() が返す関数の既定になり、呼び出しの options に同じ名前の指定があればそちらが優先される
  */
-export type CsvOptions = DataTableCsvOptions & Pick<DownloadDataTableAllOptions, 'confirmMessage' | 'progress'>;
+export type CsvOptions = DownloadPageOptions & Pick<DownloadAllOptions, 'confirmMessage' | 'progress'>;
 
 /**
  * 翻訳キーを文言にする関数。翻訳が無いキーは、そのまま返す

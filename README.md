@@ -342,7 +342,7 @@ const onClickDelete = async () => {
 | [`showOverlayBox()` / `closeAllOverlayBoxes()` / `useOverlayBox()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/overlay-box.md) | Shows a component in an `OverlayBox` and returns a handle to close it. |
 | [`showFloatingComponent()` / `showFloatingMessage()` / `closeAllFloatingComponents()` / `useFloatingComponent()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/floating-component.md) | Shows a component or a message in a window that floats over the page without a backdrop. |
 | [`showScreenLoading()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/screen-loading.md) | Covers the whole screen with a spinner until the returned handle is closed. |
-| [`downloadDataTablePage()` / `downloadDataTableAll()` / `dataTableToCsv()` / `useDataTableDownload()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/data-table.md) | Saves the rows of a `DataTable` as a CSV file. |
+| [`downloadPage()` / `downloadAll()` / `dataTableToCsv()` / `useDataTableDownload()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/data-table.md) | Saves the rows of a `DataTable` as a CSV file. |
 | [`headersToCsvColumns()` / `rowToCsvColumns()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/components/data-table.md) | Converts `DataTable` headers and rows into CSV columns. |
 | [`saveFile()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/file.md) | Saves a `Blob`, an `ArrayBuffer` or a data URL as a file through the download of the browser. |
 | [`resolveLabel()`](https://github.com/digitalwalletcorp/vue-core/blob/main/docs/helpers/label.md) | Resolves a `LabelText` into a string. |

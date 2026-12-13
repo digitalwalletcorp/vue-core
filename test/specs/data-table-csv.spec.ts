@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { defineComponent, h, nextTick, ref } from 'vue';
 import { flushPromises, mount, enableAutoUnmount } from '@vue/test-utils';
-import { dataTableToCsv, downloadDataTableAll, downloadDataTablePage, useDataTableDownload } from '@/helpers/data-table';
-import type { DataTableHeader, DownloadDataTableAllOptions } from '@/helpers/data-table';
+import { dataTableToCsv, downloadAll, downloadPage, useDataTableDownload } from '@/helpers/data-table';
+import type { DataTableHeader, DataTablePageRange, DownloadAllOptions } from '@/helpers/data-table';
 import { closeAllSnackbars } from '@/helpers/snackbar';
 import { vueCoreOptionsKey } from '@/helpers/vue-core-options';
 import type { VueCoreOptions } from '@/helpers/vue-core-options';
@@ -103,9 +103,9 @@ describe('DataTable CSV download', () => {
     });
   });
 
-  describe('downloadDataTablePage', () => {
+  describe('downloadPage', () => {
     it('saves the CSV as UTF-16 with a BOM by default', async () => {
-      await downloadDataTablePage('page.csv', rows, { headers, current: 2, limit: 5 });
+      await downloadPage('page.csv', rows, { headers, current: 2, limit: 5 });
       expect(saved).toHaveLength(1);
       expect(saved[0].filename).toBe('page.csv');
       expect(saved[0].blob.type).toBe('text/csv;charset=utf-16');
@@ -115,7 +115,7 @@ describe('DataTable CSV download', () => {
     });
 
     it('saves the CSV as UTF-8 with a BOM when encoding is utf-8', async () => {
-      await downloadDataTablePage('page.csv', rows, { headers }, { encoding: 'utf-8', delimiter: ',' });
+      await downloadPage('page.csv', rows, { headers }, { encoding: 'utf-8', delimiter: ',' });
       expect(saved[0].blob.type).toBe('text/csv;charset=utf-8');
       const bytes = new Uint8Array(await saved[0].blob.arrayBuffer());
       expect([bytes[0], bytes[1], bytes[2]]).toEqual([0xEF, 0xBB, 0xBF]);
@@ -123,22 +123,69 @@ describe('DataTable CSV download', () => {
     });
   });
 
-  describe('downloadDataTableAll', () => {
-    it('accepts an array, a promise and a function, and numbers the rows from 1', async () => {
-      await downloadDataTableAll('all.csv', rows, { headers, current: 3, limit: 10 } as { headers: DataTableHeader<Row>[] }, { progress: false });
-      await downloadDataTableAll('all.csv', Promise.resolve(rows), { headers }, { progress: false });
-      await downloadDataTableAll('all.csv', () => rows, { headers }, { progress: false });
-      await downloadDataTableAll('all.csv', () => Promise.resolve(rows), { headers }, { progress: false });
-      expect(saved).toHaveLength(4);
-      for (const { blob } of saved) {
-        expect(await decode(blob, 'utf-16le')).toBe(dataTableToCsv(rows, { headers }));
-      }
+  describe('downloadAll', () => {
+    it('accepts an array of all the rows and numbers the rows from 1', async () => {
+      await downloadAll('all.csv', rows, { headers, current: 3, limit: 10 } as { headers: DataTableHeader<Row>[] }, { progress: false });
+      expect(await decode(saved[0].blob, 'utf-16le')).toBe(dataTableToCsv(rows, { headers }));
+    });
+
+    describe('with limit and fetchPage', () => {
+      const allRows: Row[] = [...rows, { id: 3, name: 'Jiro', address: { city: 'Nagoya' } }];
+      const createFetchPage = (source: Row[]) => vi.fn(({ limit, offset }: DataTablePageRange) => Promise.resolve(source.slice(offset, offset + limit)));
+
+      it('loads the pages in order until a page is shorter than limit, numbering the rows across the pages', async () => {
+        const fetchPage = createFetchPage(allRows);
+        await downloadAll('all.csv', { limit: 2, fetchPage }, { headers }, { progress: false });
+        await downloadAll('all.csv', { limit: 2, fetchPage }, { headers }, { progress: false, encoding: 'utf-8' });
+        expect(fetchPage.mock.calls.slice(0, 2).map(([range]) => range)).toEqual([
+          { limit: 2, offset: 0, page: 1 },
+          { limit: 2, offset: 2, page: 2 }
+        ]);
+        const expected = dataTableToCsv(allRows, { headers });
+        expect(await decode(saved[0].blob, 'utf-16le')).toBe(expected);
+        expect(await decode(saved[1].blob, 'utf-8')).toBe(expected);
+        expect(expected.split('\r\n')[3]).toBe('3\t3\tJiro\tNagoya\t');
+      });
+
+      it('loads one more page when the last page has exactly limit rows', async () => {
+        const fetchPage = createFetchPage(rows);
+        await downloadAll('all.csv', { limit: 2, fetchPage }, { headers }, { progress: false });
+        expect(fetchPage).toHaveBeenCalledTimes(2);
+        expect(await decode(saved[0].blob, 'utf-16le')).toBe(dataTableToCsv(rows, { headers }));
+      });
+
+      it('does not stop at totalCount', async () => {
+        const fetchPage = createFetchPage(allRows);
+        await downloadAll('all.csv', { limit: 2, fetchPage }, { headers, totalCount: 2 }, { progress: false });
+        expect(await decode(saved[0].blob, 'utf-16le')).toBe(dataTableToCsv(allRows, { headers }));
+      });
+
+      it('accepts a fetchPage that returns the rows without a promise', async () => {
+        await downloadAll('all.csv', { limit: 5, fetchPage: () => rows }, { headers }, { progress: false });
+        expect(await decode(saved[0].blob, 'utf-16le')).toBe(dataTableToCsv(rows, { headers }));
+      });
+
+      it('rejects a limit that is not a positive integer before asking and loading', async () => {
+        const fetchPage = createFetchPage(rows);
+        for (const limit of [0, -1, 1.5, Number.NaN]) {
+          await expect(downloadAll('all.csv', { limit, fetchPage }, { headers }, { confirm: true, progress: false })).rejects.toThrow(RangeError);
+        }
+        expect(fetchPage).not.toHaveBeenCalled();
+        expect(findDialogButton('yes')).toBeNull();
+      });
+    });
+
+    it('rejects an invalid delimiter before asking and loading', async () => {
+      const fetchPage = vi.fn(() => rows);
+      await expect(downloadAll('all.csv', { limit: 5, fetchPage }, { headers }, { delimiter: '"', confirm: true, progress: false })).rejects.toThrow(RangeError);
+      expect(fetchPage).not.toHaveBeenCalled();
+      expect(findDialogButton('yes')).toBeNull();
     });
 
     it('shows a snackbar while loading, with the given message and timezone', async () => {
       vi.useFakeTimers({ now: new Date('2026-11-10T01:02:03Z'), toFake: ['Date'] });
       try {
-        await downloadDataTableAll('all.csv', rows, { headers }, { progress: 'Loading...', timezone: 'Asia/Tokyo' });
+        await downloadAll('all.csv', rows, { headers }, { progress: 'Loading...', timezone: 'Asia/Tokyo' });
         expect(snackbars()).toHaveLength(1);
         expect(snackbars()[0].textContent).toContain('Loading...');
         expect(snackbars()[0].querySelector('.dwui-snackbar-timestamp')!.textContent!.trim()).toBe('2026-11-10 10:02:03+09:00');
@@ -150,7 +197,7 @@ describe('DataTable CSV download', () => {
     it('shows the default message in UTC when progress and timezone are omitted', async () => {
       vi.useFakeTimers({ now: new Date('2026-11-10T01:02:03Z'), toFake: ['Date'] });
       try {
-        await downloadDataTableAll('all.csv', rows, { headers });
+        await downloadAll('all.csv', rows, { headers });
         expect(snackbars()[0].textContent).toContain('Downloading all data. Please wait a moment.');
         expect(snackbars()[0].querySelector('.dwui-snackbar-timestamp')!.textContent!.trim()).toBe('2026-11-10 01:02:03+00:00');
       } finally {
@@ -164,10 +211,10 @@ describe('DataTable CSV download', () => {
         en: { progress: 'Loading all rows', confirm: 'Heavy. Continue?' },
         ja: { progress: '全件を取得しています', confirm: '時間がかかります。続けますか?' }
       };
-      const options: DownloadDataTableAllOptions = { confirm: true, confirmMessage: () => messages[language].confirm, progress: () => messages[language].progress };
+      const options: DownloadAllOptions = { confirm: true, confirmMessage: () => messages[language].confirm, progress: () => messages[language].progress };
       for (const current of ['en', 'ja']) {
         language = current;
-        const promise = downloadDataTableAll('all.csv', rows, { headers }, options);
+        const promise = downloadAll('all.csv', rows, { headers }, options);
         await nextTick();
         expect(document.body.querySelector('.dwui-modal-dialog')!.textContent).toContain(messages[current].confirm);
         findDialogButton('yes')!.click();
@@ -178,12 +225,12 @@ describe('DataTable CSV download', () => {
     });
 
     it('does not show a snackbar when progress is false', async () => {
-      await downloadDataTableAll('all.csv', rows, { headers }, { progress: false });
+      await downloadAll('all.csv', rows, { headers }, { progress: false });
       expect(snackbars()).toHaveLength(0);
     });
 
     it('asks for confirmation when confirm is true and saves nothing when the answer is no', async () => {
-      const promise = downloadDataTableAll('all.csv', rows, { headers }, { confirm: true, progress: false });
+      const promise = downloadAll('all.csv', rows, { headers }, { confirm: true, progress: false });
       await nextTick();
       expect(document.body.querySelector('.dwui-modal-dialog')!.textContent).toContain('This may take a while. Do you want to continue?');
       findDialogButton('no')!.click();
@@ -192,7 +239,7 @@ describe('DataTable CSV download', () => {
     });
 
     it('saves after the answer yes, using confirmMessage as the text of the dialog', async () => {
-      const promise = downloadDataTableAll('all.csv', rows, { headers }, { confirm: true, confirmMessage: 'Heavy load. Continue?', progress: false });
+      const promise = downloadAll('all.csv', rows, { headers }, { confirm: true, confirmMessage: 'Heavy load. Continue?', progress: false });
       await nextTick();
       expect(document.body.querySelector('.dwui-modal-dialog')!.textContent).toContain('Heavy load. Continue?');
       findDialogButton('yes')!.click();
@@ -200,21 +247,52 @@ describe('DataTable CSV download', () => {
       expect(saved).toHaveLength(1);
     });
 
-    it('uses a string confirm as the text of the dialog, and calls a function confirm to decide', async () => {
-      const promise = downloadDataTableAll('all.csv', rows, { headers }, { confirm: () => 'Over 1,000 rows. Continue?', confirmMessage: 'unused', progress: false });
-      await nextTick();
-      expect(document.body.querySelector('.dwui-modal-dialog')!.textContent).toContain('Over 1,000 rows. Continue?');
-      findDialogButton('yes')!.click();
-      await promise;
-      expect(saved).toHaveLength(1);
+    it('does not ask when confirm is false or omitted', async () => {
+      await downloadAll('all.csv', rows, { headers }, { confirm: false, progress: false });
+      await downloadAll('all.csv', rows, { headers }, { progress: false });
+      expect(findDialogButton('yes')).toBeNull();
+      expect(saved).toHaveLength(2);
     });
 
-    it('does not ask when confirm is false, omitted or a function that returns false', async () => {
-      await downloadDataTableAll('all.csv', rows, { headers }, { confirm: false, progress: false });
-      await downloadDataTableAll('all.csv', rows, { headers }, { confirm: () => false, progress: false });
-      await downloadDataTableAll('all.csv', rows, { headers }, { progress: false });
-      expect(findDialogButton('yes')).toBeNull();
-      expect(saved).toHaveLength(3);
+    describe('confirmThreshold', () => {
+      const expectDialog = async (promise: Promise<void>): Promise<void> => {
+        await nextTick();
+        expect(findDialogButton('yes')).not.toBeNull();
+        findDialogButton('yes')!.click();
+        await promise;
+      };
+
+      it('asks when totalCount is over the threshold', async () => {
+        await expectDialog(downloadAll('all.csv', rows, { headers, totalCount: 1001 }, { confirmThreshold: 1000, progress: false }));
+        expect(saved).toHaveLength(1);
+      });
+
+      it('does not ask when totalCount is not over the threshold', async () => {
+        await downloadAll('all.csv', rows, { headers, totalCount: 1000 }, { confirmThreshold: 1000, progress: false });
+        expect(findDialogButton('yes')).toBeNull();
+        expect(saved).toHaveLength(1);
+      });
+
+      it('uses the length of the array when totalCount is omitted', async () => {
+        await downloadAll('all.csv', rows, { headers }, { confirmThreshold: 2, progress: false });
+        expect(findDialogButton('yes')).toBeNull();
+        await expectDialog(downloadAll('all.csv', rows, { headers }, { confirmThreshold: 1, progress: false }));
+        expect(saved).toHaveLength(2);
+      });
+
+      it('asks before loading when the count is unknown', async () => {
+        const fetchPage = vi.fn(() => rows);
+        const promise = downloadAll('all.csv', { limit: 5, fetchPage }, { headers }, { confirmThreshold: 1000, progress: false });
+        await nextTick();
+        expect(fetchPage).not.toHaveBeenCalled();
+        await expectDialog(promise);
+        expect(saved).toHaveLength(1);
+      });
+
+      it('asks regardless of the count when confirm is true', async () => {
+        await expectDialog(downloadAll('all.csv', rows, { headers, totalCount: 1 }, { confirm: true, confirmThreshold: 1000, progress: false }));
+        expect(saved).toHaveLength(1);
+      });
     });
   });
 
@@ -241,20 +319,20 @@ describe('DataTable CSV download', () => {
       };
     };
 
-    it('uses the csv options of vueCoreOptionsKey as the defaults of downloadDataTablePage', async () => {
+    it('uses the csv options of vueCoreOptionsKey as the defaults of downloadPage', async () => {
       const { click } = mountWithOptions({ csv: { delimiter: ',', encoding: 'utf-8', formatValue: (value) => typeof value === 'string' ? value.toUpperCase() : value } },
-        ({ downloadDataTablePage }) => downloadDataTablePage('page.csv', rows, { headers }));
+        ({ downloadPage }) => downloadPage('page.csv', rows, { headers }));
       await click();
       expect(saved[0].blob.type).toBe('text/csv;charset=utf-8');
       expect((await decode(saved[0].blob, 'utf-8')).split('\r\n')[1]).toBe('1,1,TARO,TOKYO,PLAIN');
     });
 
-    it('uses the csv options and the snackbar timezone of vueCoreOptionsKey as the defaults of downloadDataTableAll', async () => {
+    it('uses the csv options and the snackbar timezone of vueCoreOptionsKey as the defaults of downloadAll', async () => {
       vi.useFakeTimers({ now: new Date('2026-11-10T01:02:03Z'), toFake: ['Date'] });
       try {
         const timezone = ref('Asia/Tokyo');
         const { click } = mountWithOptions({ csv: { delimiter: ',', progress: 'Loading all rows', confirmMessage: 'Heavy. Continue?' }, snackbar: { timezone } },
-          ({ downloadDataTableAll }) => downloadDataTableAll('all.csv', rows, { headers }));
+          ({ downloadAll }) => downloadAll('all.csv', rows, { headers }));
         await click();
         expect(snackbars()[0].textContent).toContain('Loading all rows');
         expect(snackbars()[0].querySelector('.dwui-snackbar-timestamp')!.textContent!.trim()).toBe('2026-11-10 10:02:03+09:00');
@@ -267,8 +345,8 @@ describe('DataTable CSV download', () => {
 
     it('asks with confirmMessage of vueCoreOptionsKey when the call gives confirm: true', async () => {
       const { click } = mountWithOptions({ csv: { confirmMessage: 'Heavy. Continue?', progress: false } },
-        async ({ downloadDataTableAll }) => {
-          const promise = downloadDataTableAll('all.csv', rows, { headers }, { confirm: true });
+        async ({ downloadAll }) => {
+          const promise = downloadAll('all.csv', rows, { headers }, { confirm: true });
           await nextTick();
           expect(document.body.querySelector('.dwui-modal-dialog')!.textContent).toContain('Heavy. Continue?');
           findDialogButton('yes')!.click();
@@ -279,16 +357,16 @@ describe('DataTable CSV download', () => {
     });
 
     it('prefers the options given to the call', async () => {
-      const options: DownloadDataTableAllOptions = { delimiter: ';', progress: false, timezone: false };
+      const options: DownloadAllOptions = { delimiter: ';', progress: false, timezone: false };
       const { click } = mountWithOptions({ csv: { delimiter: ',', progress: 'Loading all rows' }, snackbar: { timezone: 'Asia/Tokyo' } },
-        ({ downloadDataTableAll }) => downloadDataTableAll('all.csv', rows, { headers }, options));
+        ({ downloadAll }) => downloadAll('all.csv', rows, { headers }, options));
       await click();
       expect(snackbars()).toHaveLength(0);
       expect((await decode(saved[0].blob, 'utf-16le')).split('\r\n')[0]).toBe('No.;ID;Full name;City;Memo');
     });
 
     it('works without the provide', async () => {
-      const { click } = mountWithOptions(undefined, ({ downloadDataTablePage }) => downloadDataTablePage('page.csv', rows, { headers }));
+      const { click } = mountWithOptions(undefined, ({ downloadPage }) => downloadPage('page.csv', rows, { headers }));
       await click();
       expect(saved[0].blob.type).toBe('text/csv;charset=utf-16');
     });

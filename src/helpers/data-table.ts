@@ -6,6 +6,7 @@ import type { LabelText } from '@/helpers/label';
 import { showConfirmationDialog } from '@/helpers/modal-dialog';
 import { showSnackbar } from '@/helpers/snackbar';
 import { vueCoreOptionsKey } from '@/helpers/vue-core-options';
+import type { Awaitable } from '@/types';
 
 /** 列の値の型。ソートの比較方法を決める */
 export type DataTableValueType = 'boolean' | 'string' | 'number' | 'object';
@@ -279,8 +280,29 @@ export const rowToCsvColumns = <T>(headers: DataTableHeader<T>[], row: T, rowNum
   });
 };
 
-/** 行の取り出し元。配列・Promise・それらを返す関数のどれでもよい */
-export type DataTableRowsSource<T> = T[] | Promise<T[]> | (() => T[] | Promise<T[]>);
+/** 取り出すページの範囲 */
+export interface DataTablePageRange {
+  /** 1ページの行数 */
+  limit: number;
+  /** ページの先頭の行の位置。0 から数える */
+  offset: number;
+  /** ページの番号。1 から数える */
+  page: number;
+}
+
+/**
+ * 1ページずつ行を取り出す取り出し元。
+ * 先頭のページから順に fetchPage を呼び、返った行が limit より少なければ最後のページとみなす
+ */
+export interface DataTablePagedRowsSource<T> {
+  /** 1ページの行数。1 以上の整数 */
+  limit: number;
+  /** 指定された範囲の行を返す関数 */
+  fetchPage: (range: DataTablePageRange) => Awaitable<T[]>;
+}
+
+/** 全件の行の取り出し元。全件の配列か、1ページずつ行を取り出す DataTablePagedRowsSource */
+export type DataTableRowsSource<T> = T[] | DataTablePagedRowsSource<T>;
 
 /** CSV ファイルの文字コード。どちらも BOM を付ける */
 export type DataTableCsvEncoding = 'utf-16' | 'utf-8';
@@ -291,7 +313,7 @@ export type DataTableCsvSource<T = unknown> = Required<Pick<Props<T>, 'headers'>
 /**
  * CSV の文字列化とファイルの設定
  */
-export interface DataTableCsvOptions {
+export interface DownloadPageOptions {
   /** 列の区切り。未指定ならタブ */
   delimiter?: string;
   /** ファイルの文字コード。未指定なら utf-16 */
@@ -303,13 +325,12 @@ export interface DataTableCsvOptions {
 /**
  * 全件ダウンロードの設定
  */
-export interface DownloadDataTableAllOptions extends DataTableCsvOptions {
-  /**
-   * 取得前に確認ダイアログを出すか。true なら confirmMessage の文言で、文字列ならその文言で確認する。
-   * 関数なら呼んだ結果で決める。未指定なら確認しない
-   */
-  confirm?: boolean | string | (() => boolean | string);
-  /** confirm が true のときの確認ダイアログの文言。未指定ならアプリの翻訳、英語の既定の順に採る */
+export interface DownloadAllOptions extends DownloadPageOptions {
+  /** true なら、件数にかかわらず取得前に確認ダイアログを出す */
+  confirm?: boolean;
+  /** 総件数がこの値を超えるときに、取得前に確認ダイアログを出す。総件数がわからないときも出す */
+  confirmThreshold?: number;
+  /** 確認ダイアログの文言。未指定ならアプリの翻訳、英語の既定の順に採る */
   confirmMessage?: LabelText;
   /** 取得中に出す snackbar の文言。false なら出さない。未指定ならアプリの翻訳、英語の既定の順に採る */
   progress?: LabelText | false;
@@ -333,19 +354,44 @@ const toCsvCell = (value: unknown, delimiter: string): string => {
 };
 
 /**
- * CSV の文字列を BOM 付きの Blob にする。
- * 文字列で BOM を渡すと Blob が UTF-8 で符号化するため、utf-16 は文字コードの並びをそのまま渡す
+ * CSV の文字列を Blob の断片にする。
+ * 文字列のまま渡すと Blob が UTF-8 で符号化するため、utf-16 は文字コードの並びにする
  */
-const toCsvBlob = (csv: string, encoding: DataTableCsvEncoding): Blob => {
-  const text = `\ufeff${csv}`;
+const toCsvBlobPart = (text: string, encoding: DataTableCsvEncoding): BlobPart => {
   if (encoding === 'utf-8') {
-    return new Blob([text], { type: 'text/csv;charset=utf-8' });
+    return text;
   }
   const codes = new Uint16Array(text.length);
   for (let i = 0; i < text.length; i++) {
     codes[i] = text.charCodeAt(i);
   }
-  return new Blob([codes], { type: 'text/csv;charset=utf-16' });
+  return codes;
+};
+
+/**
+ * CSV の断片を結合して Blob にする。先頭に BOM を付ける
+ */
+const toCsvBlob = (parts: BlobPart[], encoding: DataTableCsvEncoding): Blob => {
+  return new Blob([toCsvBlobPart('\ufeff', encoding), ...parts], { type: `text/csv;charset=${encoding}` });
+};
+
+/**
+ * 区切りを検証し、CSV の行を作る関数を返す
+ */
+const createCsvWriter = <T>(headers: DataTableHeader<T>[], options?: DownloadPageOptions): {
+  header: () => string;
+  rows: (rows: T[], firstRowNumber: number) => string;
+} => {
+  const delimiter = options?.delimiter ?? DEFAULT_DELIMITER;
+  if (!delimiter || /["\r\n]/.test(delimiter)) {
+    throw new RangeError('delimiter must not be empty, a double quote or a line break');
+  }
+  const formatValue = options?.formatValue ?? ((value: unknown): unknown => value);
+  const toLine = (cells: unknown[]): string => `${cells.map((cell) => toCsvCell(cell, delimiter)).join(delimiter)}\r\n`;
+  return {
+    header: () => toLine(headersToCsvColumns(headers)),
+    rows: (rows, firstRowNumber) => rows.map((row, index) => toLine(rowToCsvColumns(headers, row, firstRowNumber + index).map(formatValue))).join('')
+  };
 };
 
 /**
@@ -355,21 +401,13 @@ const toCsvBlob = (csv: string, encoding: DataTableCsvEncoding): Blob => {
  *
  * @param {T[]} rows
  * @param {DataTableCsvSource<T>} table 列の定義と表示中のページ。DataTable に渡しているオブジェクトをそのまま渡せる
- * @param {DataTableCsvOptions} [options]
+ * @param {DownloadPageOptions} [options]
  * @returns {string}
  */
-export const dataTableToCsv = <T>(rows: T[], table: DataTableCsvSource<T>, options?: DataTableCsvOptions): string => {
-  const delimiter = options?.delimiter ?? DEFAULT_DELIMITER;
-  if (!delimiter || /["\r\n]/.test(delimiter)) {
-    throw new RangeError('delimiter must not be empty, a double quote or a line break');
-  }
-  const formatValue = options?.formatValue ?? ((value: unknown): unknown => value);
+export const dataTableToCsv = <T>(rows: T[], table: DataTableCsvSource<T>, options?: DownloadPageOptions): string => {
+  const writer = createCsvWriter(table.headers, options);
   const offset = ((table.current ?? 1) - 1) * (table.limit ?? 0);
-  const lines: unknown[][] = [headersToCsvColumns(table.headers)];
-  for (const [index, row] of rows.entries()) {
-    lines.push(rowToCsvColumns(table.headers, row, offset + index + 1).map(formatValue));
-  }
-  return lines.map((cells) => `${cells.map((cell) => toCsvCell(cell, delimiter)).join(delimiter)}\r\n`).join('');
+  return writer.header() + writer.rows(rows, offset + 1);
 };
 
 /**
@@ -378,27 +416,68 @@ export const dataTableToCsv = <T>(rows: T[], table: DataTableCsvSource<T>, optio
  * @param {string} filename 保存するファイル名
  * @param {T[]} rows 表示中のページの行
  * @param {DataTableCsvSource<T>} table 列の定義と表示中のページ。DataTable に渡しているオブジェクトをそのまま渡せる
- * @param {DataTableCsvOptions} [options]
+ * @param {DownloadPageOptions} [options]
  * @returns {Promise<void>}
  */
-export const downloadDataTablePage = <T>(filename: string, rows: T[], table: DataTableCsvSource<T>, options?: DataTableCsvOptions): Promise<void> => {
-  return saveFile(filename, toCsvBlob(dataTableToCsv(rows, table, options), options?.encoding ?? 'utf-16'));
+export const downloadPage = <T>(filename: string, rows: T[], table: DataTableCsvSource<T>, options?: DownloadPageOptions): Promise<void> => {
+  const encoding = options?.encoding ?? 'utf-16';
+  return saveFile(filename, toCsvBlob([toCsvBlobPart(dataTableToCsv(rows, table, options), encoding)], encoding));
 };
 
 /**
+ * 全件ダウンロードの前に確認ダイアログを出すかを決める
+ */
+const needsConfirmation = (rows: DataTableRowsSource<unknown>, totalCount: number | undefined, options?: DownloadAllOptions): boolean => {
+  if (options?.confirm) {
+    return true;
+  }
+  if (options?.confirmThreshold == null) {
+    return false;
+  }
+  const count = totalCount ?? (Array.isArray(rows) ? rows.length : undefined);
+  return count == null || options.confirmThreshold < count;
+};
+
+/**
+ * limit を検証し、先頭のページから順に行を取り出す AsyncIterable を返す
+ */
+const fetchPages = <T>({ limit, fetchPage }: DataTablePagedRowsSource<T>): AsyncIterable<T[]> => {
+  if (!Number.isInteger(limit) || limit < 1) {
+    throw new RangeError('limit must be a positive integer');
+  }
+  return (async function * () {
+    for (let page = 1; ; page++) {
+      const rows = await fetchPage({
+        limit,
+        offset: (page - 1) * limit,
+        page
+      });
+      yield rows;
+      if (rows.length < limit) {
+        return;
+      }
+    }
+  })();
+};
+
+/** 全件ダウンロードで使う DataTable の props。DataTable に渡しているオブジェクトをそのまま渡せる */
+export type DataTableCsvAllSource<T = unknown> = Required<Pick<Props<T>, 'headers'>> & Pick<Props<T>, 'totalCount'>;
+
+/**
  * 全件の行を取り出して CSV にしてファイルに保存する。行番号は 1 から振る。
- * confirm で確認ダイアログを出し、yes 以外なら何もしない。取得中は snackbar を出す
+ * confirm・confirmThreshold で確認ダイアログを出し、yes 以外なら何もしない。取得中は snackbar を出す
  *
  * @param {string} filename 保存するファイル名
- * @param {DataTableRowsSource<T>} rows 全件の行。配列・Promise・それらを返す関数のどれでもよい
- * @param {Pick<DataTableCsvSource<T>, 'headers'>} table 列の定義。DataTable に渡しているオブジェクトをそのまま渡せる
- * @param {DownloadDataTableAllOptions} [options]
+ * @param {DataTableRowsSource<T>} rows 全件の配列か、1ページずつ行を取り出す DataTablePagedRowsSource
+ * @param {DataTableCsvAllSource<T>} table 列の定義と総件数。DataTable に渡しているオブジェクトをそのまま渡せる
+ * @param {DownloadAllOptions} [options]
  * @returns {Promise<void>}
  */
-export const downloadDataTableAll = async <T>(filename: string, rows: DataTableRowsSource<T>, table: Pick<DataTableCsvSource<T>, 'headers'>, options?: DownloadDataTableAllOptions): Promise<void> => {
-  const confirm = typeof options?.confirm === 'function' ? options.confirm() : options?.confirm;
-  if (confirm) {
-    const message = typeof confirm === 'string' ? confirm : () => resolveLibraryText('dwui.data-table.confirm-download-all', options?.confirmMessage);
+export const downloadAll = async <T>(filename: string, rows: DataTableRowsSource<T>, table: DataTableCsvAllSource<T>, options?: DownloadAllOptions): Promise<void> => {
+  const writer = createCsvWriter(table.headers, options);
+  const pages = Array.isArray(rows) ? [rows] : fetchPages(rows);
+  if (needsConfirmation(rows, table.totalCount, options)) {
+    const message = () => resolveLibraryText('dwui.data-table.confirm-download-all', options?.confirmMessage);
     if (await showConfirmationDialog(message) !== 'yes') {
       return;
     }
@@ -411,8 +490,14 @@ export const downloadDataTableAll = async <T>(filename: string, rows: DataTableR
       duration: PROGRESS_DURATION
     });
   }
-  const list = await (typeof rows === 'function' ? rows() : rows);
-  await downloadDataTablePage(filename, list, { headers: table.headers }, options);
+  const encoding = options?.encoding ?? 'utf-16';
+  const parts: BlobPart[] = [toCsvBlobPart(writer.header(), encoding)];
+  let rowNumber = 1;
+  for await (const page of pages) {
+    parts.push(toCsvBlobPart(writer.rows(page, rowNumber), encoding));
+    rowNumber += page.length;
+  }
+  await saveFile(filename, toCsvBlob(parts, encoding));
 };
 
 /**
@@ -420,19 +505,19 @@ export const downloadDataTableAll = async <T>(filename: string, rows: DataTableR
  * 設定は呼ぶたびに読むため、ref や関数で渡したタイムゾーンの変化に追従する。
  * コンポーネントの setup の中で呼ぶこと
  *
- * @returns {{ downloadDataTablePage: typeof downloadDataTablePage; downloadDataTableAll: typeof downloadDataTableAll }}
+ * @returns {{ downloadPage: typeof downloadPage; downloadAll: typeof downloadAll }}
  */
-export function useDataTableDownload(): { downloadDataTablePage: typeof downloadDataTablePage; downloadDataTableAll: typeof downloadDataTableAll } {
+export function useDataTableDownload(): { downloadPage: typeof downloadPage; downloadAll: typeof downloadAll } {
   if (!getCurrentInstance()) {
     throw new Error('useDataTableDownload() must be called inside setup().');
   }
   const appOptions = inject(vueCoreOptionsKey, undefined);
   return {
-    downloadDataTablePage: (filename, rows, table, options) => downloadDataTablePage(filename, rows, table, {
+    downloadPage: (filename, rows, table, options) => downloadPage(filename, rows, table, {
       ...appOptions?.csv,
       ...options
     }),
-    downloadDataTableAll: (filename, rows, table, options) => downloadDataTableAll(filename, rows, table, {
+    downloadAll: (filename, rows, table, options) => downloadAll(filename, rows, table, {
       timezone: toValue(appOptions?.snackbar?.timezone),
       ...appOptions?.csv,
       ...options

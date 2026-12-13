@@ -17,7 +17,7 @@ A table component for displaying record lists. Renders headers and page controls
     @emit:change-limit="onChangeLimit"
     @emit:change-sort="onChangeSort"
     @emit:select-row="selected = $event"
-    @emit:download-page="downloadDataTablePage('members.csv', dataList, { headers, current: page, limit })"
+    @emit:download-page="downloadPage('members.csv', dataList, { headers, current: page, limit })"
   >
     <tr
       v-for="(row, index) in rows"
@@ -33,7 +33,7 @@ A table component for displaying record lists. Renders headers and page controls
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { downloadDataTablePage } from '@digitalwalletcorp/vue-core';
+import { downloadPage } from '@digitalwalletcorp/vue-core';
 import type { DataTableHeader, DataTableSortContext } from '@digitalwalletcorp/vue-core';
 
 interface Member {
@@ -395,8 +395,8 @@ const onReorder = (from: number, to: number) => {
 
 ##### 📄 CSV Download
 
-Use `downloadDataTablePage()` and `downloadDataTableAll()` in the handlers of `emit:downloadPage` and `emit:downloadAll` to save the rows as a CSV file.
-They take the `headers`, `current` and `limit` that you pass to `DataTable`, so an object that holds them can be passed as it is.
+Use `downloadPage()` and `downloadAll()` in the handlers of `emit:downloadPage` and `emit:downloadAll` to save the rows as a CSV file.
+They take the `headers`, `current`, `limit` and `totalCount` that you pass to `DataTable`, so an object that holds them can be passed as it is.
 The columns are the ones configured with `csv` in `headers`.
 
 ```vue
@@ -406,46 +406,57 @@ The columns are the ones configured with `csv` in `headers`.
     :headers="headers"
     :current="page"
     :limit="limit"
-    @emit:download-page="downloadDataTablePage('members.csv', dataList, { headers, current: page, limit })"
-    @emit:download-all="downloadDataTableAll('members.csv', fetchAllMembers, { headers }, { confirm: 1000 < totalCount })"
+    :total-count="totalCount"
+    @emit:download-page="downloadPage('members.csv', dataList, { headers, current: page, limit })"
+    @emit:download-all="downloadAll('members.csv', { limit: 100, fetchPage: fetchAllMembers }, { headers, totalCount }, { confirmThreshold: 1000 })"
   >
     ...
   </DataTable>
 </template>
 
 <script setup lang="ts">
-import { downloadDataTableAll, downloadDataTablePage } from '@digitalwalletcorp/vue-core';
+import { downloadAll, downloadPage, type DataTablePageRange } from '@digitalwalletcorp/vue-core';
 
-const fetchAllMembers = async (): Promise<Member[]> => {
-  const response = await fetch('/api/members?all=true');
+const fetchAllMembers = async ({ limit, offset }: DataTablePageRange): Promise<Member[]> => {
+  const response = await fetch(`/api/members?limit=${limit}&offset=${offset}`);
   return response.json();
 };
 </script>
 ```
 
-| Function | Returns | Description |
-| -------- | ------- | ----------- |
-| `downloadDataTablePage(filename, rows, table, options?)` | `Promise<void>` | Saves the rows of the current page as a CSV file. The rows are numbered from `(current - 1) * limit + 1`. |
-| `downloadDataTableAll(filename, rows, table, options?)`  | `Promise<void>` | Loads all the rows and saves them as a CSV file. The rows are numbered from `1`. `rows` can be an array, a promise, or a function that returns either. |
-| `dataTableToCsv(rows, table, options?)`                  | `string`        | Returns the CSV text that `downloadDataTablePage()` saves, for sending it to a server or showing it. |
+| Function                                        | Returns         | Description |
+| ----------------------------------------------- | --------------- | ----------- |
+| `downloadPage(filename, rows, table, options?)` | `Promise<void>` | Saves the rows of the current page as a CSV file. The rows are numbered from `(current - 1) * limit + 1`. |
+| `downloadAll(filename, rows, table, options?)`  | `Promise<void>` | Loads all the rows and saves them as a CSV file. The rows are numbered from `1`. `rows` is an array of all the rows, or an object with `limit` and `fetchPage` that loads the rows page by page. |
+| `dataTableToCsv(rows, table, options?)`         | `string`        | Returns the CSV text that `downloadPage()` saves, for sending it to a server or showing it. |
 
 The file starts with a BOM, and the lines end with CRLF, so that spreadsheet applications open it as it is.
 
+`fetchPage` is called for each page in order, until a page has fewer rows than `limit`.
+It receives an object with the following members:
+
+| Property | Type     | Description |
+| -------- | -------- | ----------- |
+| `limit`  | `number` | The number of rows of a page. |
+| `offset` | `number` | The position of the first row of the page, counted from `0`. |
+| `page`   | `number` | The number of the page, counted from `1`. |
+
 `options` has the following members:
 
-| Property         | Type                                           | Default                                         | Description |
-| ---------------- | ---------------------------------------------- | ----------------------------------------------- | ----------- |
-| `delimiter`      | `string`                                       | `'\t'`                                          | The character between the columns. Pass `','` for a comma-separated file. |
-| `encoding`       | `'utf-16' \| 'utf-8'`                          | `'utf-16'`                                      | The encoding of the file. |
-| `formatValue`    | `(value: unknown) => unknown`                  |                                                 | Converts each cell value before it is written, for example to translate a message key. |
-| `confirm`        | `boolean \| string \| (() => boolean \| string)` | `false`                                       | `downloadDataTableAll()` only. Asks the user before loading when `true` or a string. A string is used as the text of the dialog, and a function is called to decide. |
-| `confirmMessage` | `LabelText`                                    | `'This may take a while. Do you want to continue?'` | `downloadDataTableAll()` only. The text of the dialog when `confirm` is `true`. Translated by `dwui.data-table.confirm-download-all`. |
-| `progress`       | `LabelText \| false`                           | `'Downloading all data. Please wait a moment.'` | `downloadDataTableAll()` only. The snackbar shown while loading. `false` shows none. Translated by `dwui.data-table.downloading-all`. |
-| `timezone`       | `string \| false`                              |                                                 | `downloadDataTableAll()` only. The timezone of the time on the snackbar. Without it, the time is shown in UTC. `false` shows no time. |
+| Property           | Type                          | Default                                             | Description |
+| ------------------ | ----------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `delimiter`        | `string`                      | `'\t'`                                              | The character between the columns. Pass `','` for a comma-separated file. |
+| `encoding`         | `'utf-16' \| 'utf-8'`         | `'utf-16'`                                          | The encoding of the file. |
+| `formatValue`      | `(value: unknown) => unknown` |                                                     | Converts each cell value before it is written, for example to translate a message key. |
+| `confirm`          | `boolean`                     | `false`                                             | `downloadAll()` only. Asks the user before loading when `true`, whatever the number of rows. |
+| `confirmThreshold` | `number`                      |                                                     | `downloadAll()` only. Asks the user before loading when the number of rows is over this value. The number is `totalCount` of `table`, or the length of `rows` when it is an array. When the number is unknown, the user is asked. |
+| `confirmMessage`   | `LabelText`                   | `'This may take a while. Do you want to continue?'` | `downloadAll()` only. The text of the dialog. Translated by `dwui.data-table.confirm-download-all`. |
+| `progress`         | `LabelText \| false`          | `'Downloading all data. Please wait a moment.'`     | `downloadAll()` only. The snackbar shown while loading. `false` shows none. Translated by `dwui.data-table.downloading-all`. |
+| `timezone`         | `string \| false`             |                                                     | `downloadAll()` only. The timezone of the time on the snackbar. Without it, the time is shown in UTC. `false` shows no time. |
 
 ###### useDataTableDownload()
 
-Returns `downloadDataTablePage()` and `downloadDataTableAll()` that use the `csv` options of `VueCore` as their defaults, and the `snackbar.timezone` as the default `timezone`.
+Returns `downloadPage()` and `downloadAll()` that use the `csv` options of `VueCore` as their defaults, and the `snackbar.timezone` as the default `timezone`.
 Call it in `setup()`.
 
 ```ts
@@ -470,7 +481,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 <script setup lang="ts">
 import { useDataTableDownload } from '@digitalwalletcorp/vue-core';
 
-const { downloadDataTablePage, downloadDataTableAll } = useDataTableDownload();
+const { downloadPage, downloadAll } = useDataTableDownload();
 </script>
 ```
 
