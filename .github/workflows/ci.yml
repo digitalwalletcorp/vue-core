@@ -29,7 +29,7 @@ jobs:
         run: yarn build
 
       - name: Typecheck
-        run: yarn typecheck
+        run: yarn tsc
 
       - name: Run tests and generate coverage
         run: yarn test:unit
