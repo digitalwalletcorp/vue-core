@@ -21,9 +21,9 @@ The title bar of a page. The contents of the default slot are shown on its right
 
 ##### 🔧 Props
 
-| Prop    | Type     | Description               |
-| ------- | -------- | ------------------------- |
-| `title` | `string` | The title text. Required. |
+| Prop    | Type     | Default | Description |
+| ------- | -------- | ------- | ----------- |
+| `title` | `LabelText` |         | The title text. Required. |
 
 > 💡 Non-prop attributes (`class`, `style`, `aria-*`, etc.) are applied directly to the root `<section>` element. Use `style` to change the width of one title bar.
 
@@ -36,10 +36,10 @@ The title bar of a page. The contents of the default slot are shown on its right
 
 ##### 🎨 Styling
 
-| CSS variable                    | Description                                                                                                    |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `--dwui-background-page-title`  | Background. Defaults to a gradient with #323232 and rgb(32, 32, 31) in light, and #3c3f45 and #2b2d31 in dark. |
-| `--dwui-color-text-page-title`  | Text color.                                                                                                    |
-| `--dwui-width-page-title`       | Width. Defaults to `auto`.                                                                                     |
-| `--dwui-font-size-page-title`   | Font size. Defaults to `14px`.                                                                                 |
-| `--dwui-font-weight-page-title` | Font weight. Defaults to `normal`.                                                                             |
+| CSS variable        | Default     | Description |
+| ------------------- | ----------- | ----------- |
+| `--dwui-background-page-title`  | `linear-gradient(#323232 0%, rgb(32, 32, 31) 25%, rgb(32, 32, 31) 75%, #323232 100%)` (light)<br>`linear-gradient(#3c3f45 0%, #2b2d31 25%, #2b2d31 75%, #3c3f45 100%)` (dark) | Background. |
+| `--dwui-color-text-page-title`  | `rgb(220, 220, 220)`                                                                                                                                                          | Text color. |
+| `--dwui-width-page-title`       | `auto`                                                                                                                                                                        | Width. |
+| `--dwui-font-size-page-title`   | `1.17em`                                                                                                                                                                      | Font size. |
+| `--dwui-font-weight-page-title` | `normal`                                                                                                                                                                      | Font weight. |

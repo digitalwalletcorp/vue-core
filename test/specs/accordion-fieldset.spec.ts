@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { defineComponent, h, markRaw, nextTick } from 'vue';
+import { createSSRApp, defineComponent, h, markRaw, nextTick } from 'vue';
+import { renderToString } from 'vue/server-renderer';
 import { mount } from '@vue/test-utils';
 import AccordionFieldset from '@/accordion-fieldset.vue';
 import { mockResizeObserver } from '#/helpers/resize-observer';
@@ -42,7 +43,7 @@ describe('AccordionFieldset', () => {
         slots: { icon: () => h(DummyIcon) }
       });
       const labelIcon = wrapper.find('legend .dwui-label-icon');
-      expect(labelIcon.element.firstElementChild?.hasAttribute('data-dummy-icon')).toBe(true);
+      expect(labelIcon.find('.dwui-icon:first-child > [data-dummy-icon]').exists()).toBe(true);
       expect(labelIcon.find('.dwui-label').text()).toBe('Filtering');
     });
 
@@ -60,25 +61,64 @@ describe('AccordionFieldset', () => {
   });
 
   describe('toggle', () => {
-    it('is collapsed by default and expanded when initialExpand is true', async () => {
+    it('is collapsed by default and expanded when initialExpand is true, from the first render', () => {
       const collapsed = mount(AccordionFieldset);
-      await nextTick();
-      expect(collapsed.find('button').attributes('aria-expanded')).toBe('false');
+      expect(collapsed.find('[role="button"]').attributes('aria-expanded')).toBe('false');
 
       const expanded = mount(AccordionFieldset, { props: { initialExpand: true } });
+      expect(expanded.find('[role="button"]').attributes('aria-expanded')).toBe('true');
+    });
+
+    it('toggles with the Enter key and the Space key', async () => {
+      const wrapper = mount(AccordionFieldset);
+      const toggle = wrapper.find('[role="button"]');
+      expect(toggle.attributes('tabindex')).toBe('0');
+      await toggle.trigger('keydown', { key: 'Enter' });
+      expect(toggle.attributes('aria-expanded')).toBe('true');
+      await toggle.trigger('keydown', { key: ' ' });
+      expect(toggle.attributes('aria-expanded')).toBe('false');
+    });
+
+    it('stays usable in a disabled fieldset', async () => {
+      const wrapper = mount({
+        components: { AccordionFieldset },
+        template: '<fieldset disabled><AccordionFieldset /></fieldset>'
+      }, { attachTo: document.body });
+      const toggle = wrapper.find<HTMLElement>('[role="button"]');
+      toggle.element.click();
       await nextTick();
-      expect(expanded.find('button').attributes('aria-expanded')).toBe('true');
+      expect(toggle.attributes('aria-expanded')).toBe('true');
+      wrapper.unmount();
+    });
+
+    it('renders the initial state on the server, so nothing changes after hydration', async () => {
+      const render = (props?: Record<string, unknown>) => renderToString(createSSRApp({ render: () => h(AccordionFieldset, props) }));
+      expect(await render()).toContain('aria-expanded="false"');
+      expect(await render({ initialExpand: true })).toContain('aria-expanded="true"');
+    });
+
+    it('follows v-model:expanded and asks the parent to update it', async () => {
+      const onUpdate = vi.fn();
+      const wrapper = mount(AccordionFieldset, { props: { expanded: false, 'onUpdate:expanded': onUpdate } });
+      expect(wrapper.find('[role="button"]').attributes('aria-expanded')).toBe('false');
+      await wrapper.find('[role="button"]').trigger('click');
+      expect(onUpdate).toHaveBeenCalledExactlyOnceWith(true);
+      // 親が値を書き戻すまでは開かない
+      expect(wrapper.find('[role="button"]').attributes('aria-expanded')).toBe('false');
+
+      await wrapper.setProps({ expanded: true });
+      expect(wrapper.find('[role="button"]').attributes('aria-expanded')).toBe('true');
     });
 
     it('shrinks the contents when they are taller than the shrunk height', async () => {
       const { resize } = mockResizeObserver();
       const wrapper = mount(AccordionFieldset, { props: { initialExpand: true } });
       resize(100);
-      await wrapper.find('button').trigger('click');
-      expect(wrapper.find('button').attributes('aria-expanded')).toBe('false');
+      await wrapper.find('[role="button"]').trigger('click');
+      expect(wrapper.find('[role="button"]').attributes('aria-expanded')).toBe('false');
       expect(wrapper.find('.dwui-accordion-contents').classes()).toContain('dwui-shrunk');
 
-      await wrapper.find('button').trigger('click');
+      await wrapper.find('[role="button"]').trigger('click');
       expect(wrapper.find('.dwui-accordion-contents').classes()).toContain('dwui-expanded');
     });
 
@@ -86,7 +126,7 @@ describe('AccordionFieldset', () => {
       const { resize } = mockResizeObserver();
       const wrapper = mount(AccordionFieldset, { props: { initialExpand: true } });
       resize(30);
-      await wrapper.find('button').trigger('click');
+      await wrapper.find('[role="button"]').trigger('click');
       const classes = wrapper.find('.dwui-accordion-contents').classes();
       expect(classes).not.toContain('dwui-shrunk');
       expect(classes).not.toContain('dwui-expanded');

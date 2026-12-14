@@ -16,7 +16,7 @@ CSSの :empty に依存しないため「取得成功したが値が空」のケ
 <script setup lang="ts">
 import { SvgHourglass } from '@digitalwalletcorp/vue-svg-icons';
 
-interface Props {
+export interface Props {
   /** ローディング表示するか */
   loading: boolean;
   /** 砂が落ち切るまでの秒数。未指定ならSvgHourglassの既定値に任せる */
@@ -25,7 +25,7 @@ interface Props {
   size?: number | string;
 }
 const props = withDefaults(defineProps<Props>(), {
-  size: '1.2em'
+  size: '1em'
 });
 </script>
 

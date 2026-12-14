@@ -1,8 +1,8 @@
 #### AccordionFieldset
 
 A `<fieldset>` whose contents can be collapsed and expanded with a toggle button in the legend.
-When the contents are lower than the collapsed height, the toggle does not shrink them.
-The height is measured again whenever the size of the contents changes (e.g., when a hidden tab containing it is shown, or rows are added), so you do not need to tell the component when to re-measure.
+The component automatically adapts to content size changes, for example, when it is revealed inside a hidden tab.
+Content shorter than the collapsed height will not be shrunk.
 
 ```vue
 <template>
@@ -27,13 +27,22 @@ The height is measured again whenever the size of the contents changes (e.g., wh
 
 ##### 🔧 Props
 
-| Prop            | Type      | Description |
-| --------------- | --------- | ----------- |
-| `legend`        | `string`  | The legend text. It is rendered as plain text. Use the `#legend` slot for markup. |
-| `disabled`      | `boolean` | Disables the `<fieldset>`. |
-| `initialExpand` | `boolean` | Shows the contents expanded at first. Defaults to `false`. |
+| Prop            | Type      | Default | Description |
+| --------------- | --------- | ------- | ----------- |
+| `legend`        | `LabelText` |         | The legend text. It is rendered as plain text. Use the `#legend` slot for markup. |
+| `disabled`      | `boolean` |         | Disables the form controls in the contents. The toggle in the legend stays usable, so the contents can still be expanded and read. The toggle also stays usable when the component is inside another disabled `<fieldset>`. |
+| `initialExpand` | `boolean` | `false` | Shows the contents expanded at first. Used when `expanded` is not bound. |
+| `expanded`      | `boolean` |         | The expanded state. Bind it with `v-model:expanded` to expand or collapse the contents from the parent. |
 
 > 💡 Non-prop attributes (`class`, `style`, `aria-*`, etc.) are applied directly to the root `<fieldset>` element.
+
+##### 📤 Events
+
+| Event             | Payload             | Description |
+| ----------------- | ------------------- | ----------- |
+| `update:expanded` | `expanded: boolean` | Emitted when the toggle is clicked (used by `v-model`). |
+
+> ⚠️ When you pass `expanded`, bind it with `v-model`. The state is owned by the parent, so a one-way binding (`:expanded` without updating the value) keeps the toggle from working.
 
 ##### 🧩 Slots
 
@@ -45,10 +54,12 @@ The height is measured again whenever the size of the contents changes (e.g., wh
 
 ##### 🎨 Styling
 
+The root `<fieldset>` has the `dwui-accordion-fieldset` class.
+It does not set a border, so the browser's default fieldset border applies unless you style it.
 The `<legend>` has the `dwui-accordion-legend` class.
 
-| CSS variable                      | Description                                       |
-| --------------------------------- | ------------------------------------------------- |
-| `--dwui-width-focus-ring`         | Width of the focus ring. Defaults to `2px`.       |
-| `--dwui-outline-color-focus-ring` | Color of the focus ring. Defaults to `Highlight`. |
-| `--dwui-offset-focus-ring`        | Offset of the focus ring. Defaults to `2px`.      |
+| CSS variable        | Default     | Description |
+| ------------------- | ----------- | ----------- |
+| `--dwui-outline-width-focus-ring`  | `2px`       | Width of the focus ring. |
+| `--dwui-outline-color-focus-ring`  | `Highlight` | Color of the focus ring. |
+| `--dwui-outline-offset-focus-ring` | `2px`       | Offset of the focus ring. |

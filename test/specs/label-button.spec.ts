@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { defineComponent, h, markRaw } from 'vue';
 import { mount } from '@vue/test-utils';
 import LabelButton from '@/label-button.vue';
-import type { LabelPreset } from '@/types/label-preset';
+import type { LabelPreset } from '@/label-icon.vue';
 
 // mount()はpropsをreactiveで包むため、コンポーネントをmarkRawしておかないとVueが警告を出す
 const DummyIcon = markRaw(defineComponent({
@@ -18,7 +18,7 @@ describe('LabelButton', () => {
   it('renders the preset inside a button', () => {
     const wrapper = mount(LabelButton, { props: { preset } });
     expect(wrapper.element.tagName).toBe('BUTTON');
-    expect(wrapper.find('button > .dwui-label-icon > svg').exists()).toBe(true);
+    expect(wrapper.find('button > .dwui-label-icon > .dwui-icon > svg').exists()).toBe(true);
     expect(wrapper.text()).toBe('Search');
   });
 
@@ -27,7 +27,7 @@ describe('LabelButton', () => {
     expect(wrapper.classes()).toEqual(['dwui-label-button']);
   });
 
-  it('passes attributes through to the button without a default type', async () => {
+  it('passes attributes through to the button, which is type="button" unless given another type', async () => {
     let clicked = 0;
     const wrapper = mount(LabelButton, {
       props: { preset },
@@ -43,7 +43,7 @@ describe('LabelButton', () => {
     expect(wrapper.classes()).toEqual(['dwui-label-button', 'btn']);
     expect(wrapper.attributes('style')).toBe('margin: 1px;');
     expect(wrapper.attributes('disabled')).toBeDefined();
-    expect(wrapper.attributes('type')).toBeUndefined();
+    expect(wrapper.attributes('type')).toBe('button');
     expect(mount(LabelButton, { attrs: { type: 'submit' } }).attributes('type')).toBe('submit');
 
     wrapper.element.removeAttribute('disabled');
@@ -80,5 +80,10 @@ describe('LabelButton', () => {
     expect(wrapper.find('.dwui-label-icon').attributes('style')).toBe('--dwui-gap-label-icon: 0.5em;');
     expect(wrapper.find('svg').classes()).toContain('icon-part');
     expect(wrapper.find('.label-part').text()).toBe('Search');
+  });
+
+  it('passes iconAlign to the inner label', () => {
+    expect(mount(LabelButton, { props: { preset } }).find('.dwui-label-icon').classes()).toContain('dwui-label-icon-middle');
+    expect(mount(LabelButton, { props: { preset, iconAlign: 'top' } }).find('.dwui-label-icon').classes()).toContain('dwui-label-icon-top');
   });
 });
