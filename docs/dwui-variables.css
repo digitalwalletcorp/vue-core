@@ -179,6 +179,8 @@
   --dwui-background-tab-header-error: light-dark(red, #a01818);
   --dwui-background-tab-header-error-selected: linear-gradient(light-dark(#ff0000, #a01818), light-dark(rgb(240, 136, 136), #c86060), light-dark(#ff0000, #a01818));
   --dwui-color-text-tab-header-error: azure;
+  --dwui-background-tab-badge: #d81f13;
+  --dwui-color-text-tab-badge: #ffffff;
   --dwui-distance-tab-slide: -128px;
   --dwui-duration-tab-slide: 0.35s;
   --dwui-easing-tab-slide: cubic-bezier(0.22, 1, 0.36, 1);
